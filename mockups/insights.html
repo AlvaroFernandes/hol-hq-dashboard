@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Insights</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6">
 <style>
 .cols{display:flex;align-items:flex-end;gap:10px;height:180px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
@@ -36,12 +37,12 @@
       </div><div class="xl"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></div>
     <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px">last 90 days</span></div>
       <div class="card-b stack" style="gap:11px;font-size:13px">
-        <div><div class="row" style="justify-content:space-between"><span>PXG</span><b class="num">33%</b></div><div class="bar"><i class="g" style="width:82%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>Brightside Displays</span><b class="num">31%</b></div><div class="bar"><i class="g" style="width:77%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>Summit Stand Events</span><b class="num">30%</b></div><div class="bar"><i class="g" style="width:75%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>Expolink</span><b class="num">27%</b></div><div class="bar"><i style="width:67%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>Value Mart</span><b class="num">24%</b></div><div class="bar"><i class="a" style="width:60%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>Ridgeway Contracting</span><b class="num">22%</b></div><div class="bar"><i class="r" style="width:55%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_pxg}}</span><b class="num">33%</b></div><div class="bar"><i class="g" style="width:82%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_brightside}}</span><b class="num">31%</b></div><div class="bar"><i class="g" style="width:77%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_summit}}</span><b class="num">30%</b></div><div class="bar"><i class="g" style="width:75%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_expolink}}</span><b class="num">27%</b></div><div class="bar"><i style="width:67%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_valuemart}}</span><b class="num">24%</b></div><div class="bar"><i class="a" style="width:60%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>{{client_ridgeway}}</span><b class="num">22%</b></div><div class="bar"><i class="r" style="width:55%"></i></div></div>
       </div></div>
   </div>
 
@@ -50,10 +51,10 @@
     <table>
       <thead><tr><th>Job</th><th>Client</th><th class="r">Hours</th><th class="r">Charged</th><th class="r">Crew cost</th><th class="r">Margin</th></tr></thead>
       <tbody class="num">
-        <tr><td><b>Pharmacy Plus Sunbury</b></td><td>Ridgeway Contracting</td><td class="r">16</td><td class="r">$1,104</td><td class="r">$912</td><td class="r" style="color:var(--red);font-weight:600">17%</td></tr>
-        <tr><td><b>Racking Packup</b></td><td>Value Mart</td><td class="r">48</td><td class="r">$3,312</td><td class="r">$2,640</td><td class="r" style="color:var(--amber);font-weight:600">20%</td></tr>
-        <tr><td><b>Tennis Open</b></td><td>Expolink</td><td class="r">312</td><td class="r">$22,464</td><td class="r">$16,380</td><td class="r">27%</td></tr>
-        <tr><td><b>Optiver @ NeurIPS</b></td><td>PXG</td><td class="r">142.5</td><td class="r">$9,840</td><td class="r">$6,410</td><td class="r" style="color:var(--green);font-weight:600">35%</td></tr>
+        <tr><td><b>{{site_pharmacy}}</b></td><td>{{client_ridgeway}}</td><td class="r">16</td><td class="r">$1,104</td><td class="r">$912</td><td class="r" style="color:var(--red);font-weight:600">17%</td></tr>
+        <tr><td><b>Racking Packup</b></td><td>{{client_valuemart}}</td><td class="r">48</td><td class="r">$3,312</td><td class="r">$2,640</td><td class="r" style="color:var(--amber);font-weight:600">20%</td></tr>
+        <tr><td><b>{{event_tennis}}</b></td><td>{{client_expolink}}</td><td class="r">312</td><td class="r">$22,464</td><td class="r">$16,380</td><td class="r">27%</td></tr>
+        <tr><td><b>Optiver @ NeurIPS</b></td><td>{{client_pxg}}</td><td class="r">142.5</td><td class="r">$9,840</td><td class="r">$6,410</td><td class="r" style="color:var(--green);font-weight:600">35%</td></tr>
       </tbody>
     </table>
   </div>

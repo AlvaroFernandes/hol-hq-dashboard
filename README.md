@@ -47,3 +47,10 @@ Which old tabs each page replaces:
 - Bulk invoice creation in Xero
 - Global search in the top bar
 - Role-based landing pages
+
+## Data (sample vs real)
+Names in the pages are placeholders like `{{client_brightside}}`. Their values come from:
+- `mockups/assets/data.js` — **sample** (made-up) names. This is what GitHub and the public site show.
+- `mockups/assets/data.local.js` — **real** names, same keys. Kept on this computer only (in `.gitignore`), and loaded only when the pages are opened locally (127.0.0.1 / localhost).
+
+To add a name: put `{{new_key}}` in the page, then add `new_key` to both files.

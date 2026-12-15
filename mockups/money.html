@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Timesheets & pay</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6"></head>
 <body data-page="money">
 <main class="page">
@@ -31,10 +32,10 @@
     <table>
       <thead><tr><th>Crew</th><th>Job</th><th>Day</th><th class="r">Scheduled</th><th class="r">Clocked</th><th class="r">Diff</th><th>Why</th><th class="r"></th></tr></thead>
       <tbody class="num">
-        <tr><td><b>Marco B.</b></td><td>Auto Penrith</td><td>Thu 10</td><td class="r">12.0h</td><td class="r">13.5h</td><td class="r" style="color:var(--red);font-weight:600">+1.5h</td><td><span class="chip">client asked to stay</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Use plan</button></td></tr>
-        <tr><td><b>Diego R.</b></td><td>Tennis Open</td><td>Wed 09</td><td class="r">8.0h</td><td class="r">5.0h</td><td class="r" style="color:var(--amber);font-weight:600">−3.0h</td><td><span class="chip amber">left early?</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Ask</button></td></tr>
+        <tr><td><b>Marco B.</b></td><td>{{site_auto}}</td><td>Thu 10</td><td class="r">12.0h</td><td class="r">13.5h</td><td class="r" style="color:var(--red);font-weight:600">+1.5h</td><td><span class="chip">client asked to stay</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Use plan</button></td></tr>
+        <tr><td><b>Diego R.</b></td><td>{{event_tennis}}</td><td>Wed 09</td><td class="r">8.0h</td><td class="r">5.0h</td><td class="r" style="color:var(--amber);font-weight:600">−3.0h</td><td><span class="chip amber">left early?</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Ask</button></td></tr>
         <tr><td><b>Ana L.</b></td><td>NeurIPS ICC</td><td>Mon 07</td><td class="r">8.0h</td><td class="r">9.0h</td><td class="r" style="color:var(--red);font-weight:600">+1.0h</td><td><span class="chip">no note</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Ask</button></td></tr>
-        <tr><td><b>Tom W.</b></td><td>Pharmacy Plus Sunbury</td><td>Mon 07</td><td class="r">8.0h</td><td class="r">—</td><td class="r faint">GPS off</td><td><span class="chip red">clocked 45 min early</span></td><td class="r"><button class="btn sm">Fix</button></td></tr>
+        <tr><td><b>Tom W.</b></td><td>{{site_pharmacy}}</td><td>Mon 07</td><td class="r">8.0h</td><td class="r">—</td><td class="r faint">GPS off</td><td><span class="chip red">clocked 45 min early</span></td><td class="r"><button class="btn sm">Fix</button></td></tr>
       </tbody>
     </table>
   </div>

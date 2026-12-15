@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Settings</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6"></head>
 <body data-page="settings">
 <main class="page">
@@ -24,9 +25,9 @@
         <table>
           <thead><tr><th>Name</th><th>Role</th><th>States</th><th>Lands on</th><th>Last seen</th></tr></thead>
           <tbody>
-            <tr><td><div class="row"><span class="avatar sm">A</span><b>Sam</b></div></td><td><span class="chip brand">State Manager</span></td><td><span class="state nsw">NSW</span></td><td>My day</td><td class="faint">now</td></tr>
-            <tr><td><div class="row"><span class="avatar sm" style="background:var(--blue)">AA</span><b>Ella Hart</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state nsw">NSW</span></td><td>Inbox</td><td class="faint">5 min</td></tr>
-            <tr><td><div class="row"><span class="avatar sm" style="background:var(--amber)">MP</span><b>Grace Lin</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state vic">VIC</span></td><td>Inbox</td><td class="faint">1 h</td></tr>
+            <tr><td><div class="row"><span class="avatar sm">A</span><b>{{me_first}}</b></div></td><td><span class="chip brand">State Manager</span></td><td><span class="state nsw">NSW</span></td><td>My day</td><td class="faint">now</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--blue)">AA</span><b>{{staff_ella}}</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state nsw">NSW</span></td><td>Inbox</td><td class="faint">5 min</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--amber)">MP</span><b>{{staff_grace}}</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state vic">VIC</span></td><td>Inbox</td><td class="faint">1 h</td></tr>
             <tr><td><div class="row"><span class="avatar sm" style="background:var(--violet)">AM</span><b>Amparo</b></div></td><td><span class="chip violet">Booking Team</span></td><td>All</td><td>Today</td><td class="faint">12 min</td></tr>
             <tr><td><div class="row"><span class="avatar sm" style="background:var(--green)">AC</span><b>Accounts</b></div></td><td><span class="chip green">Accounts</span></td><td>All</td><td>Timesheets &amp; pay</td><td class="faint">yesterday</td></tr>
           </tbody>

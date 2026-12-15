@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Crew & roster</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6"></head>
 <body data-page="crew">
 <main class="page" style="max-width:none">
@@ -19,17 +20,17 @@
   <div class="card" style="overflow:hidden">
     <div class="sched">
       <div class="h">Open shifts</div><div class="h">Mon 14</div><div class="h today">Tue 15</div><div class="h">Wed 16</div><div class="h">Thu 17</div><div class="h">Fri 18</div><div class="h">Sat 19</div><div class="h">Sun 20</div>
-      <div class="who" style="color:var(--red)">⚠ Unfilled</div><div></div><div></div><div><div class="shift open">Labour · DW Warehouse<small>07:30</small></div></div><div><div class="shift open">Custom ×2 · Aurora<small>21:00</small></div></div><div></div><div></div><div></div>
+      <div class="who" style="color:var(--red)">⚠ Unfilled</div><div></div><div></div><div><div class="shift open">Labour · DW Warehouse<small>07:30</small></div></div><div><div class="shift open">Custom ×2 · {{brand_aurora}}<small>21:00</small></div></div><div></div><div></div><div></div>
 
       <div class="h" style="grid-column:1/-1">Crew · 9 of 24 shown</div>
-      <div class="who"><span class="avatar sm" style="background:var(--blue)">RS</span>Noah Bell<span class="chip" style="margin-left:auto">PM</span></div>
-      <div><div class="shift nsw">Grand Store Runway<small>07:00–15:00</small></div></div><div></div><div></div><div><div class="shift nsw">Aurora · PM<small>21:00–05:00</small></div></div><div></div><div class="shift off">off</div><div class="shift off">off</div>
+      <div class="who"><span class="avatar sm" style="background:var(--blue)">RS</span>{{staff_noah}}<span class="chip" style="margin-left:auto">PM</span></div>
+      <div><div class="shift nsw">{{site_grandstore}} Runway<small>07:00–15:00</small></div></div><div></div><div></div><div><div class="shift nsw">{{brand_aurora}} · PM<small>21:00–05:00</small></div></div><div></div><div class="shift off">off</div><div class="shift off">off</div>
 
       <div class="who"><span class="avatar sm">LM</span>Lucas M.<span class="chip" style="margin-left:auto">Custom</span></div>
-      <div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
+      <div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
 
       <div class="who"><span class="avatar sm">JP</span>Joana P.<span class="chip" style="margin-left:auto">Custom</span></div>
-      <div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
+      <div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div><div class="shift nsw">{{site_bathline}}<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
 
       <div class="who"><span class="avatar sm">TW</span>Tom W.<span class="chip" style="margin-left:auto">Labour</span></div>
       <div></div><div><div class="shift nsw">DW Warehouse<small>07:30–15:30</small></div></div><div style="background:var(--green-bg)"><span class="faint" style="font-size:11px">free · drop here</span></div><div><div class="shift nsw">DW Warehouse<small>07:30–15:30</small></div></div><div></div><div></div><div></div>
@@ -38,7 +39,7 @@
       <div></div><div></div><div></div><div style="background:var(--green-bg)"><span class="faint" style="font-size:11px">free</span></div><div></div><div></div><div></div>
 
       <div class="who"><span class="avatar sm">MB</span>Marco B.<span class="chip amber" style="margin-left:auto">54h</span></div>
-      <div><div class="shift nsw">IVE OUT<small>07:00–17:00</small></div></div><div><div class="shift nsw">Grand Store<small>07:00–17:00</small></div></div><div><div class="shift nsw">Grand Store<small>07:00–17:00</small></div></div><div><div class="shift nsw">Auto Penrith<small>06:00–18:00</small></div></div><div><div class="shift nsw">Auto Penrith<small>06:00–18:00</small></div></div><div></div><div class="shift off">unavailable</div>
+      <div><div class="shift nsw">IVE OUT<small>07:00–17:00</small></div></div><div><div class="shift nsw">{{site_grandstore}}<small>07:00–17:00</small></div></div><div><div class="shift nsw">{{site_grandstore}}<small>07:00–17:00</small></div></div><div><div class="shift nsw">{{site_auto}}<small>06:00–18:00</small></div></div><div><div class="shift nsw">{{site_auto}}<small>06:00–18:00</small></div></div><div></div><div class="shift off">unavailable</div>
 
       <div class="who"><span class="avatar sm">FG</span>Felipe G.<span class="chip" style="margin-left:auto">Labour</span></div>
       <div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div></div><div></div>

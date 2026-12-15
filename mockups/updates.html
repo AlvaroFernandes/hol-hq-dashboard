@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Updates</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6">
 <style>
 .split{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100vh - 230px);min-height:540px}
@@ -68,34 +69,34 @@
 <template id="note"><b>Updates (Account Manager · Email)</b>New requests go to the Requests calendar. Emails about a job that is already booked land here instead, matched to the job. Each one shows what changes, old → new, and what it affects (crew already confirmed, Asana, Connecteam). "Apply" updates the job and alerts the Booking Team.</template>
 
 <script src="assets/shell.js?v=5"></script>
-<script>
+<script type="text/hq">
 const U=[
- {id:1,client:'Value Mart',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',day:'TODAY',date:'15',tone:'red',kind:'cancel',kl:'Cancelled',rcv:'Today · 07:48',
+ {id:1,client:'{{client_valuemart}}',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',day:'TODAY',date:'15',tone:'red',kind:'cancel',kl:'Cancelled',rcv:'Today · 07:48',
   from:'store.manager@client.example',subj:'RE: Bin removal today',
   body:'Hi team,\nSorry for the late notice, <mark>we need to cancel today\'s bin removal</mark>. The skip company has rescheduled to next week, so we will send a new request.\nThanks',
   rows:[['Status','Booked','Cancelled','rem'],['Crew','1× Labour · 08:30','—','rem']],
   impact:['bad','Starts in under an hour (08:30). 0 of 1 crew confirmed, so nobody needs to be stood down.','Check the cancellation fee in the client\'s rate card before you reply.']},
- {id:2,client:'Brightside Displays',state:'NSW',job:'J31185 – Aurora 8x3 stage 2',hon:'HON-24790',day:'THU',date:'17',tone:'amber',kind:'crew',kl:'Extra crew',rcv:'Today · 08:21',
+ {id:2,client:'{{client_brightside}}',state:'NSW',job:'J31185 – {{brand_aurora}} 8x3 stage 2',hon:'HON-24790',day:'THU',date:'17',tone:'amber',kind:'crew',kl:'Extra crew',rcv:'Today · 08:21',
   from:'jason.lee@client.example',subj:'J31185 extra hands',
   body:'Hi,\nFor Thursday night at ICC, <mark>can we add 2 labourers from 9pm</mark> to help unload? Same meeting point.\nCheers, Jason',
   rows:[['Crew','2× Custom Builder · 1× Project Manager','2× Custom Builder · 1× Project Manager · <span class="add">+ 2× Labour</span>','add'],['Start','21:00','21:00 (same)','']],
   impact:['warn','Thursday is already 2 crew short on this job: the Booking Team will see 4 open spots after this.']},
- {id:3,client:'Northwind',state:'NSW',job:'Victoria\'s Secret Gift Wrapping',hon:'HON-24802',day:'WED',date:'16',tone:'red',kind:'time',kl:'Time change',rcv:'Mon 14 · 18:40',
+ {id:3,client:'{{client_northwind}}',state:'NSW',job:'Victoria\'s Secret Gift Wrapping',hon:'HON-24802',day:'WED',date:'16',tone:'red',kind:'time',kl:'Time change',rcv:'Mon 14 · 18:40',
   from:'mia.chen@client.example',subj:'Tomorrow start time',
   body:'Hi team,\n<mark>Could the installer start at 10:30 instead of 9:00</mark> tomorrow? The store opens later than we thought.\nThanks, Mia',
   rows:[['Start','09:00','10:30','add'],['Finish','17:00','18:30 (same 8 h)','add']],
   impact:['warn','1 crew member is confirmed for 09:00: they will get a message with the new time and must confirm again.']},
- {id:4,client:'PXG',state:'NSW',job:'NeurIPS – ICC Sydney',hon:'HON-24755',day:'THU',date:'17',tone:'amber',kind:'info',kl:'Info added',rcv:'Mon 14 · 15:02',
+ {id:4,client:'{{client_pxg}}',state:'NSW',job:'NeurIPS – ICC Sydney',hon:'HON-24755',day:'THU',date:'17',tone:'amber',kind:'info',kl:'Info added',rcv:'Mon 14 · 15:02',
   from:'ops@client.example',subj:'NeurIPS – site details',
   body:'Hello,\nFor Thursday: <mark>meeting point is Hall 5 loading dock</mark>, and the <mark>on-site contact is 0400 000 330</mark>. Plans attached.\nRegards',
   rows:[['Meeting point','— (missing)','Hall 5 loading dock','add'],['On-site contact phone','— (missing)','0400 000 330','add'],['Plans','Not answered','Yes · 1 file','add']],
   impact:['warn','This fills 3 of the things missing from this job, so it drops off Needs attention.']},
- {id:5,client:'ExpoWorks',state:'VIC',job:'Pokémon – State Library Pop-up OUT',hon:'HON-24768',day:'SUN',date:'20',tone:'',kind:'date',kl:'Date moved',rcv:'Mon 14 · 11:15',
+ {id:5,client:'{{client_expoworks}}',state:'VIC',job:'Pokémon – State Library Pop-up OUT',hon:'HON-24768',day:'SUN',date:'20',tone:'',kind:'date',kl:'Date moved',rcv:'Mon 14 · 11:15',
   from:'events@client.example',subj:'Pop-up bump out moved',
   body:'Hi,\nThe pop-up is staying one extra day, so <mark>bump out moves to Monday 21st, 6pm</mark>. Same crew please.\nThanks',
   rows:[['Date','Sun 20 Dec','Mon 21 Dec','add'],['Start','18:00','18:00 (same)','']],
   impact:['warn','Induction not sent yet for this job. The crew for Sunday will be asked if they can do Monday.']},
- {id:6,client:'Crowdline',state:'NSW',job:'Warehouse Labour',hon:'HON-24809',day:'SAT',date:'19',tone:'',kind:'less',kl:'Less crew',rcv:'Mon 14 · 09:30',
+ {id:6,client:'{{client_crowdline}}',state:'NSW',job:'Warehouse Labour',hon:'HON-24809',day:'SAT',date:'19',tone:'',kind:'less',kl:'Less crew',rcv:'Mon 14 · 09:30',
   from:'warehouse@client.example',subj:'Saturday crew',
   body:'Hi there,\nWe only need <mark>2 labourers on Saturday, not 3</mark>.\nThanks',
   rows:[['Crew','3× Labour · 07:00','2× Labour · 07:00','rem']],

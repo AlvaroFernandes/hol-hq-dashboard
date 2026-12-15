@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Clients & rates</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6"></head>
 <body data-page="clients">
 <main class="page">
@@ -12,19 +13,19 @@
     <div class="card">
       <div class="card-b" style="padding-bottom:8px"><input class="input" placeholder="Search clients…"></div>
       <div class="list">
-        <a style="background:var(--brand-2)"><div class="grow"><div class="title">Brightside Displays</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
-        <a><div class="grow"><div class="title">Expolink</div><div class="sub">11 jobs · VIC</div></div><span class="faint num">27%</span></a>
-        <a><div class="grow"><div class="title">Value Mart</div><div class="sub">6 jobs · VIC QLD</div></div><span class="faint num">24%</span></a>
-        <a><div class="grow"><div class="title">Crowdline</div><div class="sub">5 jobs · NSW</div></div><span class="faint num">29%</span></a>
-        <a><div class="grow"><div class="title">Ridgeway Contracting</div><div class="sub">4 jobs · VIC</div></div><span class="faint num">22%</span></a>
-        <a><div class="grow"><div class="title">PXG</div><div class="sub">4 jobs · NSW</div></div><span class="faint num">33%</span></a>
-        <a><div class="grow"><div class="title">Summit Stand Events</div><div class="sub">3 jobs · NSW</div></div><span class="faint num">30%</span></a>
+        <a style="background:var(--brand-2)"><div class="grow"><div class="title">{{client_brightside}}</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
+        <a><div class="grow"><div class="title">{{client_expolink}}</div><div class="sub">11 jobs · VIC</div></div><span class="faint num">27%</span></a>
+        <a><div class="grow"><div class="title">{{client_valuemart}}</div><div class="sub">6 jobs · VIC QLD</div></div><span class="faint num">24%</span></a>
+        <a><div class="grow"><div class="title">{{client_crowdline}}</div><div class="sub">5 jobs · NSW</div></div><span class="faint num">29%</span></a>
+        <a><div class="grow"><div class="title">{{client_ridgeway}}</div><div class="sub">4 jobs · VIC</div></div><span class="faint num">22%</span></a>
+        <a><div class="grow"><div class="title">{{client_pxg}}</div><div class="sub">4 jobs · NSW</div></div><span class="faint num">33%</span></a>
+        <a><div class="grow"><div class="title">{{client_summit}}</div><div class="sub">3 jobs · NSW</div></div><span class="faint num">30%</span></a>
       </div>
     </div>
     <div class="stack">
       <div class="card"><div class="card-b row" style="gap:20px">
         <div class="avatar" style="width:48px;height:48px;font-size:16px;background:var(--ink)">DW</div>
-        <div><h2 style="font-size:18px">Brightside Displays</h2><div class="muted">Retail displays &amp; exhibitions · Sydney · client since 2021</div></div>
+        <div><h2 style="font-size:18px">{{client_brightside}}</h2><div class="muted">Retail displays &amp; exhibitions · Sydney · client since 2021</div></div>
         <div class="row" style="margin-left:auto"><span class="chip">Net 30</span><span class="chip">PO required</span><span class="chip green">Good payer</span></div>
       </div></div>
       <div class="grid g3">

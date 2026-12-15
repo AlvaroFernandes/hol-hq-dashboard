@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Invoicing</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6"></head>
 <body data-page="invoices">
 <main class="page">
@@ -22,12 +23,12 @@
     <table>
       <thead><tr><th style="width:28px"><input type="checkbox" checked></th><th>Job</th><th>Client</th><th>Finished</th><th class="r">Hours</th><th class="r">Amount</th><th>Status</th></tr></thead>
       <tbody class="num">
-        <tr><td><input type="checkbox" checked></td><td><b>J30990</b> Optiver @ NeurIPS</td><td>PXG</td><td>Tue 08 Dec</td><td class="r">142.5</td><td class="r"><b>$9,840</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>J31122</b> IBM @ NeurIPS</td><td>PXG</td><td>Tue 08 Dec</td><td class="r">96.0</td><td class="r"><b>$6,620</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>GSE-NIPS</b> NeurIPS ICC Sydney</td><td>Summit Stand Events</td><td>Mon 07 Dec</td><td class="r">64.0</td><td class="r"><b>$4,416</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>J6606</b> Datadog Stand</td><td>Eyecatch</td><td>Mon 07 Dec</td><td class="r">56.0</td><td class="r"><b>$3,864</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox"></td><td><b>RWC-SUN</b> Pharmacy Plus Sunbury</td><td>Ridgeway Contracting</td><td>Mon 07 Dec</td><td class="r">16.0</td><td class="r faint">~$1,104</td><td><span class="chip amber">1 timesheet in review</span></td></tr>
-        <tr><td><input type="checkbox"></td><td><b>TRS-RP</b> Racking Packup</td><td>Value Mart</td><td>Mon 07 Dec</td><td class="r">48.0</td><td class="r faint">~$3,312</td><td><span class="chip red">no PO number</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>J30990</b> Optiver @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">142.5</td><td class="r"><b>$9,840</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>J31122</b> IBM @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">96.0</td><td class="r"><b>$6,620</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>GSE-NIPS</b> NeurIPS ICC Sydney</td><td>{{client_summit}}</td><td>Mon 07 Dec</td><td class="r">64.0</td><td class="r"><b>$4,416</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>J6606</b> Datadog Stand</td><td>{{client_eyecatch}}</td><td>Mon 07 Dec</td><td class="r">56.0</td><td class="r"><b>$3,864</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox"></td><td><b>{{code_ridgeway_sun}}</b> {{site_pharmacy}}</td><td>{{client_ridgeway}}</td><td>Mon 07 Dec</td><td class="r">16.0</td><td class="r faint">~$1,104</td><td><span class="chip amber">1 timesheet in review</span></td></tr>
+        <tr><td><input type="checkbox"></td><td><b>TRS-RP</b> Racking Packup</td><td>{{client_valuemart}}</td><td>Mon 07 Dec</td><td class="r">48.0</td><td class="r faint">~$3,312</td><td><span class="chip red">no PO number</span></td></tr>
       </tbody>
     </table>
   </div>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Inbox</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6">
 <style>
 .ibar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -75,46 +76,46 @@
 <template id="note"><b>Inbox (Account Manager · Email)</b>All the emails the AM receives. Each one gets a type: New request (already placed on the Requests calendar), Update (matched to a booked job, in Updates), Question, Team or Other. If the guess is wrong, change it with "Move to…".</template>
 
 <script src="assets/shell.js?v=5"></script>
-<script>
+<script type="text/hq">
 const TL={request:'New request',update:'Update',question:'Question',team:'Team',other:'Other'};
 const E=[
- {id:1,who:'Mia Chen · Northwind',st:'NSW',tm:'08:21',day:'Today',t:'request',u:1,sj:'Gift wrapping crew – Victoria\'s Secret tomorrow',
+ {id:1,who:'Mia Chen · {{client_northwind}}',st:'NSW',tm:'08:21',day:'Today',t:'request',u:1,sj:'Gift wrapping crew – Victoria\'s Secret tomorrow',
   b:'Hi team,\nCan we get 1 installer for gift wrapping at Victoria\'s Secret tomorrow (Wed 16), 9am start, 8 hours?\nI\'ll send the store contact shortly.\nThanks, Mia',
   route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Wed 16 · Urgent'},
- {id:2,who:'Jason Lee · Brightside Displays',st:'NSW',tm:'08:21',day:'Today',t:'update',u:1,sj:'J31185 extra hands',
+ {id:2,who:'Jason Lee · {{client_brightside}}',st:'NSW',tm:'08:21',day:'Today',t:'update',u:1,sj:'J31185 extra hands',
   b:'Hi,\nFor Thursday night at ICC, can we add 2 labourers from 9pm to help unload? Same meeting point.\nCheers, Jason',
-  route:'Matched to <b>HON-24790 · J31185 Aurora 8x3 stage 2</b> · <a href="updates.html">Open in Updates</a>'},
- {id:3,who:'Store manager · Value Mart',st:'QLD',tm:'07:48',day:'Today',t:'update',u:1,sj:'RE: Bin removal today',
+  route:'Matched to <b>HON-24790 · J31185 {{brand_aurora}} 8x3 stage 2</b> · <a href="updates.html">Open in Updates</a>'},
+ {id:3,who:'Store manager · {{client_valuemart}}',st:'QLD',tm:'07:48',day:'Today',t:'update',u:1,sj:'RE: Bin removal today',
   b:'Hi team,\nSorry for the late notice, we need to cancel today\'s bin removal. The skip company has rescheduled to next week.\nThanks',
   route:'Cancellation for <b>HON-24811 · Pimpama Bin Removal</b> (starts 08:30) · <a href="updates.html">Open in Updates</a>'},
  {id:4,who:'Booking Team',st:'',tm:'07:30',day:'Today',t:'team',u:1,sj:'Thu 17 – still 2 short on J31185',
-  b:'Morning,\nWe still have 2 custom builder spots open for Brightside Displays Thursday night. Can the client accept a carpenter instead?\nBooking Team',
+  b:'Morning,\nWe still have 2 custom builder spots open for {{client_brightside}} Thursday night. Can the client accept a carpenter instead?\nBooking Team',
   route:'From the Booking Team about <b>J31185</b>. Reply here or in the job\'s chat.'},
- {id:5,who:'Crowdline',st:'NSW',tm:'Mon 16:10',day:'Mon',t:'request',u:0,sj:'Warehouse labour Saturday',
+ {id:5,who:'{{client_crowdline}}',st:'NSW',tm:'Mon 16:10',day:'Mon',t:'request',u:0,sj:'Warehouse labour Saturday',
   b:'Hi there,\nWe need 3 labourers at our warehouse this Saturday 19th from 7am, approx 6 hours. Hi-vis and steel caps please.\nThanks',
   route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Sat 19 · not taken yet'},
- {id:6,who:'Mia Chen · Northwind',st:'NSW',tm:'Mon 18:40',day:'Mon',t:'update',u:0,sj:'Tomorrow start time',
+ {id:6,who:'Mia Chen · {{client_northwind}}',st:'NSW',tm:'Mon 18:40',day:'Mon',t:'update',u:0,sj:'Tomorrow start time',
   b:'Hi team,\nCould the installer start at 10:30 instead of 9:00 tomorrow? The store opens later than we thought.\nThanks, Mia',
   route:'Time change for <b>HON-24802 · Victoria\'s Secret</b> · <a href="updates.html">Open in Updates</a>'},
- {id:7,who:'Events team · ExpoWorks',st:'VIC',tm:'Mon 11:15',day:'Mon',t:'update',u:0,sj:'Pop-up bump out moved',
+ {id:7,who:'Events team · {{client_expoworks}}',st:'VIC',tm:'Mon 11:15',day:'Mon',t:'update',u:0,sj:'Pop-up bump out moved',
   b:'Hi,\nThe pop-up is staying one extra day, so bump out moves to Monday 21st, 6pm. Same crew please.\nThanks',
   route:'Date change for <b>HON-24768 · Pokémon pop-up OUT</b> · <a href="updates.html">Open in Updates</a>'},
- {id:8,who:'Ops · PXG',st:'NSW',tm:'Mon 15:02',day:'Mon',t:'update',u:0,sj:'NeurIPS – site details',att:['NeurIPS floor plan.pdf'],
+ {id:8,who:'Ops · {{client_pxg}}',st:'NSW',tm:'Mon 15:02',day:'Mon',t:'update',u:0,sj:'NeurIPS – site details',att:['NeurIPS floor plan.pdf'],
   b:'Hello,\nFor Thursday: meeting point is Hall 5 loading dock, and the on-site contact is 0400 000 330. Plans attached.\nRegards',
   route:'Adds missing info to <b>HON-24755 · NeurIPS</b> · <a href="updates.html">Open in Updates</a>'},
- {id:9,who:'Accounts · Expolink',st:'VIC',tm:'Mon 10:02',day:'Mon',t:'question',u:1,sj:'Rates for weekend work in January?',
+ {id:9,who:'Accounts · {{client_expolink}}',st:'VIC',tm:'Mon 10:02',day:'Mon',t:'question',u:1,sj:'Rates for weekend work in January?',
   b:'Hi,\nWe are planning a few weekend builds in January. Could you send your current Saturday and Sunday rates for custom builders and labourers?\nThanks',
   route:'Question about rates. The client\'s rate card is in <a href="clients.html">Clients & rates</a>.'},
- {id:10,who:'Inkwell Group',st:'NSW',tm:'Fri 14:02',day:'Fri',t:'request',u:0,sj:'Grand Store runway room – bump out Monday',
-  b:'Hi,\nPlease book 1 PM and 1 labourer for the Grand Store runway room bump out on Monday 14th.\nThanks',
+ {id:10,who:'{{client_inkwell}}',st:'NSW',tm:'Fri 14:02',day:'Fri',t:'request',u:0,sj:'{{site_grandstore}} runway room – bump out Monday',
+  b:'Hi,\nPlease book 1 PM and 1 labourer for the {{site_grandstore}} runway room bump out on Monday 14th.\nThanks',
   route:'On the <a href="jobs.html">Requests calendar</a> · Mon 14 · Booked'},
- {id:11,who:'Ella Hart',st:'',tm:'Fri 17:20',day:'Fri',t:'team',u:0,sj:'Cover for Monday morning',
+ {id:11,who:'{{staff_ella}}',st:'',tm:'Fri 17:20',day:'Fri',t:'team',u:0,sj:'Cover for Monday morning',
   b:'Hey, I\'m at a site visit Monday until 10. Can you keep an eye on the NSW inbox until then?\nThanks!',
   route:'Message from another account manager.'},
  {id:12,who:'Connecteam',st:'',tm:'Fri 09:00',day:'Fri',t:'other',u:0,sj:'Weekly summary: 4 shifts not confirmed',
   b:'Your weekly summary: 4 shifts for next week are not confirmed yet. Open Connecteam to see them.',
   route:'Automatic email. Archive it if you don\'t need it.'},
- {id:13,who:'Accounts · Ridgeway Contracting',st:'VIC',tm:'Thu 16:45',day:'Thu',t:'other',u:0,sj:'Remittance advice – invoice 10482',att:['Remittance 10482.pdf'],
+ {id:13,who:'Accounts · {{client_ridgeway}}',st:'VIC',tm:'Thu 16:45',day:'Thu',t:'other',u:0,sj:'Remittance advice – invoice 10482',att:['Remittance 10482.pdf'],
   b:'Please find attached the remittance advice for invoice 10482.\nKind regards',
   route:'Payment notice. Forward to <a href="invoices.html">Accounts</a> or archive.'},
 ];

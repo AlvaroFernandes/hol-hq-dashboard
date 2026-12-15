@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Requests calendar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=6">
 <style>
 .rcal{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));border-top:1px solid var(--line)}
@@ -285,50 +286,50 @@ body.by-start .rq .rcv{opacity:.65}
         <!-- Mon 14 (past) -->
         <div class="col2"><div class="dh past normal"><div class="w">Mon</div><div class="n">14</div><span class="p">Past</span></div>
           <div class="body">
-            <div class="rq normal done"><div class="rcv"><span class="ord">#1</span>Fri 11 · 14:02</div><div class="cl">Inkwell Group <span class="state nsw">NSW</span></div><div class="jn">PJ – Grand Store Runway Room OUT</div><div class="ask">1× Project · 1× Labour</div><div class="ft"><span class="pill green">Booked</span></div></div>
-            <div class="rq normal done"><div class="rcv"><span class="ord">#2</span>Fri 11 · 16:40</div><div class="cl">Brightside Displays <span class="state nsw">NSW</span></div><div class="jn">Bathline</div><div class="ask">2× Custom</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq normal done"><div class="rcv"><span class="ord">#1</span>Fri 11 · 14:02</div><div class="cl">{{client_inkwell}} <span class="state nsw">NSW</span></div><div class="jn">PJ – {{site_grandstore}} Runway Room OUT</div><div class="ask">1× Project · 1× Labour</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq normal done"><div class="rcv"><span class="ord">#2</span>Fri 11 · 16:40</div><div class="cl">{{client_brightside}} <span class="state nsw">NSW</span></div><div class="jn">{{site_bathline}}</div><div class="ask">2× Custom</div><div class="ft"><span class="pill green">Booked</span></div></div>
           </div></div>
 
         <!-- Tue 15 (today) -->
         <div class="col2"><div class="dh urgent"><div class="w">Tue · today</div><div class="n">15</div><span class="p">Urgent · 3</span></div>
           <div class="body">
-            <div class="rq urgent"><div class="rcv"><span class="ord">#1</span>Thu 10 · 09:12</div><div class="cl">Value Mart <span class="state qld">QLD</span></div><div class="jn">Pimpama · Bin Removal</div><div class="ask">1× Labour · 08:30</div><div class="ft"><span class="pill amber">0/1 confirmed</span></div></div>
-            <div class="rq urgent"><div class="rcv"><span class="ord">#2</span>Fri 11 · 11:30</div><div class="cl">Ridgeway Contracting <span class="state vic">VIC</span></div><div class="jn">Pharmacy Plus Sunbury – Fixture Install</div><div class="ask">2× Custom · 06:15</div><div class="ft"><span class="pill green">Booked</span></div></div>
-            <div class="rq urgent"><div class="rcv"><span class="ord">#3</span>Mon 14 · 17:55</div><div class="cl">Brightside Displays <span class="state nsw">NSW</span></div><div class="jn">Brightside Warehouse – General Labour</div><div class="ask">1× Labour · 07:30</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq urgent"><div class="rcv"><span class="ord">#1</span>Thu 10 · 09:12</div><div class="cl">{{client_valuemart}} <span class="state qld">QLD</span></div><div class="jn">Pimpama · Bin Removal</div><div class="ask">1× Labour · 08:30</div><div class="ft"><span class="pill amber">0/1 confirmed</span></div></div>
+            <div class="rq urgent"><div class="rcv"><span class="ord">#2</span>Fri 11 · 11:30</div><div class="cl">{{client_ridgeway}} <span class="state vic">VIC</span></div><div class="jn">{{site_pharmacy}} – Fixture Install</div><div class="ask">2× Custom · 06:15</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq urgent"><div class="rcv"><span class="ord">#3</span>Mon 14 · 17:55</div><div class="cl">{{client_brightside}} <span class="state nsw">NSW</span></div><div class="jn">{{client_brightside_short}} Warehouse – General Labour</div><div class="ask">1× Labour · 07:30</div><div class="ft"><span class="pill green">Booked</span></div></div>
           </div></div>
 
         <!-- Wed 16 (tomorrow) -->
         <div class="col2"><div class="dh urgent"><div class="w">Wed · tomorrow</div><div class="n">16</div><span class="p">Urgent · 2</span></div>
           <div class="body">
-            <div class="rq urgent"><div class="rcv"><span class="ord">#1</span>Mon 14 · 17:55</div><div class="cl">Brightside Displays <span class="state nsw">NSW</span></div><div class="jn">Brightside Warehouse – General Labour</div><div class="ask">1× Labour · 07:30</div><div class="ft"><span class="pill red">Short 1 crew</span></div></div>
-            <div class="rq urgent"><div class="rcv"><span class="ord">#2</span>Today · 08:21</div><div class="cl">Northwind <span class="state nsw">NSW</span></div><div class="jn">Luxe Lingerie Gift Wrapping</div><div class="ask">1× Installer · 09:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
+            <div class="rq urgent"><div class="rcv"><span class="ord">#1</span>Mon 14 · 17:55</div><div class="cl">{{client_brightside}} <span class="state nsw">NSW</span></div><div class="jn">{{client_brightside_short}} Warehouse – General Labour</div><div class="ask">1× Labour · 07:30</div><div class="ft"><span class="pill red">Short 1 crew</span></div></div>
+            <div class="rq urgent"><div class="rcv"><span class="ord">#2</span>Today · 08:21</div><div class="cl">{{client_northwind}} <span class="state nsw">NSW</span></div><div class="jn">{{brand_luxe}} Gift Wrapping</div><div class="ask">1× Installer · 09:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
           </div></div>
 
         <!-- Thu 17 -->
         <div class="col2"><div class="dh high"><div class="w">Thu</div><div class="n">17</div><span class="p">High · 3</span></div>
           <div class="body">
-            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Mon 07 · 10:05</div><div class="cl">PXG <span class="state nsw">NSW</span></div><div class="jn">NeurIPS – ICC Sydney</div><div class="ask">20× mixed · 06:00</div><div class="ft"><span class="pill amber">18/20 confirmed</span></div></div>
-            <div class="rq high"><div class="rcv"><span class="ord">#2</span>Mon 14 · 10:52</div><div class="cl">Brightside Displays <span class="state nsw">NSW</span></div><div class="jn">J31185 – Aurora 8x3 stage 2</div><div class="ask">2× Custom · 1× PM · 21:00</div><div class="ft"><span class="pill red">Short 2 crew</span></div></div>
-            <div class="rq high"><div class="rcv"><span class="ord">#3</span>Today · 08:21</div><div class="cl">Brightside Displays <span class="state nsw">NSW</span></div><div class="jn">J31185 – extra labour</div><div class="ask">+2× Labour · 21:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Mon 07 · 10:05</div><div class="cl">{{client_pxg}} <span class="state nsw">NSW</span></div><div class="jn">NeurIPS – ICC Sydney</div><div class="ask">20× mixed · 06:00</div><div class="ft"><span class="pill amber">18/20 confirmed</span></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#2</span>Mon 14 · 10:52</div><div class="cl">{{client_brightside}} <span class="state nsw">NSW</span></div><div class="jn">J31185 – {{brand_aurora}} 8x3 stage 2</div><div class="ask">2× Custom · 1× PM · 21:00</div><div class="ft"><span class="pill red">Short 2 crew</span></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#3</span>Today · 08:21</div><div class="cl">{{client_brightside}} <span class="state nsw">NSW</span></div><div class="jn">J31185 – extra labour</div><div class="ask">+2× Labour · 21:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
           </div></div>
 
         <!-- Fri 18 -->
         <div class="col2"><div class="dh high"><div class="w">Fri</div><div class="n">18</div><span class="p">High · 1</span></div>
           <div class="body">
-            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Wed 09 · 15:20</div><div class="cl">Expolink <span class="state vic">VIC</span></div><div class="jn">Tennis Open</div><div class="ask">4× Custom · 1× Painter · 10:30</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Wed 09 · 15:20</div><div class="cl">{{client_expolink}} <span class="state vic">VIC</span></div><div class="jn">{{event_tennis}}</div><div class="ask">4× Custom · 1× Painter · 10:30</div><div class="ft"><span class="pill green">Booked</span></div></div>
           </div></div>
 
         <!-- Sat 19 -->
         <div class="col2"><div class="dh high"><div class="w">Sat</div><div class="n">19</div><span class="p">High · 2</span></div>
           <div class="body">
-            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Tue 08 · 12:44</div><div class="cl">ExpoWorks <span class="state vic">VIC</span></div><div class="jn">Pokémon – State Library Pop-up IN</div><div class="ask">1× Custom · 05:00</div><div class="ft"><span class="pill green">Booked</span></div></div>
-            <div class="rq high"><div class="rcv"><span class="ord">#2</span>Mon 14 · 16:10</div><div class="cl">Crowdline <span class="state nsw">NSW</span></div><div class="jn">Warehouse Labour</div><div class="ask">3× Labour · 07:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Tue 08 · 12:44</div><div class="cl">{{client_expoworks}} <span class="state vic">VIC</span></div><div class="jn">Pokémon – State Library Pop-up IN</div><div class="ask">1× Custom · 05:00</div><div class="ft"><span class="pill green">Booked</span></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#2</span>Mon 14 · 16:10</div><div class="cl">{{client_crowdline}} <span class="state nsw">NSW</span></div><div class="jn">Warehouse Labour</div><div class="ask">3× Labour · 07:00</div><div class="ft"><span class="pill blue">New</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
           </div></div>
 
         <!-- Sun 20 -->
         <div class="col2"><div class="dh high"><div class="w">Sun</div><div class="n">20</div><span class="p">High · 1</span></div>
           <div class="body">
-            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Tue 08 · 12:44</div><div class="cl">ExpoWorks <span class="state vic">VIC</span></div><div class="jn">Pokémon – State Library Pop-up OUT</div><div class="ask">1× Custom · 18:00</div><div class="ft"><span class="pill amber">Induction not sent</span></div></div>
+            <div class="rq high"><div class="rcv"><span class="ord">#1</span>Tue 08 · 12:44</div><div class="cl">{{client_expoworks}} <span class="state vic">VIC</span></div><div class="jn">Pokémon – State Library Pop-up OUT</div><div class="ask">1× Custom · 18:00</div><div class="ft"><span class="pill amber">Induction not sent</span></div></div>
           </div></div>
       </div>
     </div>
@@ -338,11 +339,11 @@ body.by-start .rq .rcv{opacity:.65}
         <div class="row" style="justify-content:space-between"><h2 style="font-size:16px">Needs attention</h2><span class="pill red" id="attnN">5 dates</span></div>
         <div class="muted" style="font-size:12.5px;margin:2px 0 10px">This week's most important dates</div>
         <div class="attn">
-          <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">Value Mart</span><b>Pimpama · Bin Removal</b><small class="red">No address · Asana 08:00 vs Connecteam 08:30 · 0/1 confirmed</small></div><span class="chev">›</span></a>
-          <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">Brightside Displays</span><b>Brightside Warehouse</b><small class="red">Short 1 crew · 1× Labour, 07:30</small></div><span class="chev">›</span></a>
-          <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">Northwind</span><b>Luxe Lingerie Gift Wrapping</b><small class="red">New request, not answered · job is tomorrow</small></div><span class="chev">›</span></a>
-          <a href="job.html"><span class="d amber"><em>Thu</em>17</span><div class="grow"><span class="cl">Brightside Displays</span><b>J31185 – Aurora 8x3 stage 2</b><small class="amber">Short 2 crew · no meeting point · +2 labour asked today</small></div><span class="chev">›</span></a>
-          <a href="job.html"><span class="d amber"><em>Thu</em>17</span><div class="grow"><span class="cl">PXG</span><b>NeurIPS – ICC Sydney</b><small class="amber">18 of 20 confirmed · shift notes missing</small></div><span class="chev">›</span></a>
+          <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">{{client_valuemart}}</span><b>Pimpama · Bin Removal</b><small class="red">No address · Asana 08:00 vs Connecteam 08:30 · 0/1 confirmed</small></div><span class="chev">›</span></a>
+          <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>{{client_brightside_short}} Warehouse</b><small class="red">Short 1 crew · 1× Labour, 07:30</small></div><span class="chev">›</span></a>
+          <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">{{client_northwind}}</span><b>{{brand_luxe}} Gift Wrapping</b><small class="red">New request, not answered · job is tomorrow</small></div><span class="chev">›</span></a>
+          <a href="job.html"><span class="d amber"><em>Thu</em>17</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>J31185 – {{brand_aurora}} 8x3 stage 2</b><small class="amber">Short 2 crew · no meeting point · +2 labour asked today</small></div><span class="chev">›</span></a>
+          <a href="job.html"><span class="d amber"><em>Thu</em>17</span><div class="grow"><span class="cl">{{client_pxg}}</span><b>NeurIPS – ICC Sydney</b><small class="amber">18 of 20 confirmed · shift notes missing</small></div><span class="chev">›</span></a>
         </div>
         <a class="link" href="#" style="display:block;margin-top:10px;font-size:13px">See all 9 issues →</a>
       </div>
@@ -351,9 +352,9 @@ body.by-start .rq .rcv{opacity:.65}
         <h2 style="font-size:16px">Waiting on your answer</h2>
         <div class="muted" style="font-size:12.5px;margin:2px 0 10px">New requests, oldest email first</div>
         <div class="list" style="margin:0 -18px">
-          <a><div class="grow"><div class="title trunc" style="font-size:13px">Crowdline · Warehouse Labour</div><div class="sub">Received Mon 14 · 16:10 · job Sat 19</div></div><span class="pill amber" style="font-size:10px">High</span></a>
-          <a><div class="grow"><div class="title trunc" style="font-size:13px">Northwind · Luxe Lingerie</div><div class="sub">Received today 08:21 · job Wed 16</div></div><span class="pill red" style="font-size:10px">Urgent</span></a>
-          <a><div class="grow"><div class="title trunc" style="font-size:13px">Brightside Displays · J31185 extra labour</div><div class="sub">Received today 08:21 · job Thu 17</div></div><span class="pill amber" style="font-size:10px">High</span></a>
+          <a><div class="grow"><div class="title trunc" style="font-size:13px">{{client_crowdline}} · Warehouse Labour</div><div class="sub">Received Mon 14 · 16:10 · job Sat 19</div></div><span class="pill amber" style="font-size:10px">High</span></a>
+          <a><div class="grow"><div class="title trunc" style="font-size:13px">{{client_northwind}} · {{brand_luxe}}</div><div class="sub">Received today 08:21 · job Wed 16</div></div><span class="pill red" style="font-size:10px">Urgent</span></a>
+          <a><div class="grow"><div class="title trunc" style="font-size:13px">{{client_brightside}} · J31185 extra labour</div><div class="sub">Received today 08:21 · job Thu 17</div></div><span class="pill amber" style="font-size:10px">High</span></a>
         </div>
       </div>
     </div>
@@ -392,10 +393,10 @@ body.by-start .rq .rcv{opacity:.65}
     <div class="picker" id="picker" hidden>
       <input class="input" placeholder="Search emails by client, subject or job #" oninput="filterMail(this.value)">
       <div class="mails" id="mails">
-        <a data-t="Hi team,\nFor the Aurora 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, Brightside Displays"><span class="dot"></span><div class="grow"><div class="row" style="justify-content:space-between"><b>Brightside Displays</b><span class="faint">Today 08:21</span></div><div class="trunc">J31185: crew for Aurora stage 2, Thu night</div></div></a>
-        <a data-t="Hello,\nWe need 1 installer for the Luxe Lingerie gift wrapping activation, Wed 16 Dec 9am, Westfield Sydney. Contact Mia 0400 000 000.\nNorthwind"><span class="dot"></span><div class="grow"><div class="row" style="justify-content:space-between"><b>Northwind</b><span class="faint">Today 08:21</span></div><div class="trunc">Luxe Lingerie Gift Wrapping, 1 installer</div></div></a>
-        <a data-t="Hi,\nCan you supply 3 labourers for our warehouse, Sat 19 Dec 7am–3pm, Alexandria?\nCrowdline"><div class="grow" style="padding-left:15px"><div class="row" style="justify-content:space-between"><b>Crowdline</b><span class="faint">Mon 16:10</span></div><div class="trunc">Warehouse labour Saturday</div></div></a>
-        <a data-t="Hi team,\nToy Fair 2027, Melbourne Showgrounds, Thu 25 Feb: 24 custom builders for bump in.\nExpoWorks"><div class="grow" style="padding-left:15px"><div class="row" style="justify-content:space-between"><b>ExpoWorks</b><span class="faint">Fri 11</span></div><div class="trunc">Toy Fair 2027: can you do it?</div></div></a>
+        <a data-t="Hi team,\nFor the {{brand_aurora}} 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, {{client_brightside}}"><span class="dot"></span><div class="grow"><div class="row" style="justify-content:space-between"><b>{{client_brightside}}</b><span class="faint">Today 08:21</span></div><div class="trunc">J31185: crew for {{brand_aurora}} stage 2, Thu night</div></div></a>
+        <a data-t="Hello,\nWe need 1 installer for the {{brand_luxe}} gift wrapping activation, Wed 16 Dec 9am, Westfield Sydney. Contact Mia 0400 000 000.\n{{client_northwind}}"><span class="dot"></span><div class="grow"><div class="row" style="justify-content:space-between"><b>{{client_northwind}}</b><span class="faint">Today 08:21</span></div><div class="trunc">{{brand_luxe}} Gift Wrapping, 1 installer</div></div></a>
+        <a data-t="Hi,\nCan you supply 3 labourers for our warehouse, Sat 19 Dec 7am–3pm, Alexandria?\n{{client_crowdline}}"><div class="grow" style="padding-left:15px"><div class="row" style="justify-content:space-between"><b>{{client_crowdline}}</b><span class="faint">Mon 16:10</span></div><div class="trunc">Warehouse labour Saturday</div></div></a>
+        <a data-t="Hi team,\nToy Fair 2027, Melbourne Showgrounds, Thu 25 Feb: 24 custom builders for bump in.\n{{client_expoworks}}"><div class="grow" style="padding-left:15px"><div class="row" style="justify-content:space-between"><b>{{client_expoworks}}</b><span class="faint">Fri 11</span></div><div class="trunc">Toy Fair 2027: can you do it?</div></div></a>
       </div>
     </div>
 
@@ -403,7 +404,7 @@ body.by-start .rq .rcv{opacity:.65}
     <div class="sec">
       <div class="sec-t"><span class="n">1</span>Job</div>
       <div class="f2">
-        <div class="fld" style="grid-column:1/-1"><span class="label req">Client</span><div class="combo"><input class="input" data-m="client" data-f="client" placeholder="Type to search 153 clients…" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="clientDrop" hidden></div></div><datalist id="clientList"><option value="Apex Exhibits"><option value="Bluegum Events"><option value="Brightside Displays"><option value="Coastal Hire"><option value="Crowdline"><option value="Delta Fitouts"><option value="Ember Studios"><option value="ExpoWorks"><option value="Expolink"><option value="Eyecatch"><option value="Foundry Displays"><option value="Harbour Expo Services"><option value="Inkwell Group"><option value="Ironbark Builds"><option value="Juniper Retail"><option value="Keystone Shopfitters"><option value="Lumen Stands"><option value="Maple Creative"><option value="Northwind"><option value="Nova Event Group"><option value="Orbit Displays"><option value="PXG"><option value="Pacific Stagecraft"><option value="Quarry Fitouts"><option value="Redline Exhibits"><option value="Ridgeway Contracting"><option value="Saltwater Events"><option value="Summit Stand Events"><option value="Tidewater Hire"><option value="Value Mart"></datalist><span class="hint" id="clientHint"></span></div>
+        <div class="fld" style="grid-column:1/-1"><span class="label req">Client</span><div class="combo"><input class="input" data-m="client" data-f="client" placeholder="Type to search 153 clients…" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="clientDrop" hidden></div></div><datalist id="clientList" data-hq="clients"></datalist><span class="hint" id="clientHint"></span></div>
         <div class="trio">
           <div class="fld"><span class="label req">State</span><div class="statesel" data-f="state" style="width:max-content"><button type="button">NSW</button><button type="button">VIC</button><button type="button">QLD</button><button type="button" data-other>Other</button></div><select class="mini other-st" id="otherState" hidden><option value="">Choose state…</option><option value="WA">WA – Western Australia</option><option value="SA">SA – South Australia</option><option value="TAS">TAS – Tasmania</option><option value="ACT">ACT – Australian Capital Territory</option><option value="NT">NT – Northern Territory</option></select></div>
           <div class="fld"><span class="label">Type <span class="guess" hidden>guessed</span></span><div class="statesel" data-f="type" style="width:max-content"><button type="button">Expo</button><button type="button">Shopfitting</button></div></div>
@@ -487,7 +488,7 @@ body.by-start .rq .rcv{opacity:.65}
     <button class="btn primary" type="button">✓ Create Asana → Booking Team</button>
   </div>
 </aside>
-<script>
+<script type="text/hq">
 function openNB(){document.body.classList.add('nb-open')}
 function closeNB(){document.body.classList.remove('nb-open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNB()});
@@ -505,7 +506,7 @@ drop.addEventListener('click',e=>{if(e.target===drop||e.target.closest('#dropEmp
 txt.addEventListener('input',refresh);
 document.getElementById('mails').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;txt.value=a.dataset.t.replace(/\\n/g,'\n');refresh();document.getElementById('picker').hidden=true});
 function filterMail(q){q=q.toLowerCase();document.querySelectorAll('#mails a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q))}
-function demo(){txt.value="Hi team,\nFor the Aurora 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, Brightside Displays";refresh()}
+function demo(){txt.value="Hi team,\nFor the {{brand_aurora}} 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, {{client_brightside}}";refresh()}
 
 
 /* crew line: "2× Custom Builder, 1× Supervisor" — adding a role bumps its count */
@@ -542,7 +543,7 @@ function addDay(id){const d=document.createElement('div');d.className='dline';d.
 /* recognise = fill the form (sample result) */
 function recognise(){
   if(!drop.classList.contains('has'))demo();
-  const v={client:'Brightside Displays',ref:'J31185 – Aurora 8x3 stage 2',venue:'ICC Sydney',po:'J31185',d1:'2026-12-17',s1:'21:00',e1:'05:00',crew1:'1× Project Manager, 2× Custom Builder'};
+  const v={client:'{{client_brightside}}',ref:'J31185 – {{brand_aurora}} 8x3 stage 2',venue:'ICC Sydney',po:'J31185',d1:'2026-12-17',s1:'21:00',e1:'05:00',crew1:'1× Project Manager, 2× Custom Builder'};
   for(const k in v){const el=F(k);el.value=v[k];el.classList.add('auto-filled')}
   setPlans('yes',['J31185 floor plan.pdf'],[]);
   pick('state','NSW');pick('type','Expo');pick('pay','Hourly rate');pick('prio','High Priority');applyLocation('ICC Sydney');onClient();
@@ -657,17 +658,17 @@ const LOCS=[
 
 /* client contacts: PM search + on-site contact prefill + alert to AM */
 const PMS={
- 'Brightside Displays':[['Jason Lee','0400 000 101',1],['Priya Nair','0400 000 102']],
- 'Expolink':[['Tom Hale','0400 000 201',1],['Carla Ruiz','0400 000 202']],
- 'Value Mart':[['Mark Ellis','0400 000 301',1]],
- 'Ridgeway Contracting':[['Ben Russo','0400 000 401',1]],
- 'ExpoWorks':[['Sophie Grant','0400 000 501',1],['Liam Park','0400 000 502']],
- 'Crowdline':[['Nina Patel','0400 000 601',1]],
- 'Northwind':[['Mia Chen','0400 000 701',1]],
- 'Summit Stand Events':[['Daniel Shaw','0400 000 801',1]],
- 'Inkwell Group':[['Rachel Kim','0400 000 901',1],['Owen Brooks','0400 000 902']]
+ '{{client_brightside}}':[['Jason Lee','0400 000 101',1],['Priya Nair','0400 000 102']],
+ '{{client_expolink}}':[['{{staff_tom}}','0400 000 201',1],['Carla Ruiz','0400 000 202']],
+ '{{client_valuemart}}':[['Mark Ellis','0400 000 301',1]],
+ '{{client_ridgeway}}':[['Ben Russo','0400 000 401',1]],
+ '{{client_expoworks}}':[['Sophie Grant','0400 000 501',1],['Liam Park','0400 000 502']],
+ '{{client_crowdline}}':[['Nina Patel','0400 000 601',1]],
+ '{{client_northwind}}':[['Mia Chen','0400 000 701',1]],
+ '{{client_summit}}':[['Daniel Shaw','0400 000 801',1]],
+ '{{client_inkwell}}':[['Rachel Kim','0400 000 901',1],['Owen Brooks','0400 000 902']]
 };
-const AMS={NSW:'Ella Hart',VIC:'Grace Lin',QLD:'Ruby Stone',WA:'the WA account manager'};
+const AMS={NSW:'{{staff_ella}}',VIC:'{{staff_grace}}',QLD:'{{staff_ruby}}',WA:'the WA account manager'};
 let lastClient='';
 const pmI=F('pm'),ctI=F('contact'),pmBox=document.getElementById('pmDrop'),pmH=document.getElementById('pmHint'),pmSave=document.getElementById('pmSave'),ctH=document.getElementById('contactHint');
 const curPMs=()=>PMS[F('client').value.trim()]||[];
@@ -799,23 +800,23 @@ function crewLines(){const out=[];[['bin','IN'],['bout','OUT']].forEach(([id,tag
 const TL='1× Team Leader',C=(i,l)=>[TL,i?i+'× Installer':'',l?l+'× Labourer':''].filter(Boolean).join(', ');
 const BACK={name:'Team E',crew:C(0,4),tasks:[{s:'18:00',e:'06:00',t:'Backroom',loc:'Dock 8 – Christmas Room'}]};
 const HIGHPOINT=[
- {d:'2026-10-25',others:'Southern USI 4 · Crane team 2 · Northwind PM 1',teams:[
+ {d:'2026-10-25',others:'Southern USI 4 · Crane team 2 · {{client_northwind}} PM 1',teams:[
    {name:'Team A',crew:C(2,2),tasks:[{s:'18:00',e:'06:00',t:'Outdoor Bauble Tree',loc:'Level 1 Courtyard',eq:'Truck, blankets, dolly ×3'}]},
    {name:'Team B',crew:C(3,2),tasks:[{s:'18:00',e:'22:00',t:'Santa Set (build floor)',loc:'Level 2',eq:'Trolley ×2, dolly ×3'},{s:'22:00',e:'06:00',t:'Santa Set (wishing tree)',loc:'Level 2',eq:'Boom, trolley ×2, dolly ×3'}]},
    BACK]},
- {d:'2026-10-26',others:'Southern USI 4 · Electrical contractor 2 · VM hand crafter 1 · Northwind PM 1',teams:[
+ {d:'2026-10-26',others:'Southern USI 4 · Electrical contractor 2 · VM hand crafter 1 · {{client_northwind}} PM 1',teams:[
    {name:'Team A',crew:C(2,2),tasks:[{s:'18:00',e:'20:00',t:'Entry Wreath & Garland',loc:'Tommy Jax Entry'},{s:'20:00',e:'00:00',t:'Entry Wreath & Tessellated Trees',loc:'Marketplace Entry'},{s:'00:00',e:'03:00',t:'Tessellated Trees',loc:'Toymate Entry',eq:'Truck, trolley'},{s:'03:00',e:'06:00',t:'Tessellated Trees',loc:'Rosamond Rd Entry',eq:'Truck, trolley'}]},
    {name:'Team B',crew:C(3,2),tasks:[{s:'18:00',e:'06:00',t:'Santa Set (build items)',loc:'Level 2'}]},
    {name:'Team C',crew:C(1,2),tasks:[{s:'18:00',e:'06:00',t:'Christmas trees, present boxes, floor decals',loc:'Level 2',eq:'Trolley ×2'}]},
    {name:'Team D',crew:C(2,1),tasks:[{s:'18:00',e:'02:00',t:'Valley of Stars (small)',loc:'Level 3'}]},
    BACK]},
- {d:'2026-10-27',warn:'Team B: the program says 6pm–6pm. It’s probably 6pm–6am: check with the client.',others:'Southern USI 4 · Electrical contractor 2–4 · VM hand crafter 1 · Northwind PM 1',teams:[
+ {d:'2026-10-27',warn:'Team B: the program says 6pm–6pm. It’s probably 6pm–6am: check with the client.',others:'Southern USI 4 · Electrical contractor 2–4 · VM hand crafter 1 · {{client_northwind}} PM 1',teams:[
    {name:'Team A',crew:C(2,2),tasks:[{s:'18:00',e:'23:00',t:'Snow Globe',loc:'Level 3',eq:'Side-load trolley, dolly ×2'},{s:'23:00',e:'02:00',t:'Whisked Away floor unit',loc:'Level 2',eq:'Side-load trolley, 2 large ladders'},{s:'02:00',e:'06:00',t:'Staircase Archway',loc:'Level 2',eq:'Dolly ×4'}]},
    {name:'Team B',crew:C(3,2),tasks:[{s:'18:00',e:'18:00',t:'Santa Set (build items)',loc:'Level 2',warn:'The program says 6pm–6pm. It’s probably 6pm–6am: check with the client'}]},
    {name:'Team C',crew:C(1,2),tasks:[{s:'18:00',e:'06:00',t:'Christmas trees, present boxes, floor decals',loc:'Level 1 & 3',eq:'Trolley ×2'}]},
    {name:'Team D',crew:C(1,1),tasks:[{s:'18:00',e:'23:00',t:'Valley of Stars (big)',loc:'Level 3',eq:'Star trolley ×2'},{s:'23:00',e:'02:00',t:'Whisked Away hanging balloons',loc:'Level 3',eq:'Trolley ×1'}]},
    BACK]},
- {d:'2026-10-28',others:'Southern USI 7 · VM hand crafter 1 · Northwind PM 1',warn:'The program total says 7 installers, but the teams add up to 3. Check with the client.',teams:[
+ {d:'2026-10-28',others:'Southern USI 7 · VM hand crafter 1 · {{client_northwind}} PM 1',warn:'The program total says 7 installers, but the teams add up to 3. Check with the client.',teams:[
    {name:'Team C',crew:C(1,2),tasks:[{s:'18:00',e:'06:00',t:'Hanging garlands & column garlands',loc:'Level 1, 2 & 3'}]},
    {name:'Team D',crew:C(2,1),tasks:[{s:'18:00',e:'02:00',t:'Wondermas Star & inflatables',loc:'Level 1'}]},
    BACK]}
@@ -823,7 +824,7 @@ const HIGHPOINT=[
 function importHighpoint(name){
   shots.insertAdjacentHTML('beforeend',`<div class="filechip"><span>📊</span><div><b>${esc(name)}</b><small>4 nights · 16 teams · read just now</small></div><button type="button" title="Remove" onclick="this.parentElement.remove();refresh()">✕</button></div>`);refresh();
   // job fields
-  F('client').value='Northwind';F('client').classList.add('auto-filled');lastClient='';onClient();
+  F('client').value='{{client_northwind}}';F('client').classList.add('auto-filled');lastClient='';onClient();
   pick('state','VIC');pick('type','Shopfitting');pick('pay','Quote');pick('prio','Low');D.querySelectorAll('.guess').forEach(g=>g.hidden=false);
   F('ref').value='Highpoint – Christmas 2026 bump-in';F('ref').classList.add('auto-filled');
   applyLocation('Highpoint Shopping Centre');
