@@ -39,17 +39,17 @@ main.page{max-width:none}
 .tt b{font-weight:750}
 .flags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 5px 26px}
 .flag{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.03em}
-.flag.upd{background:var(--violet-bg);color:var(--violet)} .flag.chk{background:var(--blue-bg);color:var(--blue)}
+.flag.upd{background:var(--violet-bg);color:var(--violet)} .flag.tbc{background:#fff1e0;color:#c2410c}
+.tc.draft{border:1.5px dashed #f5a35c;background:#fffaf5}
+.nbd{position:fixed;top:0;right:0;height:100vh;width:760px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31}
+.nbd iframe{border:0;width:100%;height:100%}
+body.nb-open .nbd{transform:none} body.nb-open .scrim{opacity:1;pointer-events:auto} .flag.chk{background:var(--blue-bg);color:var(--blue)}
 .meta{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 0 26px;align-items:center}
 .mt{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--line-2);color:var(--ink-2)}
 .pr{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
 .pr.High{background:#fde2e2;color:#b91c1c} .pr.Medium{background:#ffedd5;color:#b45309} .pr.Low{background:#dcfce7;color:#15803d}
 .tag{font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 7px;border:1px solid var(--line);color:var(--ink-2)}
 .tag.miss{border-color:#f5c2c2;color:var(--red);background:#fff7f7}
-.crew{margin:10px 0 0 26px;display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2)}
-.crew .bar{flex:1;height:5px;border-radius:99px;background:var(--line-2);overflow:hidden}
-.crew .bar i{display:block;height:100%;background:var(--green)}
-.crew.part .bar i{background:var(--amber)} .crew.none .bar i{background:var(--red)}
 .foot{display:flex;align-items:center;gap:8px;margin:10px 0 0 26px;font-size:12px}
 .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:750;color:#fff;flex:none}
 .av.none{background:#fff;border:1.5px dashed #b8bfcc;color:#9aa3b2}
@@ -57,7 +57,7 @@ main.page{max-width:none}
 .empty-col{font-size:12px;color:var(--ink-3);text-align:center;padding:16px 0}
 /* drawer */
 .scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
-.drawer{position:fixed;top:0;right:0;height:100vh;width:560px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:720px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
 body.dr-open .scrim{opacity:1;pointer-events:auto}
 body.dr-open .drawer{transform:none}
 .dr-h{display:flex;align-items:flex-start;gap:12px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
@@ -73,6 +73,46 @@ body.dr-open .drawer{transform:none}
 .slot{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px}
 .slot.open{border-style:dashed;color:var(--ink-3)}
 .slot b{font-weight:650}
+/* task view */
+.tk-meta{font-size:12px;color:var(--ink-3);margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk-title{font-size:21px;line-height:1.3;font-weight:750;letter-spacing:-.01em}
+.tf{display:grid;grid-template-columns:140px 1fr;gap:12px 14px;font-size:13.5px;align-items:center;margin-top:4px}
+.tf>span{color:var(--ink-2);font-size:13px}
+.tf select{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:#fff}
+.who-sel{display:flex;align-items:center;gap:8px}
+.due{display:inline-flex;align-items:center;gap:7px;color:#15803d;font-weight:600}
+.due i{font-style:normal;width:26px;height:26px;border:1.5px solid #86c79a;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.due.late{color:var(--red)} .due.late i{border-color:#f0a3a3}
+.tags-box{display:flex;gap:6px;flex-wrap:wrap;border:1px solid var(--line);background:#f7f8fa;border-radius:9px;padding:6px 8px}
+.ttag{background:#e6e8ec;border-radius:6px;padding:3px 9px;font-size:12.5px;font-weight:600}
+.ttag.miss{background:#fde8e8;color:#b42318}
+.proj{border-top:1px solid var(--line);margin-top:6px}
+.proj-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.proj-r i{width:13px;height:13px;border-radius:4px;flex:none}
+.proj-r .sec{color:var(--ink-3);font-size:12.5px}
+.proj-r .r{margin-left:auto;color:var(--ink-3);font-size:12.5px}
+.desc{border:1px solid var(--line);border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.55}
+.desc p{margin:0 0 10px} .desc p:last-child{margin:0}
+.desc .lbl{color:var(--ink-2)}
+.desc ul{margin:2px 0 10px;padding-left:18px} .desc li{margin:1px 0}
+.desc .bump{font-weight:700;font-size:12.5px;letter-spacing:.03em;margin-top:6px}
+.desc .mi{background:#fde8e8;color:#b42318;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:700}
+.lg-tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-top:22px}
+.lg-tabs button{border:0;background:none;font:inherit;font-size:13.5px;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--ink-2)}
+.lg-tabs button.on{background:#e8f0fe;color:#1d4ed8;font-weight:600}
+.lg-tabs .sort{margin-left:auto}
+.lg{padding-top:12px}
+.lg-g{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin-bottom:14px}
+.lg-g .av{width:30px;height:30px;font-size:11px}
+.lg-l{font-size:13px;color:var(--ink-2);line-height:1.5;padding:2px 0}
+.lg-l b{color:var(--ink);font-weight:650}
+.lg-l .t{color:var(--ink-3)}
+.lg-l.first{font-size:13.5px}
+.lg-l.upd{background:#f5f0ff;border-left:3px solid #7c3aed;border-radius:0 6px 6px 0;padding:5px 9px;margin:3px 0}
+.lg-l.upd .ch{font-weight:700;color:#6d28d9}
+.lg-l.miss{color:#b42318} .lg-l.tbc{color:#c2410c}
+.lg-l .from{text-decoration:line-through;color:var(--ink-3)}
+.lg-empty{font-size:13px;color:var(--ink-3);padding:10px 0}
 .slot .r{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
 .slot .btn{margin-left:auto;padding:4px 9px;font-size:11.5px}
 .upd-box{border-radius:10px;padding:10px 12px;background:var(--violet-bg);color:#4c1d95;font-size:12.5px;margin-bottom:14px}
@@ -81,7 +121,8 @@ body.dr-open .drawer{transform:none}
 <body data-page="board">
 <main class="page">
   <div class="page-head" style="align-items:center">
-    <div><h1>Board</h1><p>Every request the Account Managers sent to the Booking Team, by the day it arrived, highest priority first. Tick a card when the crew is fully booked.</p></div>
+    <div><h1>Board</h1><p>Every request the Account Managers sent to the Booking Team, by the day it arrived, highest priority first. Tick a card when it’s booked. Requests tagged <b>to confirm</b> arrive as drafts until the client confirms.</p></div>
+    <div class="actions"><button class="btn primary" style="padding:10px 16px" id="nbBtn">＋ New booking</button></div>
   </div>
 
   <div class="fh">
@@ -94,9 +135,10 @@ body.dr-open .drawer{transform:none}
   <div class="board" id="board"></div>
 </main>
 
-<template id="note"><b>Board (Booking Team)</b>Replaces the Asana boards (one per state and type, e.g. NSW – Expo Requests) with one board for all of them, filtered by state and by Expo / Shopfitting. Columns are the day the request arrived, newest first; Each card shows the HON, priority, what is missing (plans, PO, induction), crew booked out of crew asked, who in the Booking Team has it, and the job date (red when it is today or tomorrow). Updates and availability checks are flagged on top instead of in the task name. Click a card for the details, assign it, and book the crew.</template>
+<template id="note"><b>Board (Booking Team)</b>Replaces the Asana boards (one per state and type, e.g. NSW – Expo Requests) with one board for all of them, filtered by state and by Expo / Shopfitting. Columns are the day the request arrived, newest first; Each card shows the HON, priority, what is missing (plans, PO, induction), who in the Booking Team has it, and the job date (red when it is today or tomorrow). Updates and availability checks are flagged on top instead of in the task name. Click a card for the details, the activity log, and to assign it.</template>
 
-<div class="scrim" onclick="closeDr()"></div>
+<div class="scrim" onclick="closeDr();closeNb()"></div>
+<aside class="nbd" aria-label="New booking" id="nbd"></aside>
 <aside class="drawer" aria-label="Task"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
 <script src="assets/shell.js?v=18"></script>
@@ -104,14 +146,16 @@ body.dr-open .drawer{transform:none}
 const todayS='2026-12-15';
 const TEAM={ella:['{{staff_ella}}','#d97706'],grace:['{{staff_grace}}','#2563eb'],noah:['{{staff_noah}}','#7c3aed'],ruby:['{{staff_ruby}}','#db2777']};
 const ME='ella';
-/* sent, client, state, type, job, venue, HON, priority, job date, crew [booked, asked], assignee, done, flags {upd, chk}, tags (missing info) */
+/* sent, client, state, type, job, venue, HON, priority, job date, crew asked (for the task name), assignee, done, flags {upd, chk}, tags (missing info) */
 const T=[
  ['2026-12-15','{{client_northwind}}','NSW','Expo','{{brand_luxe}} Gift Wrapping Activation – OUT 24/12','Westfield Parramatta','HON-24842','',  '2026-12-24',[0,1],'ella',true,{upd:'2 → 1× Installer (decal only)'},[]],
+ ['2026-12-15','{{client_eyecatch}}','NSW','Expo','Christmas pop-up – Pitt St Mall','Pitt Street Mall','HON-24844','Medium','2026-12-21',[0,4],'',false,{},['PO'],true],
  ['2026-12-15','{{client_inkwell}}','NSW','Shopfitting','{{site_pharmacy}} – Fix corner drawer','Westfield Parramatta','HON-24841','High','2026-12-15',[1,1],'ella',true,{},[]],
  ['2026-12-15','{{client_crowdline}}','NSW','Expo','XRP 2027','Crown Barangaroo','HON-24840','Low','2027-03-17',[0,6],'grace',false,{},['plans']],
  ['2026-12-15','{{client_pxg}}','NSW','Expo','End of year gala – set up','Carriageworks','HON-24839','High','2026-12-19',[3,11],'',false,{},['PO']],
  ['2026-12-14','{{client_brightside}}','NSW','Shopfitting','{{client_brightside_short}} Warehouse – General Labour','Alexandria','HON-24813','High','2026-12-14',[1,1],'ella',true,{},[]],
  ['2026-12-14','{{client_brightside}}','NSW','Expo','J31166 – {{brand_aurora}} Roadshow – Chatswood','Westfield Chatswood','HON-24760','Medium','2026-12-27',[2,4],'',false,{upd:'Bump out Sun 27/12 now 8pm start'},[]],
+ ['2026-12-14','{{client_summit}}','VIC','Shopfitting','{{site_pharmacy}} – Shelving refit','Sunbury','HON-24843','',  '2027-01-12',[0,2],'',false,{},[],true],
  ['2026-12-14','{{client_expolink}}','VIC','Expo','{{event_tennis}} – less crew','Melbourne Park','HON-24780','Medium','2026-12-18',[5,5],'noah',false,{upd:'4 → 3 custom builders'},[]],
  ['2026-12-14','{{client_ridgeway}}','VIC','Shopfitting','{{site_pharmacy}} – Fixture Install','Sunbury','HON-24806','High','2026-12-15',[2,2],'noah',true,{upd:'Start 06:15 → 07:00'},[]],
  ['2026-12-11','{{client_eyecatch}}','NSW','Expo','Microsoft Frontier','ICC Sydney','HON-24838','High','2027-02-01',[0,8],'grace',false,{},['induction']],
@@ -128,7 +172,7 @@ const T=[
  ['2026-12-08','{{client_northwind}}','NSW','Expo','All teams – finish 6am every night','ICC Sydney','HON-24788','Medium','2027-01-02',[6,9],'',false,{upd:'1 less installer and team leader'},[]],
  ['2026-12-08','{{client_summit}}','NSW','Expo','ICC Sydney – Meet Hall 4 level','ICC Sydney','HON-24786','Low','2026-12-22',[0,10],'grace',false,{},['plans']],
  ['2026-12-07','{{client_eyecatch}}','NSW','Expo','Brand activation – Martin Place','Martin Place','HON-24835','Medium','2026-12-23',[1,3],'ella',false,{},['PO']],
-].map((r,i)=>({id:i+1,sent:r[0],client:r[1],state:r[2],type:r[3],job:r[4],venue:r[5],hon:r[6],prio:r[7],jd:r[8],crew:r[9],who:r[10],done:r[11],fl:r[12],tags:r[13]}));
+].map((r,i)=>({id:i+1,sent:r[0],client:r[1],state:r[2],type:r[3],job:r[4],venue:r[5],hon:r[6],prio:r[7],jd:r[8],crew:r[9],who:r[10],done:r[11],fl:r[12],tags:r[13],draft:!!r[14]}));
 const $=id=>document.getElementById(id);
 const dt=s=>new Date(s+'T00:00');
 const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
@@ -152,22 +196,19 @@ function header(){
   $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>`<button data-v="${v}" class="${F.st===v?'on':''}">${v||'All'}<em>${T.filter(t=>match(t,'st')&&(!v||(v==='Other'?!['NSW','VIC','QLD'].includes(t.state):t.state===v))).length}</em></button>`).join('');
   $('fTy').innerHTML=['','Expo','Shopfitting'].map(v=>`<button data-v="${v}" class="${F.ty===v?'on':''}">${v||'All'}<em>${T.filter(t=>match(t,'ty')&&(!v||t.type===v)).length}</em></button>`).join('');
   $('clr').hidden=!(F.st||F.ty)}
-function crewCls(t){return t.crew[0]>=t.crew[1]?'':t.crew[0]?'part':'none'}
 function card(t){const n=days(todayS,t.jd),jcls=n>=0&&n<=1?'soon':n>=0&&n<=6?'week':'';
-  const title=`<b>${HQ.fill(t.client).toUpperCase()} ${t.state}</b> – ${esc(HQ.fill(t.job))} – ${esc(t.venue)}`;
-  const flags=(t.fl.upd?`<span class="flag upd" title="${esc(HQ.fill(t.fl.upd))}">Update</span>`:'')+(t.fl.chk?'<span class="flag chk">Check availability</span>':'');
-  return `<div class="tc ${t.done?'done':''}" data-id="${t.id}">
+  const title=cardTitle(t);
+  const flags=(t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':'')+(t.fl.upd?`<span class="flag upd" title="${esc(HQ.fill(t.fl.upd))}">Update</span>`:'')+(t.fl.chk?'<span class="flag chk">Check availability</span>':'');
+  return `<div class="tc ${t.done?'done':''} ${t.draft?'draft':''}" data-id="${t.id}">
     ${flags?`<div class="flags">${flags}</div>`:''}
-    <div class="tc-top"><span class="ck ${t.done?'on':''}" data-ck="${t.id}" title="${t.done?'Mark not done':'Mark crew fully booked'}">✓</span><div class="tt">${title}${t.fl.upd?`<div style="font-size:12px;color:var(--violet);margin-top:3px">↳ ${esc(HQ.fill(t.fl.upd))}</div>`:''}</div></div>
+    <div class="tc-top"><span class="ck ${t.done?'on':''}" data-ck="${t.id}" title="${t.done?'Mark not done':'Mark booked'}">✓</span><div class="tt">${title}${t.fl.upd?`<div style="font-size:12px;color:var(--violet);margin-top:3px">↳ ${esc(HQ.fill(t.fl.upd))}</div>`:''}</div></div>
     <div class="meta"><span class="mt">${t.hon}</span>${t.prio?`<span class="pr ${t.prio}">${t.prio}</span>`:''}<span class="mt" style="background:none;border:1px solid var(--line)">${t.type}</span>${t.tags.map(g=>`<span class="tag miss" title="Missing">no ${g}</span>`).join('')}</div>
-    <div class="crew ${crewCls(t)}"><span>${t.crew[0]}/${t.crew[1]} crew</span><span class="bar"><i style="width:${Math.round(100*t.crew[0]/Math.max(1,t.crew[1]))}%"></i></span></div>
     <div class="foot">${av(t.who)}<span class="jd ${t.done?'':jcls}">Job ${rel(t.jd)}</span><span style="margin-left:auto;font-size:11px;color:var(--ink-3)">sent ${rel(t.sent)}</span></div></div>`}
 function groups(L){
   if(F.gr==='sent'){const ks=[...new Set(L.map(t=>t.sent))].sort().reverse();return ks.map(k=>[LONG(k),L.filter(t=>t.sent===k),k===todayS?'today':''])}
   if(F.gr==='jd'){const b=[['Today & tomorrow',t=>days(todayS,t.jd)>=0&&days(todayS,t.jd)<=1],['This week',t=>days(todayS,t.jd)>1&&days(todayS,t.jd)<=6],['Next 2 weeks',t=>days(todayS,t.jd)>6&&days(todayS,t.jd)<=20],['Later',t=>days(todayS,t.jd)>20],['Past',t=>days(todayS,t.jd)<0]];
     return b.map(([n,f])=>[n,L.filter(f).sort((a,c)=>a.jd.localeCompare(c.jd)),''])}
-  if(F.gr==='who')return [...Object.keys(TEAM),''].map(w=>[w?HQ.fill(TEAM[w][0]):'Unassigned',L.filter(t=>t.who===w),'']);
-  return [['No crew yet',L.filter(t=>!t.done&&crewCls(t)==='none'),''],['Part booked',L.filter(t=>!t.done&&crewCls(t)==='part'),''],['Fully booked · to tick',L.filter(t=>!t.done&&crewCls(t)===''),''],['Done',L.filter(t=>t.done),'']]}
+  return [...Object.keys(TEAM),''].map(w=>[w?HQ.fill(TEAM[w][0]):'Unassigned',L.filter(t=>t.who===w),''])}
 const PR={High:0,Medium:1,Low:2};
 const byPrio=ts=>[...ts].sort((a,b)=>(a.done-b.done)||((PR[a.prio]??3)-(PR[b.prio]??3))||a.jd.localeCompare(b.jd));
 function render(){header();const L=T.filter(t=>match(t));
@@ -187,20 +228,113 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if
 function openDr(){document.body.classList.add('dr-open')}
 function closeDr(){document.body.classList.remove('dr-open')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
-const CREWN=['Lucas Silva','Ana Costa','Rafael Rocha','Julia Alves','Diego Moura','Camila Pereira','Pedro Santos','Sofia Lima','Gabriel Barros','Laura Mendes','Felipe Ramos','Marina Duarte'];
-function openTask(id){const t=T.find(x=>x.id===id);
-  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px;margin-bottom:4px">${t.hon} · ${t.state} – ${t.type} requests · sent ${LONG(t.sent)}</div><h2>${HQ.fill(t.client)} – ${esc(HQ.fill(t.job))}</h2></div><button class="x" onclick="closeDr()">✕</button>`;
-  const slots=[];for(let i=0;i<Math.min(t.crew[1],12);i++)slots.push(i<t.crew[0]?`<div class="slot">✓ <b>${CREWN[(i+id)%CREWN.length]}</b><span class="r">confirmed</span></div>`:`<div class="slot open">○ Open spot ${i+1}<button class="btn sm" data-fill="${id}">Book</button></div>`);
-  $('drB').innerHTML=`${t.fl.upd?`<div class="upd-box"><b>Update from the AM:</b> ${esc(HQ.fill(t.fl.upd))}</div>`:''}
-   <div class="kv"><span>Client</span><div>${HQ.fill(t.client)}</div><span>Job</span><div>${esc(HQ.fill(t.job))}</div><span>Location</span><div>${esc(t.venue)} · ${t.state}</div>
-    <span>Job date</span><div>${LONG(t.jd)} <span class="faint">(${rel(t.jd)})</span></div><span>Priority</span><div>${t.prio?`<span class="pr ${t.prio}">${t.prio}</span>`:'—'}</div>
-    <span>Missing</span><div>${t.tags.length?t.tags.map(g=>`<span class="tag miss">no ${g}</span>`).join(' '):'<span class="faint">Nothing</span>'}</div>
-    <span>Assigned to</span><div><select id="tWho"><option value="">Unassigned</option>${Object.keys(TEAM).map(w=>`<option value="${w}" ${t.who===w?'selected':''}>${HQ.fill(TEAM[w][0])}</option>`).join('')}</select></div></div>
-   <div class="sec-t">Crew · ${t.crew[0]} of ${t.crew[1]} booked</div><div class="slots">${slots.join('')}${t.crew[1]>12?`<div class="faint" style="font-size:12px">+${t.crew[1]-12} more spots</div>`:''}</div>`;
-  $('tWho').onchange=e=>{t.who=e.target.value;render();toast(t.who?'Assigned to '+HQ.fill(TEAM[t.who][0]):'Unassigned')};
-  $('drF').innerHTML=`<a class="btn ghost" href="#" onclick="toast('Opens the task in Asana (mockup)');return false" style="margin-right:auto">↗ Open in Asana</a><button class="btn ${t.done?'':'primary'}" id="tDone">${t.done?'↺ Reopen':'✓ Mark complete'}</button>`;
-  $('tDone').onclick=()=>{toggleDone(t);openTask(id)};openDr()}
-document.addEventListener('click',e=>{const f=e.target.closest('[data-fill]');if(!f)return;const t=T.find(x=>x.id===+f.dataset.fill);t.crew[0]=Math.min(t.crew[1],t.crew[0]+1);render();openTask(t.id);toast('Crew booked · '+t.crew[0]+'/'+t.crew[1])});
+/* ---- task view: details + activity log ---- */
+const AMS=['Bianca Reis','Tiago Nunes','Carla Mendes'];   // made-up Account Managers
+const PROJ={NSW:['Sydney','#93b4fb'],VIC:['Melbourne','#c4b5fd'],QLD:['Brisbane','#fcd34d'],WA:['Perth','#fca5a5']};
+const ADDR={'ICC Sydney':'14 Darling Dr, Sydney NSW 2000','Westfield Parramatta':'159–175 Church St, Parramatta NSW 2150','Crown Barangaroo':'1 Barangaroo Ave, Barangaroo NSW 2000',
+ 'Carriageworks':'245 Wilson St, Eveleigh NSW 2015','Westfield Chatswood':'1 Anderson St, Chatswood NSW 2067','Melbourne Park':'Olympic Blvd, Melbourne VIC 3001',
+ 'State Library Victoria':'328 Swanston St, Melbourne VIC 3000','Martin Place':'Martin Place, Sydney NSW 2000','Westfield Chermside':'Gympie Rd, Chermside QLD 4032'};
+const PMS=['Marco Vieira','Jess Thornton','Sam Okafor','Lena Brooks','Ricardo Lopes','Amy Chen'];
+const STARTS=['07:30','07:00','06:00','08:00','19:00','07:30'];
+const WD=d=>d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'short'});
+const DM=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
+const addD=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return d};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const roleOf=t=>t.type==='Shopfitting'?'Labour':(t.id%3===0?'Installer':'Labour');
+function plan(t){ if(t.P)return t.P; const st=t.st||STARTS[t.id%STARTS.length],h=+st.slice(0,2),en=String((h+(t.id%2?8:7))%24).padStart(2,'0')+':'+(t.id%2?'30':'00');
+  const outOnly=/\bOUT\b|bump out/i.test(HQ.fill(t.job)), nIn=t.type==='Shopfitting'?1+(t.id%3):1+(t.id%2), r=roleOf(t), n=t.crew[1];
+  const inDays=outOnly?[]:[...Array(nIn)].map((_,i)=>addD(t.jd,i));
+  const outDays=t.type==='Expo'&&(outOnly||t.id%2===0)?[addD(t.jd,outOnly?0:nIn+2)]:[];
+  const am=AMS[t.id%AMS.length], pm=PMS[t.id%PMS.length], miss=g=>t.tags.includes(g);
+  t.P={st,en,r,n,inDays,outDays,am,pm,addr:ADDR[t.venue]||('Unit '+(t.id%9+1)+', '+(10+t.id*3)+' Industrial Ave, '+t.venue),
+    contact:pm.split(' ')[0]+' – 04'+String(10+t.id).padStart(2,'0')+' 555 '+String(100+t.id*7).slice(-3),
+    meet:miss('meeting point')?null:(t.type==='Expo'?'Loading dock, '+t.venue:t.venue+' – front entrance'),
+    plans:miss('plans')?null:(t.type==='Expo'?'Attached (floor plan)':'N/A'), equip:t.type==='Shopfitting'?'Own PPE, basic hand tools':'TBC',
+    po:miss('PO')?null:'PO-'+(40000+t.id*37), induction:miss('induction')?null:'',
+    note:t.type==='Shopfitting'?'Store stays open – quiet work and clean as you go.':'Possible overtime if needed.'};
+  return t.P}
+function range(t){const P=plan(t),all=[...P.inDays,...P.outDays];const a=all[0],b=all[all.length-1];return all.length>1?DM(a)+' – '+DM(b):DM(a)}
+function nameParts(t){if(t.title)return null;const P=plan(t);return [P.st,(HQ.fill(t.client)+' '+t.state).toUpperCase(),HQ.fill(t.job),t.venue,P.inDays.length?'IN':'OUT',t.crewTxt||(P.n+'x '+P.r)]}
+function taskTitle(t){const n=nameParts(t);return n?n.filter(Boolean).join(' – '):t.title}
+function cardTitle(t){const n=nameParts(t);if(!n)return esc(t.title);return `${n[0]} – <b>${esc(n[1])}</b> – `+n.slice(2).filter(Boolean).map(esc).join(' – ')}
+const at=(s,h,m)=>{const d=dt(s);d.setHours(h,m);return d};
+/* build the starting log for a task from what we know about it */
+function buildLog(t){ if(t.L)return t.L; const P=plan(t),c=at(t.sent,8+t.id%3,5+t.id*7%50),L=[];const add=(min,who,kind,html)=>L.push({d:new Date(+c+min*6e4),who,kind,html});
+  add(0,P.am,'create','created this task');
+  add(0,P.am,'sys','added this task to <b>Hands On Labour – JOBS</b>');
+  add(0,P.am,'sys',`added this task to <b>${(PROJ[t.state]||PROJ.WA)[0]}</b>`);
+  add(0,P.am,'date',`set the date range to <span style="color:#15803d;font-weight:600">${range(t)}</span>`);
+  add(0,P.am,'sys',`added this task to <b>${roleOf(t).toLowerCase()}</b>`);
+  if(t.prio)add(1,P.am,'sys',`set Priority to <b>${t.prio}</b>`);
+  if(t.fl.chk)add(1,P.am,'sys','added this task to <b>Check Availability</b>');
+  if(t.draft)add(1,P.am,'tbc','added this task to <b>to confirm</b> · waiting on the client');
+  t.tags.forEach(g=>add(2,'HQ','miss',`flagged missing info: <b>${g}</b>`));
+  if(t.who)add(35,'HQ','sys',`assigned this task to <b>${HQ.fill(TEAM[t.who][0])}</b>`);
+  const booker=t.who?HQ.fill(TEAM[t.who][0]):HQ.fill(TEAM.ella[0]);
+  if(t.fl.upd){const u=HQ.fill(t.fl.upd),m=u.match(/^(.*?)\s*→\s*(.*)$/);
+    add(60*26,P.am,'upd',`<span class="ch">Job update</span> · ${m?`<span class="from">${esc(m[1])}</span> → <b>${esc(m[2])}</b>`:`<b>${esc(u)}</b>`}`);}
+  if(t.done)add(60*28,t.who?HQ.fill(TEAM[t.who][0]):booker,'done','marked this task complete');
+  return t.L=L}
+const LOGF={kind:'all',newest:false};
+const avN=n=>{const tm=Object.values(TEAM).find(x=>HQ.fill(x[0])===n);const col=n==='HQ'?'#0f172a':tm?tm[1]:'#e9b8f5';
+  return `<span class="av" style="background:${col};color:${tm||n==='HQ'?'#fff':'#5b2169'}">${n==='HQ'?'HQ':n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</span>`};
+const when=d=>{const n=days(iso(d),todayS);const h=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
+  return (n===0?'Today':n===1?'Yesterday':DM(d))+' · '+h};
+function renderLog(t){const L=[...buildLog(t)].filter(e=>LOGF.kind==='all'||(['upd','date','done'].includes(e.kind)));
+  L.sort((a,b)=>(a.d-b.d)*(LOGF.newest?-1:1));
+  if(!L.length){$('lgBody').innerHTML='<div class="lg-empty">Nothing here yet.</div>';return}
+  const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.who===e.who&&Math.abs(e.d-g.last)<30*6e4){g.items.push(e);g.last=e.d}else G.push({who:e.who,items:[e],last:e.d})});
+  $('lgBody').innerHTML=G.map(g=>`<div class="lg-g">${avN(g.who)}<div>${g.items.map((e,i)=>`<div class="lg-l ${i?'':'first'} ${e.kind}"><b>${esc(g.who==='HQ'?'Company HQ':g.who)}</b> ${e.html} <span class="t">· ${when(e.d)}</span></div>`).join('')}</div></div>`).join('')}
+function logNow(t,who,kind,html){const n=new Date(),d=dt(todayS);d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());const L=buildLog(t),last=Math.max(...L.map(e=>+e.d));L.push({d:new Date(Math.max(+d,last+6e4)),who,kind,html})}
+function openTask(id){const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(TEAM[ME][0]);
+  const late=!t.done&&days(todayS,t.jd)<0, pj=PROJ[t.state]||PROJ.WA, mi=v=>v===null?'<span class="mi">Missing</span>':esc(v);
+  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="tk-meta">${t.done?'<span class="tag" style="background:#dcfce7;color:#166534">✓ Completed</span>':''}${t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':''}${t.fl.upd?'<span class="flag upd">Update</span>':''}<span>${t.hon} · ${t.state} – ${t.type} requests · sent ${LONG(t.sent)}</span></div><div class="tk-title">${esc(taskTitle(t))}</div></div><button class="x" onclick="closeDr()">✕</button>`;
+  const days_=(lbl,ds)=>ds.length?`<div class="bump">${lbl}</div><ul>${ds.map(d=>`<li>${WD(d)} – ${P.st}–${P.en} – ${P.n}x ${P.r}</li>`).join('')}</ul>`:'';
+  $('drB').innerHTML=`<div class="tf">
+     <span>Assignee</span><div class="who-sel">${av(t.who)}<select id="tWho"><option value="">Unassigned</option>${Object.keys(TEAM).map(w=>`<option value="${w}" ${t.who===w?'selected':''}>${HQ.fill(TEAM[w][0])} (${t.state})</option>`).join('')}</select></div>
+     <span>Due date</span><div><span class="due ${late?'late':''}"><i>📅</i>${range(t)}</span> <span class="faint" style="font-size:12px">· ${rel(t.jd)}</span></div>
+     <span>Priority</span><div>${t.prio?`<span class="pr ${t.prio}">${t.prio}</span>`:'<span class="faint">—</span>'}</div>
+     <span>Tags</span><div class="tags-box"><span class="ttag">${roleOf(t).toLowerCase()}</span><span class="ttag">${t.type.toLowerCase()}</span>${t.tags.map(g=>`<span class="ttag miss">no ${g}</span>`).join('')}</div>
+   </div>
+   <div class="sec-t" style="margin-top:22px">Projects · 2</div>
+   <div class="proj"><div class="proj-r"><i style="background:${pj[1]}"></i><b>${pj[0]}</b><span class="sec">${t.type} requests</span><span class="r">Job Number · <b style="color:var(--ink)">${t.hon}</b></span></div>
+     <div class="proj-r"><i style="background:#99f0d6"></i><b>Hands On Labour – JOBS</b><span class="sec">${t.done?'Booked':'To book'}</span></div></div>
+   <div class="sec-t" style="margin-top:22px">Description</div>
+   <div class="desc">
+     <p><b>NEW JOB – ${HQ.fill(t.client).toUpperCase()} ${t.state}</b></p>
+     <p><span class="lbl">Job name / event / reference:</span> ${esc(HQ.fill(t.job))}</p>
+     <p><span class="lbl">Venue:</span> ${esc(t.venue)}</p>
+     <p><span class="lbl">Address:</span> ${esc(P.addr)}</p>
+     <p><span class="lbl">PM:</span> ${P.pm} – ${P.contact.split(' – ')[1]}</p>
+     <p style="margin-bottom:2px"><span class="lbl">Dates and crew requirements:</span></p>${days_('BUMP IN',P.inDays)}${days_('BUMP OUT',P.outDays)}
+     <p><span class="lbl">On-site contact name and phone number:</span> ${P.contact}</p>
+     <p><span class="lbl">Meeting point (if applicable):</span> ${mi(P.meet)}</p>
+     <p><span class="lbl">Plans or drawings available:</span> ${mi(P.plans)}</p>
+     ${P.induction===null?'<p><span class="lbl">Induction:</span> <span class="mi">Missing</span></p>':''}
+     <p><span class="lbl">Equipment / tools needed:</span> ${P.equip}</p>
+     <p><span class="lbl">PO:</span> ${mi(P.po)}</p>
+     <p><span class="lbl">Special request or note:</span> ${P.note}</p>
+   </div>
+   <div class="lg-tabs" id="lgTabs"><button data-k="all" class="${LOGF.kind==='all'?'on':''}">All activity</button><button data-k="upd" class="${LOGF.kind==='upd'?'on':''}">Job updates</button>
+     <button class="sort" id="lgSort">⇅ ${LOGF.newest?'Newest':'Oldest'} first</button></div>
+   <div class="lg" id="lgBody"></div>`;
+  renderLog(t);
+  $('lgTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lgSort'){LOGF.newest=!LOGF.newest;b.textContent='⇅ '+(LOGF.newest?'Newest':'Oldest')+' first'}else{LOGF.kind=b.dataset.k;[...$('lgTabs').querySelectorAll('[data-k]')].forEach(x=>x.classList.toggle('on',x===b))}renderLog(t)};
+  $('tWho').onchange=e=>{t.who=e.target.value;logNow(t,me,'sys',t.who?`assigned this task to <b>${HQ.fill(TEAM[t.who][0])}</b>`:'removed the assignee');render();openTask(id);toast(t.who?'Assigned to '+HQ.fill(TEAM[t.who][0]):'Unassigned')};
+  $('drF').innerHTML=`<a class="btn ghost" href="#" onclick="toast('Opens the task in Asana (mockup)');return false" style="margin-right:auto">↗ Open in Asana</a>${t.draft?'<button class="btn" id="tConf">✓ Client confirmed</button>':''}<button class="btn ${t.done?'':'primary'}" id="tDone">${t.done?'↺ Reopen':'✓ Mark complete'}</button>`;
+  if(t.draft)$('tConf').onclick=()=>{t.draft=false;logNow(t,me,'sys','removed from <b>to confirm</b> · client confirmed the booking');render();openTask(id);toast('✓ '+t.hon+' confirmed')};
+  $('tDone').onclick=()=>{toggleDone(t);logNow(t,me,'done',t.done?'marked this task complete':'reopened this task');openTask(id)};
+  if(!document.body.classList.contains('dr-open'))$('drB').scrollTop=0;openDr()}
+/* new bookings: from Requests (stored) or from the button here */
+let nextHon=24845;
+function addNew(j){const sent=String(j.sent||'').slice(0,10)||todayS;const t={id:T.length+1,sent:sent>todayS?todayS:sent,client:j.client,state:j.state||'NSW',type:j.type||'Expo',
+  job:j.job,venue:j.venue,hon:'HON-'+(nextHon++),prio:j.prio||'',jd:j.d||todayS,crew:[0,j.crew||1],who:'',done:false,fl:{},tags:j.miss||[],draft:!!j.draft,st:j.s||'',crewTxt:j.crewTxt||'',title:j.title||''};T.push(t);return t}
+try{JSON.parse(localStorage.getItem('hq-board-new')||'[]').forEach(addNew)}catch(e){}
+function closeNb(){document.body.classList.remove('nb-open')}
+$('nbBtn').onclick=()=>{$('nbd').innerHTML='<iframe src="jobs.html?embed=1#new"></iframe>';document.body.classList.add('nb-open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNb()});
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='hq-close')closeNb();
+  if(m.type==='hq-new'){closeNb();const t=addNew(m.job);render();toast((t.draft?'Draft added · to be confirmed · ':'Added to the board · ')+t.hon)}});
 render();
 </script>
 </body></html>

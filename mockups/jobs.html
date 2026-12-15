@@ -230,6 +230,51 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
 [hidden]{display:none !important}
 
 
+/* requests board (same look as the Booking Team board) */
+.rb-fh{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rb-lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.rb-seg{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px}
+.rb-seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.rb-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rb{display:flex;gap:14px;overflow-x:auto;padding-bottom:14px;align-items:flex-start;min-height:60vh}
+.rb-col{flex:0 0 300px;background:#f1f2f5;border-radius:12px;display:flex;flex-direction:column;max-height:calc(100vh - 230px)}
+.rb-ch{display:flex;align-items:baseline;gap:8px;padding:12px 14px 10px;font-weight:750;font-size:14px}
+.rb-ch em{font-style:normal;font-weight:600;font-size:12.5px;color:var(--ink-3)}
+.rb-ch small{margin-left:auto;font-size:11px;font-weight:600;color:var(--ink-3)}
+.rb-cb{overflow-y:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:10px}
+.rb-c{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.rb-c.manual{border:1.5px dashed #f5a35c;background:#fffaf5}
+.rb-flag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.03em;background:#fff1e0;color:#c2410c;margin:0 0 6px 30px}
+.rcal .rb-c{padding:9px 10px}
+.rcal .rb-t{font-size:12px} .rcal .rb-from,.rcal .rb-meta,.rcal .rb-ft{margin-left:0} .rcal .rb-flag{margin-left:0}
+.rcal .rb-top{gap:6px} .rcal .rb-n{min-width:20px;height:18px;font-size:10.5px}
+.rcal .rb-ft{margin-top:8px;flex-wrap:wrap;row-gap:2px}
+.rcal .dh.today{background:#eef3ff} .rcal .dh.today .w,.rcal .dh.today .n{color:var(--blue)}
+.rb-cap{margin-top:9px;font-size:11px;color:var(--ink-2)}
+.rb-cap .l{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;white-space:nowrap} .rb-cap .l span{overflow:hidden;text-overflow:ellipsis} .rb-cap .l b{font-weight:700}
+.rb-capb{display:flex;height:6px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.rb-capb i{display:block;height:100%;background:#3fa66b}
+.rb-capb i.me{background:repeating-linear-gradient(45deg,#3fa66b 0 3px,#a6dcb9 3px 6px)}
+.rb-cap.amb .rb-capb i{background:var(--amber)} .rb-cap.amb .rb-capb i.me{background:repeating-linear-gradient(45deg,#d97706 0 3px,#f8d29a 3px 6px)}
+.rb-cap.red .rb-capb i{background:var(--red)} .rb-cap.red .rb-capb i.me{background:repeating-linear-gradient(45deg,#dc2626 0 3px,#f5b0b0 3px 6px)}
+.rb-cap.amb .l b{color:var(--amber)} .rb-cap.red .l b{color:var(--red)}
+.rb-c:hover{border-color:#8aa0c4;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.rb-top{display:flex;gap:8px;align-items:flex-start}
+.rb-n{flex:none;min-width:22px;height:20px;border-radius:6px;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.rb-t{font-size:13px;line-height:1.38;font-weight:500} .rb-t b{font-weight:750}
+.rb-from{font-size:11.5px;color:var(--ink-3);margin:6px 0 0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-meta{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0 30px;align-items:center}
+.rb-mt{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--line-2);color:var(--ink-2)}
+.rb-pr{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
+.rb-pr.High{background:#fde2e2;color:#b91c1c} .rb-pr.Medium{background:#ffedd5;color:#b45309} .rb-pr.Low{background:#dcfce7;color:#15803d}
+.rb-miss{font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 7px;border:1px solid #f5c2c2;color:var(--red);background:#fff7f7}
+.rb-ft{display:flex;align-items:center;gap:8px;margin:10px 0 0 30px;font-size:11.5px}
+.rb-jd{color:var(--ink-3);font-weight:600} .rb-jd.soon{color:var(--red);font-weight:700} .rb-jd.week{color:var(--amber)}
+.rb-rcv{margin-left:auto;color:var(--ink-3);white-space:nowrap} .rb-jd{white-space:nowrap}
+.rb-empty{font-size:12px;color:var(--ink-3);text-align:center;padding:16px 0}
+body.rb-job .rb-rcv{font-weight:400} body:not(.rb-job) .rb-rcv{font-weight:700;color:var(--ink-2)}
+
 /* a new request opens the booking form filled from its email */
 .rq[data-req]{cursor:pointer}
 .rq[data-req]:hover{box-shadow:0 2px 8px rgba(17,24,39,.1)}
@@ -258,67 +303,24 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
 <body data-page="jobs">
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
-    <div><h1>Requests</h1><p>New requests that are <b>not sent to the Booking Team yet</b>, placed on their job date. Once sent, they leave this page. Inside each day they're numbered in the order the emails arrived. Changes to jobs already created go to <a class="link" href="updates.html">Updates</a>.</p></div>
+    <div><h1>Requests</h1></div>
     <div class="actions" style="align-items:center;gap:12px">
       <div class="statesel"><button class="on">My requests</button><button>All AMs</button></div>
       <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button></div>
-      <div class="weeknav"><span>‹</span>14 – 20 Dec<span>›</span></div>
+      <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
       <button class="btn primary" style="padding:10px 16px" onclick="newBooking()">＋ New booking</button>
     </div>
   </div>
 
-  <div>
-    <div class="card" style="overflow:hidden">
-      <div class="card-h">
-        <div class="legend"><b style="color:var(--ink)">Priority by job date:</b><span><i style="background:var(--red)"></i>Urgent · today &amp; tomorrow</span><span><i style="background:var(--orange)"></i>High · this week</span><span><i style="background:#a9bdf0"></i>Normal · later</span></div>
-        <div class="right"><span class="faint" style="font-size:12px">Order in day:</span><div class="seg" id="orderSeg"><button class="on" data-o="rcv">Email received</button><button data-o="start">Start time</button></div></div>
-      </div>
-      <div class="rcal">
-        <!-- Mon 14 (past) -->
-        <div class="col2"><div class="dh past normal"><div class="w">Mon</div><div class="n">14</div><span class="p">Past</span></div>
-          <div class="body">
-          </div></div>
-
-        <!-- Tue 15 (today) -->
-        <div class="col2"><div class="dh urgent"><div class="w">Tue · today</div><div class="n">15</div><span class="p">Urgent · 3</span></div>
-          <div class="body">
-          </div></div>
-
-        <!-- Wed 16 (tomorrow) -->
-        <div class="col2"><div class="dh urgent"><div class="w">Wed · tomorrow</div><div class="n">16</div><span class="p">Urgent · 2</span></div>
-          <div class="body">
-            <div data-req="luxe" title="Open the booking form, filled from this email" class="rq unsent urgent"><div class="rcv"><span class="ord">#1</span>Today · 08:21</div><div class="cl">{{client_northwind}} <span class="state nsw">NSW</span></div><div class="jn">{{brand_luxe}} Gift Wrapping</div><div class="ask">1× Installer · 09:00</div><div class="ft"><span class="pill blue">New · not sent</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
-          </div></div>
-
-        <!-- Thu 17 -->
-        <div class="col2"><div class="dh high"><div class="w">Thu</div><div class="n">17</div><span class="p">High · 1</span></div>
-          <div class="body">
-            <div data-req="stand" title="Open the booking form, filled from this email" class="rq unsent high"><div class="rcv"><span class="ord">#1</span>Today · 09:05</div><div class="cl">{{client_summit}} <span class="state nsw">NSW</span></div><div class="jn">Stand build – Sydney Showground</div><div class="ask">4× Custom · 06:00</div><div class="ft"><span class="pill blue">New · not sent</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
-          </div></div>
-
-        <!-- Fri 18 -->
-        <div class="col2"><div class="dh high"><div class="w">Fri</div><div class="n">18</div><span class="p">High · 2</span></div>
-          <div class="body">
-            <div data-req="fitout" title="Open the booking form, filled from this email" class="rq unsent high"><div class="rcv"><span class="ord">#1</span>Today · 10:12</div><div class="cl">{{client_inkwell}} <span class="state nsw">NSW</span></div><div class="jn">Store Fitout – Parramatta</div><div class="ask">2× Custom · 07:00</div><div class="ft"><span class="pill blue">New · not sent</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
-          </div></div>
-
-        <!-- Sat 19 -->
-        <div class="col2"><div class="dh high"><div class="w">Sat</div><div class="n">19</div><span class="p">High · 2</span></div>
-          <div class="body">
-            <div data-req="warehouse" title="Open the booking form, filled from this email" class="rq unsent high"><div class="rcv"><span class="ord">#1</span>Mon 14 · 16:10</div><div class="cl">{{client_crowdline}} <span class="state nsw">NSW</span></div><div class="jn">Warehouse Labour</div><div class="ask">3× Labour · 07:00</div><div class="ft"><span class="pill blue">New · not sent</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
-          </div></div>
-
-        <!-- Sun 20 -->
-        <div class="col2"><div class="dh high"><div class="w">Sun</div><div class="n">20</div><span class="p">High · 1</span></div>
-          <div class="body">
-            <div data-req="carriage" title="Open the booking form, filled from this email" class="rq unsent high"><div class="rcv"><span class="ord">#1</span>Mon 14 · 12:30</div><div class="cl">{{client_pxg}} <span class="state nsw">NSW</span></div><div class="jn">Carriageworks – Bump out</div><div class="ask">6× Labour · 18:00</div><div class="ft"><span class="pill blue">New · not sent</span></div><div class="acts"><button class="btn sm">✓ Take it</button><button class="btn sm ghost">✕</button></div></div>
-          </div></div>
-      </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-h">
+      <div class="legend"><b style="color:var(--ink)">By the day the email arrived</b></div>
+      <div class="right"><span class="faint" style="font-size:12px">Order in day:</span><div class="seg" id="orderSeg"><button class="on" data-o="rcv">Email received</button><button data-o="job">Job day &amp; start</button></div></div>
     </div>
-
+    <div class="rcal" id="rb"></div>
   </div>
 </main>
-<template id="note"><b>Requests (Account Manager · Email)</b>Only new requests not sent to the Booking Team yet (dashed). Click one to open the booking form filled from its email; once it is sent, it leaves this page. Changes to jobs already created are in Updates. Each request sits on its job date, so the day colour sets the priority: red for today and tomorrow, orange for this week. Inside a day, cards are numbered #1, #2… in the order the emails arrived. Switch to "Start time" to sort by shift time instead.</template>
+<template id="note"><b>Requests (Account Manager · Email)</b>New requests that came in by email and are not sent to the Booking Team yet, on the day the email arrived (the last column is today). Inside each day, order by when the email arrived or by job day and start time. Bookings typed in by hand and saved with Save draft show as orange drafts. Click a card to open the booking form; once sent it moves to the Booking Team board.</template>
 
 <div class="scrim" onclick="closeNB()"></div>
 <aside class="drawer" aria-label="New booking">
@@ -443,7 +445,7 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
   <div class="dr-f">
     <span class="faint" id="nbFoot" style="font-size:11.5px;margin-right:auto">HON number is created on Create</span>
     <button class="btn ghost" type="button" onclick="clearNB()">↺ Clear</button>
-    <button class="btn" type="button" onclick="closeNB()">Save draft</button>
+    <button class="btn" type="button" id="nbDraft" onclick="saveDraft()">Save draft</button>
     <button class="btn primary" type="button" id="nbSend" onclick="sendBooking()">✓ Create Asana → Booking Team</button>
   </div>
 </aside>
@@ -852,28 +854,104 @@ pDrop.addEventListener('dragleave',()=>pDrop.classList.remove('over'));
 pDrop.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();pDrop.classList.remove('over');[...e.dataTransfer.files].forEach(f=>planFiles.push(f.name));syncPlans()});
 document.getElementById('pFiles').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){planFiles.splice(+b.dataset.i,1);syncPlans()}});
 
-initRcal({key:'rq',empty:'No requests'});
+/* ---- requests board: by the day the email arrived ---- */
+const RB={st:'',o:'rcv'};try{RB.o=localStorage.getItem('rqOrder')==='job'?'job':'rcv';RB.st=localStorage.getItem('rqState')||''}catch(e){}
+const rbToday='2026-12-15';
+const rbD=s=>new Date(s.slice(0,10)+'T00:00');
+const rbDays=(a,b)=>Math.round((rbD(b)-rbD(a))/864e5);
+const rbLong=s=>rbD(s).toLocaleDateString('en-AU',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+function rbRel(s){const n=rbDays(rbToday,s);if(n===0)return 'Today';if(n===1)return 'Tomorrow';if(n===-1)return 'Yesterday';const d=rbD(s);return d.toLocaleDateString('en-AU',{weekday:'short'})+' '+d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'})+(d.getFullYear()!==2026?' '+d.getFullYear():'')}
+const rbEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function rbList(){return Object.entries(REQ).filter(([k,r])=>(r.src==='email'||r.src==='manual')&&r.at).map(([k,r])=>({k,r}))}
+function rbName(r){const v=r.v;return [v.s1,(v.client+' '+r.state).toUpperCase(),v.ref,r.venue,'IN',v.crew1]}
+/* crew capacity on the job day, per state (same pools as Crew capacity) */
+const CAP_POOL={NSW:117,VIC:126,QLD:37,WA:8};
+function rbCap(state,iso,need){const pool=CAP_POOL[state]||CAP_POOL.NSW;let h=0;for(const ch of state+iso)h=(h*31+ch.charCodeAt(0))%9973;
+  const d=rbD(iso),w=d.getDay(),xmas=d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=23;
+  const base=(w===5||w===6?.6:w===0?.3:.38)+(xmas?.3:0)+((h%15)-7)/100;
+  const avail=pool-Math.round(pool*(.08+(h%7)/100)),booked=Math.max(0,Math.min(avail,Math.round(avail*base)));
+  const after=booked+need,used=after/avail;return{avail,booked,need,after,used,cls:after>avail||used>=.9?'red':used>=.6?'amb':'ok'}}
+function rbCapHtml(r){const v=r.v,need=parseInt(v.crew1)||1,c=rbCap(r.state||'NSW',v.d1,need),dd=rbD(v.d1),day=dd.toLocaleDateString('en-AU',{weekday:'short'})+' '+dd.getDate()+' '+dd.toLocaleDateString('en-AU',{month:'short'});
+  const pb=Math.min(100,Math.round(100*c.booked/c.avail)),pm=Math.max(0,Math.min(100-pb,Math.round(100*c.need/c.avail)));
+  const word=c.after>c.avail?'short '+(c.after-c.avail):c.avail-c.after+' spare';
+  return `<div class="rb-cap ${c.cls}" title="${r.state} on ${day}: ${c.avail} crew available, ${c.booked} already booked. This job needs ${c.need}, which makes ${c.after} of ${c.avail} (${Math.round(c.used*100)}%).">
+    <div class="l"><span>Capacity ${r.state}</span><b>${word}</b></div><div class="rb-capb"><i style="width:${pb}%"></i><i class="me" style="width:${pm}%"></i></div>
+    <div class="l" style="margin:3px 0 0;color:var(--ink-3)"><span>${c.booked} booked + ${c.need} this job</span><span>of ${c.avail}</span></div></div>`}
+function rbCard(x,i){const r=x.r,v=r.v,n=rbName(r),jd=rbDays(rbToday,v.d1),jc=jd>=0&&jd<=1?'soon':jd>=0&&jd<=6?'week':'';
+  const pr=(r.prio||'').match(/High|Medium|Low/),miss=[!r.venue&&'location',!r.type&&'type',r.type==='Expo'&&!r.plans&&'plans'].filter(Boolean);
+  const title=`${rbEsc(n[0])} – <b>${rbEsc(n[1])}</b> – `+n.slice(2).filter(Boolean).map(rbEsc).join(' – ');
+  const man=r.src==='manual';
+  return `<div class="rb-c ${man?'manual':''}" data-req="${x.k}" title="${man?'Open your draft':'Open the booking form, filled from this email'}">${man?'<span class="rb-flag">Draft · entered by hand</span>':''}
+    <div class="rb-top"><span class="rb-n">#${i+1}</span><div class="rb-t">${title}</div></div>
+    <div class="rb-from">${r.src==='manual'?'✎ Saved '+r.at.slice(11,16)+' · not sent yet':'✉ '+rbEsc(r.from)}</div>
+    <div class="rb-meta">${pr?`<span class="rb-pr ${pr[0]}">${pr[0]}</span>`:''}${r.type?`<span class="rb-mt" style="background:none;border:1px solid var(--line)">${r.type}</span>`:''}${miss.map(m=>`<span class="rb-miss">no ${m}</span>`).join('')}</div>
+    ${r.v.d1?rbCapHtml(r):''}
+    <div class="rb-ft"><span class="rb-jd">Job ${rbRel(v.d1)} ▶ ${v.s1||'TBC'}</span><span class="rb-rcv" title="${r.src==='manual'?'Saved':'Email received'}">${r.src==='manual'?'✎':'✉'} ${r.at.slice(11,16)}</span></div></div>`}
+RB.w='2026-12-09';   // first day shown: the week always ends today
+const rbIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function rbRender(){const all=rbList(),L=all.filter(x=>!RB.st||x.r.state===RB.st);
+  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st===RB.st);b.querySelector('em').textContent=b.dataset.st?all.filter(x=>x.r.state===b.dataset.st).length:all.length});
+  document.querySelectorAll('#orderSeg button').forEach(b=>b.classList.toggle('on',b.dataset.o===RB.o));
+  const wk=[...Array(7)].map((_,i)=>{const d=rbD(RB.w);d.setDate(d.getDate()+i);return d});
+  const M=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
+  const nx=document.querySelector('#wkNav [data-w="1"]'),atEnd=rbIso(wk[6])>=rbToday;nx.style.opacity=atEnd?.3:1;nx.style.cursor=atEnd?'default':'pointer';nx.title=atEnd?'No emails in the future':'Next week';
+  document.getElementById('wkLab').textContent=wk[0].getDate()+' – '+M(wk[6]);
+  const sort=a=>a.sort((x,y)=>RB.o==='rcv'?x.r.at.localeCompare(y.r.at):((x.r.v.d1||'9')+(x.r.v.s1||'99')).localeCompare((y.r.v.d1||'9')+(y.r.v.s1||'99'))||x.r.at.localeCompare(y.r.at));
+  document.getElementById('rb').innerHTML=wk.map(d=>{const iso=rbIso(d),n=rbDays(rbToday,iso),c=sort(L.filter(x=>x.r.at.startsWith(iso)));
+    const cls=n===0?'normal today':'normal',lab=c.length+' request'+(c.length===1?'':'s');
+    const w=d.toLocaleDateString('en-AU',{weekday:'short'})+(n===0?' · today':n===-1?' · yesterday':'');
+    return `<div class="col2"><div class="dh ${cls}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${lab}</span></div>
+      <div class="body">${c.map(rbCard).join('')||'<div class="empty-day">No requests</div>'}</div></div>`}).join('');
+  document.querySelectorAll('a[href="jobs.html"] .count').forEach(c=>c.textContent=all.length)}
+document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=rbD(RB.w);d.setDate(d.getDate()+7*b.dataset.w);if(rbDays(rbToday,rbIso(d))>-6)return;RB.w=rbIso(d);rbRender()});
+window.rcalRefresh=rbRender;
+document.getElementById('orderSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.o=b.dataset.o;try{localStorage.setItem('rqOrder',RB.o)}catch(x){}rbRender()});
+document.getElementById('stFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.st=b.dataset.st;try{localStorage.setItem('rqState',RB.st)}catch(x){}rbRender()});
+setTimeout(()=>{try{Object.assign(REQ,JSON.parse(localStorage.getItem('hq-rq-drafts')||'{}'))}catch(e){}rbRender()},0);
 selectDay(document.querySelector('#bin .dline'));D.querySelectorAll('.bump').forEach(labelDays);
 update();
 /* new requests: the email each one came from, and what the form reads from it */
 const REQ={
- luxe:{from:'Mia Chen · {{client_northwind}}',rcv:'today 08:21',
+ luxe:{src:'email',at:'2026-12-15T08:21',from:'Mia Chen · {{client_northwind}}',rcv:'today 08:21',
   email:'Hello,\nWe need 1 installer for the {{brand_luxe}} gift wrapping activation, Wed 16 Dec 9am to 5pm, Westfield Chatswood. Contact Mia 0400 000 000.\n{{client_northwind}}',
   v:{client:'{{client_northwind}}',ref:'{{brand_luxe}} Gift Wrapping',d1:'2026-12-16',s1:'09:00',e1:'17:00',crew1:'1× Installer'},
   venue:'Westfield Chatswood',state:'NSW',type:'Shopfitting',pay:'Hourly rate',prio:'High Priority',plans:'no'},
- fitout:{from:'Projects · {{client_inkwell}}',rcv:'today 10:12',
+ fitout:{src:'email',at:'2026-12-15T10:12',from:'Projects · {{client_inkwell}}',rcv:'today 10:12',
   email:'Hi team,\nCan we book 2 custom builders for a store fitout in Parramatta this Friday 18th from 7am? Plans to follow.\nThanks',
   v:{client:'{{client_inkwell}}',ref:'Store Fitout – Parramatta',d1:'2026-12-18',s1:'07:00',e1:'15:00',crew1:'2× Custom Builder'},
   venue:'Westfield Parramatta',state:'NSW',type:'Shopfitting',pay:'Hourly rate',prio:'High',plans:'yes'},
- stand:{from:'Events · {{client_summit}}',rcv:'today 09:05',
+ stand:{src:'email',at:'2026-12-15T09:05',from:'Events · {{client_summit}}',rcv:'today 09:05',
   email:'Hi,\nWe need 4 custom builders for a stand build at Sydney Showground on Thursday 17th, 6am to 2pm. PM on site will be Sam.\nThanks',
   v:{client:'{{client_summit}}',ref:'Stand build – Sydney Showground',d1:'2026-12-17',s1:'06:00',e1:'14:00',crew1:'4× Custom Builder'},
   venue:'Sydney Showground',state:'NSW',type:'Expo',pay:'Hourly rate',prio:'High',plans:''},
- carriage:{from:'Ops · {{client_pxg}}',rcv:'Mon 14 · 12:30',
+ carriage:{src:'email',at:'2026-12-14T12:30',from:'Ops · {{client_pxg}}',rcv:'Mon 14 · 12:30',
   email:'Hello,\nFor the Carriageworks event bump out on Sunday 20th we need 6 labourers from 6pm, around 5 hours.\nRegards',
   v:{client:'{{client_pxg}}',ref:'Carriageworks – Bump out',d1:'2026-12-20',s1:'18:00',e1:'23:00',crew1:'6× Labour'},
   venue:'Carriageworks',state:'NSW',type:'Expo',pay:'Hourly rate',prio:'High',plans:'no'},
- warehouse:{from:'{{client_crowdline}}',rcv:'Mon 14 · 16:10',
+ dr1:{src:'manual',at:'2026-12-15T11:30',from:'Entered by hand',rcv:'today 11:30',email:'',
+  v:{client:'{{client_brightside}}',ref:'Showroom repaint – Alexandria',d1:'2026-12-21',s1:'07:00',e1:'',crew1:'2× Labour'},
+  venue:'',state:'NSW',type:'Shopfitting',pay:'Hourly rate',prio:'Medium',plans:'no'},
+ gala:{src:'email',at:'2026-12-14T08:47',from:'Events · {{client_eyecatch}}',rcv:'Mon 14 · 08:47',
+  email:'Hi team,\nBrand activation at Martin Place on Wed 23 Dec, 4 labourers from 3pm to 11pm for the build. PO to follow.\nCheers',
+  v:{client:'{{client_eyecatch}}',ref:'Brand activation – Martin Place',d1:'2026-12-23',s1:'15:00',e1:'23:00',crew1:'4× Labour'},
+  venue:'Martin Place',state:'NSW',type:'Expo',pay:'Hourly rate',prio:'Medium',plans:'yes'},
+ popup:{src:'email',at:'2026-12-14T10:05',from:'{{client_expolink}}',rcv:'Mon 14 · 10:05',
+  email:'Hi,\nCan we get 2 installers at Melbourne Park tomorrow Wed 16th, 5:30am start, about 6 hours?\nThanks',
+  v:{client:'{{client_expolink}}',ref:'Pop-up install – Melbourne Park',d1:'2026-12-16',s1:'05:30',e1:'11:30',crew1:'2× Installer'},
+  venue:'Melbourne Park',state:'VIC',type:'Expo',pay:'Hourly rate',prio:'High',plans:''},
+ refit:{src:'email',at:'2026-12-14T14:22',from:'Stores · {{client_valuemart}}',rcv:'Mon 14 · 14:22',
+  email:'Hello,\nNight refit at Westfield Chermside on Fri 18 Dec, 3 labourers from 9pm to 5am.\nRegards',
+  v:{client:'{{client_valuemart}}',ref:'Chermside – Night refit',d1:'2026-12-18',s1:'21:00',e1:'05:00',crew1:'3× Labour'},
+  venue:'Westfield Chermside',state:'QLD',type:'Shopfitting',pay:'Hourly rate',prio:'High',plans:'no'},
+ expo:{src:'email',at:'2026-12-11T11:15',from:'Ops · {{client_expoworks}}',rcv:'Fri 11 · 11:15',
+  email:'Hi,\nFirst job of the new year: ICC Sydney, Tue 12 Jan, 8 labourers 7am to 3pm for the bump in.\nThanks',
+  v:{client:'{{client_expoworks}}',ref:'Trade show bump in – ICC Sydney',d1:'2027-01-12',s1:'07:00',e1:'15:00',crew1:'8× Labour'},
+  venue:'ICC Sydney',state:'NSW',type:'Expo',pay:'Hourly rate',prio:'Low',plans:''},
+ pharm:{src:'email',at:'2026-12-11T15:40',from:'{{client_ridgeway}}',rcv:'Fri 11 · 15:40',
+  email:'Hi,\nShelf reset at {{site_pharmacy}} on Tue 22 Dec, 2 labourers from 6am.\nThanks',
+  v:{client:'{{client_ridgeway}}',ref:'{{site_pharmacy}} – Shelf reset',d1:'2026-12-22',s1:'06:00',e1:'12:00',crew1:'2× Labour'},
+  venue:'Sunbury',state:'VIC',type:'Shopfitting',pay:'Hourly rate',prio:'Medium',plans:'no'},
+ warehouse:{src:'email',at:'2026-12-14T16:10',from:'{{client_crowdline}}',rcv:'Mon 14 · 16:10',
   email:'Hi there,\nWe need 3 labourers at our warehouse this Saturday 19th from 7am, approx 6 hours. Hi-vis and steel caps please.\nThanks',
   v:{client:'{{client_crowdline}}',ref:'Warehouse Labour',d1:'2026-12-19',s1:'07:00',e1:'13:00',crew1:'3× Labour',note:'Hi-vis and steel caps'},
   venue:'',state:'NSW',type:'',pay:'Hourly rate',prio:'High',plans:'no'}
@@ -885,7 +963,7 @@ function openRequest(key){const r=REQ[key];if(!r)return;curReq=key;
   if(r.venue){F('venue').value=r.venue;F('venue').classList.add('auto-filled');applyLocation(r.venue)}
   onClient();setPlans(r.plans,[],[]);
   D.querySelectorAll('.guess').forEach(g=>g.hidden=false);
-  const b=document.getElementById('fromReq');b.hidden=false;b.textContent='✉ Filled from the email from '+r.from+' ('+r.rcv+'). Blue fields were read from it: check them, fill what’s missing, then send to the Booking Team.';
+  const b=document.getElementById('fromReq');b.hidden=false;b.textContent=r.src==='manual'?'✎ Your draft, saved '+r.rcv+'. Finish it and send to the Booking Team, or save it again.':'✉ Filled from the email from '+r.from+' ('+r.rcv+'). Blue fields were read from it: check them, fill what’s missing, then send to the Booking Team.';
   update();openNB();D.querySelector('.dr-b').scrollTop=0}
 document.addEventListener('click',e=>{if(e.target.closest('.rq .acts .btn.ghost'))return;
   const r=e.target.closest('[data-req]');if(r){e.preventDefault();openRequest(r.dataset.req)}});
@@ -930,11 +1008,32 @@ function sendBooking(){
     const msg={type:'hq-update',hon:editJob.hon,client:editJob.client,ref:editJob.ref,state:editJob.state,d:editJob.d,s:editJob.s,diffs};
     if(EMBED&&window.parent!==window){parent.postMessage(msg,'*');return}
     exitEdit();closeNB();return}
+  toBoard();
   closeNB();if(!curReq)return;
-  document.querySelectorAll('[data-req="'+curReq+'"]').forEach(el=>el.remove());curReq='';
+  document.querySelectorAll('[data-req="'+curReq+'"]').forEach(el=>el.remove());delete REQ[curReq];rbSaveDrafts();curReq='';
   if(window.rcalRefresh)rcalRefresh();
   const m=document.querySelector('.subm a[href="jobs.html"] .count, .ptabs a[href="jobs.html"] .count');
   const n=document.querySelectorAll('.rq').length;document.querySelectorAll('a[href="jobs.html"] .count').forEach(c=>c.textContent=n)}
+/* every booking sent goes on the Booking Team board; with the to confirm tag it shows there as a draft */
+function toBoard(){const on=g=>D.querySelector('[data-f="'+g+'"] button.on');let n=0;document.querySelectorAll('.crew').forEach(c=>parseCrew(c.value).forEach(x=>n+=x.q));
+  const pr=(on('prio')?.textContent||'').match(/High|Medium|Low/),miss=[];if(!F('po').value.trim())miss.push('PO');if(!F('meet').value.trim())miss.push('meeting point');
+  const j={sent:new Date().toISOString(),client:F('client').value.trim()||'New client',state:getState()||'NSW',type:/shop/i.test(on('type')?.textContent||'')?'Shopfitting':'Expo',
+    job:F('ref').value.trim()||'New job',venue:F('venue').value.trim()||'TBC',address:F('address').value.trim(),pm:F('pm').value.trim(),d:F('d1').value,s:F('s1').value,e:F('e1').value,
+    prio:pr?pr[0]:'',crew:n||1,crewTxt:F('crew1').value.trim(),title:document.getElementById('taskIn').value.trim(),draft:userTags.includes('to confirm'),miss,from:EMBED?'bt':'am'};
+  try{const L=JSON.parse(localStorage.getItem('hq-board-new')||'[]');L.push(j);localStorage.setItem('hq-board-new',JSON.stringify(L))}catch(e){}
+  if(EMBED&&window.parent!==window)parent.postMessage({type:'hq-new',job:j},'*')}
+/* Save draft: only bookings typed in by hand become drafts on the Requests board; an email request just stays as it is */
+function saveDraft(){
+  if(curReq&&REQ[curReq]&&REQ[curReq].src==='email'){closeNB();return}
+  const on=g=>D.querySelector('[data-f="'+g+'"] button.on')?.textContent||'';
+  const v={};['client','ref','d1','s1','e1','crew1','address','pm','contact','meet','po','note'].forEach(k=>{const el=F(k);if(el&&el.value.trim())v[k]=el.value.trim()});
+  if(!v.client&&!v.ref){closeNB();return}
+  const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const key=curReq&&REQ[curReq]&&REQ[curReq].src==='manual'?curReq:'dr'+Date.now();
+  REQ[key]={src:'manual',at:'2026-12-15T'+hm,from:'Entered by hand',rcv:'today '+hm,email:'',v,venue:F('venue').value.trim(),state:getState()||'NSW',type:on('type'),pay:on('pay'),prio:on('prio'),plans:''};
+  rbSaveDrafts();curReq='';closeNB();clearNB();rbRender();
+  const t=document.createElement('div');t.className='toast';t.textContent='✎ Draft saved on the Requests board';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function rbSaveDrafts(){const o={};Object.entries(REQ).forEach(([k,r])=>{if(r.src==='manual'&&k!=='dr1')o[k]=r});try{localStorage.setItem('hq-rq-drafts',JSON.stringify(o))}catch(e){}}
 function newBooking(){curReq='';if(!document.getElementById('fromReq').hidden)clearNB();openNB()}
 if(location.hash==='#new')openNB();
 if(location.hash.startsWith('#req='))openRequest(location.hash.slice(5));
@@ -944,6 +1043,5 @@ if(location.hash.startsWith('#quote=')){try{const qd=JSON.parse(sessionStorage.g
   document.getElementById('fromReq').textContent='$ Filled from accepted quote '+qd.no+'. Check the fields, add the crew, PM, contact and meeting point, then send to the Booking Team.';}}catch(e){}}
 if(location.hash.startsWith('#edit='))openEdit(decodeURIComponent(location.hash.slice(6)));
 </script>
-<script src="assets/rcal.js?v=4"></script>
 <script src="assets/shell.js?v=18"></script>
 </body></html>
