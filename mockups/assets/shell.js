@@ -36,6 +36,7 @@
       { id: 'capacity', label: 'Crew capacity', href: 'capacity.html', group: 'Crew' },
       { id: 'clients', label: 'Clients & rates', href: 'clients.html', group: 'Clients & rates' } ]},
     { id: 'booking', label: 'Booking Team', icon: 'target', pages: [
+      { id: 'board', label: 'Board', href: 'board.html', count: 13 },
       { id: 'today', label: 'Today', href: 'today.html', count: 5 },
       { id: 'crew', label: 'Crew & roster', href: 'crew.html' } ]},
     { id: 'accounts', label: 'Accounts', icon: 'dollar', pages: [
