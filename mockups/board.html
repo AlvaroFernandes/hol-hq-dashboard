@@ -122,7 +122,7 @@ body.dr-open .drawer{transform:none}
 <main class="page">
   <div class="page-head" style="align-items:center">
     <div><h1>Board</h1><p>Every request the Account Managers sent to the Booking Team, by the day it arrived, highest priority first. Tick a card when it’s booked. Requests tagged <b>to confirm</b> arrive as drafts until the client confirms.</p></div>
-    <div class="actions"><button class="btn primary" style="padding:10px 16px" id="nbBtn">＋ New booking</button></div>
+    <div class="actions" style="align-items:center;gap:12px"><div class="weeknav" id="wkNav"><span data-w="-1" title="Previous week">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div><button class="btn primary" style="padding:10px 16px" id="nbBtn">＋ New booking</button></div>
   </div>
 
   <div class="fh">
@@ -141,7 +141,7 @@ body.dr-open .drawer{transform:none}
 <aside class="nbd" aria-label="New booking" id="nbd"></aside>
 <aside class="drawer" aria-label="Task"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
-<script src="assets/shell.js?v=18"></script>
+<script src="assets/shell.js?v=21"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const TEAM={ella:['{{staff_ella}}','#d97706'],grace:['{{staff_grace}}','#2563eb'],noah:['{{staff_noah}}','#7c3aed'],ruby:['{{staff_ruby}}','#db2777']};
@@ -183,8 +183,11 @@ const ini=n=>HQ.fill(n).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(
 const av=w=>w?`<span class="av" style="background:${TEAM[w][1]}" title="${HQ.fill(TEAM[w][0])}">${ini(TEAM[w][0])}</span>`:'<span class="av none" title="Unassigned">?</span>';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-const F={q:'',st:'',ty:'',pr:'',gr:'sent',done:true,who:''};
+const F={end:todayS,q:'',st:'',ty:'',pr:'',gr:'sent',done:true,who:''};
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function weekDays(){const a=[];for(let i=6;i>=0;i--){const d=dt(F.end);d.setDate(d.getDate()-i);a.push(isoD(d))}return a}   // 7 days ending F.end (today by default)
 function match(t,skip){
+  {const w=weekDays();if(t.sent<w[0]||t.sent>w[6])return false}
   if(skip!=='q'&&F.q&&!(HQ.fill(t.client)+' '+HQ.fill(t.job)+' '+t.venue+' '+t.hon).toLowerCase().includes(F.q))return false;
   if(skip!=='st'&&F.st&&(F.st==='Other'?['NSW','VIC','QLD'].includes(t.state):t.state!==F.st))return false;
   if(skip!=='ty'&&F.ty&&t.type!==F.ty)return false;
@@ -205,13 +208,16 @@ function card(t){const n=days(todayS,t.jd),jcls=n>=0&&n<=1?'soon':n>=0&&n<=6?'we
     <div class="meta"><span class="mt">${t.hon}</span>${t.prio?`<span class="pr ${t.prio}">${t.prio}</span>`:''}<span class="mt" style="background:none;border:1px solid var(--line)">${t.type}</span>${t.tags.map(g=>`<span class="tag miss" title="Missing">no ${g}</span>`).join('')}</div>
     <div class="foot">${av(t.who)}<span class="jd ${t.done?'':jcls}">Job ${rel(t.jd)}</span><span style="margin-left:auto;font-size:11px;color:var(--ink-3)">sent ${rel(t.sent)}</span></div></div>`}
 function groups(L){
-  if(F.gr==='sent'){const ks=[...new Set(L.map(t=>t.sent))].sort().reverse();return ks.map(k=>[LONG(k),L.filter(t=>t.sent===k),k===todayS?'today':''])}
+  if(F.gr==='sent'){const ks=weekDays().reverse().filter(k=>L.some(t=>t.sent===k));return ks.map(k=>[LONG(k),L.filter(t=>t.sent===k),k===todayS?'today':''])}
   if(F.gr==='jd'){const b=[['Today & tomorrow',t=>days(todayS,t.jd)>=0&&days(todayS,t.jd)<=1],['This week',t=>days(todayS,t.jd)>1&&days(todayS,t.jd)<=6],['Next 2 weeks',t=>days(todayS,t.jd)>6&&days(todayS,t.jd)<=20],['Later',t=>days(todayS,t.jd)>20],['Past',t=>days(todayS,t.jd)<0]];
     return b.map(([n,f])=>[n,L.filter(f).sort((a,c)=>a.jd.localeCompare(c.jd)),''])}
   return [...Object.keys(TEAM),''].map(w=>[w?HQ.fill(TEAM[w][0]):'Unassigned',L.filter(t=>t.who===w),''])}
 const PR={High:0,Medium:1,Low:2};
 const byPrio=ts=>[...ts].sort((a,b)=>(a.done-b.done)||((PR[a.prio]??3)-(PR[b.prio]??3))||a.jd.localeCompare(b.jd));
-function render(){header();const L=T.filter(t=>match(t));
+function wkNav(){const w=weekDays(),M=s=>{const d=dt(s);return d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'})};
+  $('wkLab').textContent=M(w[0])+' – '+M(w[6]);const nx=document.querySelector('#wkNav [data-w="1"]'),atEnd=F.end>=todayS;
+  nx.style.opacity=atEnd?.3:1;nx.style.cursor=atEnd?'default':'pointer';nx.title=atEnd?'Nothing sent in the future':'Next week'}
+function render(){wkNav();header();const L=T.filter(t=>match(t));
   $('board').innerHTML=groups(L).map(([name,ts,tag])=>`<div class="bcol"><div class="bcol-h">${name}<em>${ts.length}</em>${tag?'<small>TODAY</small>':''}</div>
     <div class="bcol-b">${byPrio(ts).map(card).join('')||'<div class="empty-col">Nothing here</div>'}</div></div>`).join('')||'<div class="faint" style="padding:40px">No cards match these filters.</div>'}
 
@@ -335,6 +341,7 @@ $('nbBtn').onclick=()=>{$('nbd').innerHTML='<iframe src="jobs.html?embed=1#new">
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNb()});
 window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='hq-close')closeNb();
   if(m.type==='hq-new'){closeNb();const t=addNew(m.job);render();toast((t.draft?'Draft added · to be confirmed · ':'Added to the board · ')+t.hon)}});
+document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=dt(F.end);d.setDate(d.getDate()+7*b.dataset.w);const n=isoD(d);if(n>todayS)return;F.end=n;render()});
 render();
 </script>
 </body></html>

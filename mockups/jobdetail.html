@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Job Detail</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7">
+<style>
+[hidden]{display:none !important}
+main.page{max-width:none}
+/* filter header */
+.fh{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fh .srch{flex:1;min-width:200px;max-width:300px;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aa3b2' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
+.fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px}
+.seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.fh .tot{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.vseg{display:inline-flex;background:var(--line-2);border-radius:10px;padding:3px}
+.vseg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:650;color:var(--ink-2);cursor:pointer}
+.vseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+/* status pills */
+.st{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.st.short{background:#fde2e2;color:#b91c1c} .st.wait{background:#ffedd5;color:#b45309} .st.ready{background:#dcfce7;color:#15803d}
+.st.done{background:#e8f0fe;color:#1d4ed8} .st.onsite{background:#ede9fe;color:#6d28d9} .st.none{background:var(--line-2);color:var(--ink-2)}
+/* by client */
+.bc{display:grid;grid-template-columns:230px minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:420px}
+.cl-l{border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 230px)}
+.cl-h{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:12px 14px 6px}
+.cl{display:block;padding:9px 14px;border-left:3px solid transparent;cursor:pointer}
+.cl:hover{background:#f7f8fa} .cl.on{background:#eef3ff;border-left-color:var(--blue)}
+.cl b{display:block;font-size:13.5px} .cl small{font-size:11.5px;color:var(--ink-3);display:flex;gap:8px;margin-top:2px}
+.cl small .r{color:#b91c1c;font-weight:700} .cl small .a{color:#b45309;font-weight:700} .cl small .g{color:#15803d;font-weight:700}
+.cl-r{padding:14px}
+.cl-r .hint{font-size:12px;color:var(--ink-3);margin-bottom:10px}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ev{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer}
+.ev:hover{border-color:#c9ced8;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.ev .cn{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.ev h4{font-size:14px;line-height:1.3;margin:0 0 6px}
+.ev .dts{font-size:12px;color:var(--ink-2);margin-top:6px}
+.sq{display:flex;gap:4px;margin:8px 0 7px;flex-wrap:wrap}
+.sq i{width:14px;height:14px;border-radius:4px;background:#e5e7eb;display:block}
+.sq i.ready{background:#3fa66b} .sq i.wait{background:#f0a23a} .sq i.short{background:#e0533d} .sq i.done{background:#93b4fb} .sq i.onsite{background:#8b5cf6}
+.ev .nums{font-size:12px;color:var(--ink-3)} .ev .nums b{color:var(--ink)}
+/* by day (Connecteam view) */
+.dsec{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.dsec-h{background:#f6f7fa;padding:10px 14px;font-size:14px;font-weight:750;border-bottom:1px solid var(--line)}
+.dsec-h em{font-style:normal;font-weight:500;color:var(--ink-3);font-size:12.5px}
+.dsec-h.today b{color:var(--red)} .dsec-h.tom b{color:var(--amber)}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding:12px 14px}
+.dcol-t{font-size:11px;font-weight:750;letter-spacing:.06em;border-bottom:1px dashed var(--line);padding-bottom:5px;margin-bottom:8px}
+.dcol-t.NSW{color:var(--blue)} .dcol-t.VIC{color:var(--amber)} .dcol-t.QLD{color:var(--green)} .dcol-t.WA{color:var(--violet)}
+.sh{border:1px solid var(--line);border-left:3px solid #c9ced8;border-radius:9px;padding:9px 11px;margin-bottom:8px;cursor:pointer;font-size:12.5px}
+.sh:hover{box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.sh.ready{border-left-color:#3fa66b} .sh.wait{border-left-color:#f0a23a} .sh.short{border-left-color:#e0533d} .sh.done{border-left-color:#93b4fb} .sh.onsite{border-left-color:#8b5cf6}
+.sh b{font-size:13px} .sh .m{color:var(--ink-2);margin-top:2px} .sh .ad{color:var(--ink-3);font-size:11.5px;margin:2px 0 6px}
+.tag2{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;background:var(--line-2);color:var(--ink-2);margin-left:4px}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+/* calendar (Connecteam style) */
+.jcal{overflow:auto;max-height:calc(100vh - 290px)}
+.bc .cl-r{padding:0;min-width:0;display:flex;flex-direction:column}
+.bc .cl-r .hint{padding:12px 14px 4px;margin:0}
+.bc .leg{padding:0 14px}
+.cl.all{border-bottom:1px solid var(--line)}
+.cg{display:grid;grid-template-columns:210px repeat(7,minmax(112px,1fr));min-width:990px;width:100%}
+.cg>div{border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.cg .hd{position:sticky;top:0;z-index:2;background:#fafbfc;padding:9px 10px;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
+.cg .hd b{display:block;font-size:18px;color:var(--ink);letter-spacing:0;text-transform:none;line-height:1.15}
+.cg .hd.today{background:#eef3ff;color:var(--blue)} .cg .hd.today b{color:var(--blue)}
+.cg .hd.corner{left:0;z-index:3}
+.cg .grp{grid-column:1/-1;background:#f3f4f7;padding:7px 12px;font-size:12.5px;font-weight:750;display:flex;gap:10px;align-items:center}
+.cg .grp small{font-weight:600;font-size:11.5px;color:var(--ink-3)} .cg .grp .r{color:#b91c1c} .cg .grp .a{color:#b45309} .cg .grp .g{color:#15803d}
+.cg .rh{position:sticky;left:0;z-index:1;background:#fff;padding:9px 12px;cursor:pointer}
+.cg .rh:hover{background:#f7f8fa}
+.cg .rh .cn{font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.cg .rh b{display:block;font-size:13px;line-height:1.3;margin:1px 0 4px}
+.cg .rh .sub{font-size:11px;color:var(--ink-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cg .cell{padding:6px;min-height:76px}
+.cg .cell.today{background:#fafbff}
+.blk{border-radius:8px;padding:6px 8px;font-size:11.5px;cursor:pointer;border:1px solid var(--line);border-left:4px solid #c9ced8;background:#fff;line-height:1.35}
+.blk:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.blk.ready{border-left-color:#3fa66b} .blk.wait{border-left-color:#f0a23a} .blk.short{border-left-color:#e0533d}
+.blk.done{border-left-color:#93b4fb} .blk.onsite{border-left-color:#8b5cf6}
+.blk .t{font-weight:750;font-size:12px} .blk .k{font-size:9.5px;font-weight:800;border-radius:4px;padding:0 4px;background:var(--line-2);margin-left:4px;color:var(--ink-2)}
+.blk .ro{color:var(--ink-2)} .blk .s2{font-weight:700;margin-top:2px}
+.blk.short .s2{color:#b91c1c} .blk.wait .s2{color:#b45309} .blk.ready .s2{color:#15803d} .blk.done .s2{color:#1d4ed8} .blk.onsite .s2{color:#6d28d9}
+.avs{display:flex;margin-top:5px}
+.avs i{font-style:normal;width:20px;height:20px;border-radius:50%;font-size:8.5px;font-weight:700;display:grid;place-items:center;color:#fff;border:1.5px solid #fff;margin-right:-5px}
+.avs i.o{background:#fff;border:1.5px dashed #b8bfcc;color:#9aa3b2} .avs i.x{background:#e5e7eb;color:var(--ink-2)}
+.avs i.c{background:#3fa66b} .avs i.u{background:#f0a23a} .avs i.d{background:#e0533d} .avs i.p{background:#93b4fb} .avs i.s{background:#8b5cf6}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3);margin:0 0 10px 2px}
+.leg span{display:inline-flex;align-items:center;gap:5px} .leg i{width:10px;height:10px;border-radius:3px;display:block}
+
+/* drawer: the job detail */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:1120px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
+body.dr-open .scrim{opacity:1;pointer-events:auto} body.dr-open .drawer{transform:none}
+.dr-h{display:flex;align-items:flex-start;gap:12px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:19px;line-height:1.3;margin:2px 0 0}
+.dr-h .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px;color:var(--ink-2);flex:none}
+.dr-b{flex:1;overflow:auto;padding:16px 24px 28px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip2{font-size:12px;border:1px solid var(--line);border-radius:7px;padding:3px 9px;background:#fff;color:var(--ink-2)} .chip2 b{color:var(--ink)}
+.chip2.r{background:#fff1f1;border-color:#f5c2c2;color:#b91c1c}
+.bk{background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.6;margin-bottom:16px}
+.bk .miss{color:#b45309}
+.jb{margin-bottom:22px}
+.jb-h{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:0 2px 8px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+.jb-h b{font-size:15px}
+.cl .wkb{margin-top:6px;border:1px solid var(--line);background:#fff;border-radius:7px;font:inherit;font-size:11.5px;font-weight:600;padding:3px 9px;cursor:pointer;color:var(--ink-2)}
+.cl .wkb:hover{border-color:var(--ink);color:var(--ink)}
+.dy{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.dy-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:13px}
+.dy-h b{font-size:13.5px} .dy-h .k{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;background:#e8f0fe;color:#1d4ed8} .dy-h .k.OUT{background:#fff1e0;color:#c2410c}
+.dy-h .n{color:var(--ink-3);font-size:12px} .dy-h .n b{color:var(--ink);font-size:12.5px}
+.dy-h .r{margin-left:auto;display:flex;gap:6px}
+table.ct{width:100%;border-collapse:collapse;font-size:12.5px}
+table.ct th{white-space:nowrap;text-align:left;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding:7px 10px;border-bottom:1px solid var(--line)}
+table.ct td{white-space:nowrap;padding:7px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+table.ct tr:last-child td{border-bottom:0}
+table.ct td.num,table.ct th.num{text-align:right}
+table.ct .pay{font-weight:700}
+.cs{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.cs.conf{background:#dcfce7;color:#15803d} .cs.unc{background:#ffedd5;color:#b45309} .cs.dec{background:#fde2e2;color:#b91c1c} .cs.comp{background:#e8f0fe;color:#1d4ed8} .cs.site{background:#ede9fe;color:#6d28d9}
+.mini{border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;padding:1px 6px;cursor:pointer;color:var(--ink-2);margin-left:6px}
+.mini:hover{border-color:var(--ink-3)}
+tr.open td{color:var(--ink-3);font-style:italic}
+.ct th.al,.ct td.al{text-align:center}
+.ct th.al span{display:block;font-size:9.5px;font-weight:600;color:var(--ink-3);text-transform:none;letter-spacing:0}
+.tg{display:inline-block;position:relative;width:32px;height:18px;cursor:pointer;vertical-align:middle}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg i{position:absolute;inset:0;background:#d5d9e0;border-radius:99px;transition:background .15s}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.tg input:checked+i{background:#3fa66b} .tg input:checked+i::after{transform:translateX(14px)}
+.ed{font:inherit;font-size:12.5px;border:1px solid transparent;border-radius:6px;padding:3px 6px;background:transparent;color:var(--ink)}
+.ed:hover{border-color:var(--line);background:#fff} .ed:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 2px #dbe7ff}
+.ed.nm{font-weight:700;width:150px} select.ed{cursor:pointer;padding-right:2px}
+.tamt{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:11px;color:var(--ink-3)}
+.tamt input,.hmi{width:46px;padding:2px 5px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;text-align:center}
+.tamt em{font-style:normal}
+.dall{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer;margin-right:6px}
+.dy-h .r{align-items:center}
+.dy-f{display:flex;justify-content:flex-end;gap:18px;padding:7px 12px;font-size:12.5px;background:#fafbfc;border-top:1px solid var(--line)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+</style></head>
+<body data-page="jobdetail">
+<main class="page">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Job Detail</h1><p>Pick a client on the left to see their week’s shifts from Connecteam as a calendar. Click a shift to see the job: each day, who is on it, their confirmations, hours and pay.</p></div>
+    <div class="actions" style="align-items:center;gap:12px">
+            <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
+      <button class="btn" id="thisWk">This week</button>
+    </div>
+  </div>
+
+  <div class="fh">
+    <input class="srch" id="q" placeholder="Search client, event, crew or HON">
+    <span class="lab">State</span><div class="seg2" id="fSt"></div>
+    <span class="sep"></span>
+    <span class="lab">Booking</span><div class="seg2" id="fBk"></div>
+    <span class="tot" id="tot"></span>
+  </div>
+
+  <div id="view"></div>
+</main>
+<div class="scrim" onclick="closeDr()"></div>
+<datalist id="crewList"></datalist>
+<aside class="drawer" aria-label="Job detail"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
+
+<template id="note"><b>Job Detail (Booking Team · Crew &amp; roster)</b>Joins the Connecteam scheduler with the dash’s Job Detail. A week calendar like Connecteam: one row per event (grouped under each client, or a flat list by event), one column per day, and a shift block on each day the job runs, coloured by its state, with the crew as circles coloured by their Connecteam answer. Clicking a shift opens the job: every day, the crew on each shift, scheduled and actual times, hours, rate and pay. All names and numbers are samples.</template>
+<script src="assets/shell.js?v=21"></script>
+<script type="text/hq">
+const todayS='2026-12-15';
+const $=id=>document.getElementById(id);
+const dt=s=>new Date(s+'T00:00');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const DM=s=>{const d=dt(s);return d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'})};
+const WDM=s=>{const d=dt(s);return d.toLocaleDateString('en-AU',{weekday:'short'})+', '+DM(s)};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const RATE={'Labour':34,'Custom Builder':45,'Installer':40,'Team Leader':50,'Supervisor':55,'Project Manager':55,'Forklift Driver':45};
+const CREWN=['Lucas Silva','Ana Costa','Rafael Rocha','Julia Alves','Diego Moura','Camila Pereira','Pedro Santos','Sofia Lima','Gabriel Barros','Laura Mendes','Felipe Ramos','Marina Duarte','Bruno Teixeira','Leticia Prado','Mateus Cardoso','Isabela Freitas','Thiago Ramos','Carolina Nunes','Vinicius Araujo','Beatriz Lopes'];
+
+/* events: client, state, name, venue, address, HON, PM, missing, days [date, IN/OUT/'', start, end, asked, role] */
+const EV=[
+ ['{{client_brightside}}','NSW','J31185 – {{brand_aurora}} 8x3 stage 2','ICC Sydney','14 Darling Dr, Sydney NSW 2000','HON-24790','Jess Thornton',[],
+   [['2026-12-14','IN','06:45','15:00',3,'Custom Builder'],['2026-12-15','','06:45','15:00',3,'Custom Builder'],['2026-12-17','OUT','18:00','23:00',2,'Labour']]],
+ ['{{client_brightside}}','NSW','{{client_brightside_short}} Warehouse – General Labour','Warehouse','Unit 4, 12 Industrial Ave, Alexandria NSW 2015','HON-24813','Marco Vieira',[],
+   [['2026-12-14','','07:30','15:00',1,'Labour'],['2026-12-15','','07:30','15:00',1,'Labour'],['2026-12-16','','07:30','15:00',1,'Labour'],['2026-12-17','','07:30','15:00',1,'Labour'],['2026-12-18','','07:30','15:00',1,'Labour']]],
+ ['{{client_brightside}}','NSW','J31166 – {{brand_aurora}} Roadshow – Chatswood','Westfield Chatswood','1 Anderson St, Chatswood NSW 2067','HON-24760','Amy Chen',['plans'],
+   [['2026-12-19','IN','07:00','15:00',2,'Installer'],['2026-12-20','OUT','20:00','23:00',4,'Labour']]],
+ ['{{client_expolink}}','VIC','{{event_tennis}}','Melbourne Park','Olympic Blvd, Melbourne VIC 3001','HON-24780','Sam Okafor',[],
+   [['2026-12-15','IN','08:00','16:00',5,'Custom Builder'],['2026-12-16','','08:00','16:00',5,'Custom Builder'],['2026-12-17','','08:00','16:00',5,'Custom Builder'],['2026-12-18','','08:00','16:00',3,'Custom Builder']]],
+ ['{{client_expoworks}}','VIC','Pokémon – State Library Pop-up','State Library Victoria','328 Swanston St, Melbourne VIC 3000','HON-24767','Lena Brooks',['induction'],
+   [['2026-12-19','IN','07:00','15:00',2,'Installer'],['2026-12-21','OUT','18:00','22:00',2,'Installer']]],
+ ['{{client_northwind}}','NSW','{{brand_luxe}} Gift Wrapping Activation','Westfield Parramatta','159–175 Church St, Parramatta NSW 2150','HON-24808','Ricardo Lopes',[],
+   [['2026-12-16','','09:00','17:00',2,'Installer'],['2026-12-17','','09:00','17:00',2,'Installer'],['2026-12-18','','09:00','17:00',2,'Installer'],['2026-12-19','','09:00','17:00',2,'Installer'],['2026-12-20','','09:00','17:00',2,'Installer']]],
+ ['{{client_pxg}}','NSW','End of year gala','Carriageworks','245 Wilson St, Eveleigh NSW 2015','HON-24839','Jess Thornton',['PO','meeting point'],
+   [['2026-12-19','IN','07:30','15:30',11,'Labour'],['2026-12-20','OUT','18:00','23:00',6,'Labour']]],
+ ['{{client_summit}}','NSW','Stand build – Sydney Showground','Sydney Showground','Olympic Park NSW 2127','HON-24786','Marco Vieira',[],
+   [['2026-12-17','IN','06:00','14:00',4,'Custom Builder'],['2026-12-18','','06:00','14:00',4,'Custom Builder']]],
+ ['{{client_valuemart}}','QLD','Chermside – Store Refit','Westfield Chermside','Gympie Rd, Chermside QLD 4032','HON-24830','Sam Okafor',['meeting point'],
+   [['2026-12-16','','21:00','05:00',3,'Labour'],['2026-12-17','','21:00','05:00',3,'Labour']]],
+ ['{{client_eyecatch}}','NSW','Brand activation – Martin Place','Martin Place','Martin Place, Sydney NSW 2000','HON-24835','Amy Chen',['PO'],
+   [['2026-12-18','IN','15:00','23:00',4,'Labour']]],
+ ['{{client_crowdline}}','NSW','Warehouse Labour','Warehouse','Unit 2, 40 Example Rd, Botany NSW 2019','HON-24822','Lena Brooks',[],
+   [['2026-12-19','','07:00','13:00',3,'Labour']]],
+ ['{{client_ridgeway}}','VIC','{{site_pharmacy}} – Fixture Install','Sunbury','Sunbury VIC 3429','HON-24806','Ricardo Lopes',[],
+   [['2026-12-15','','07:00','15:00',2,'Labour']]],
+ ['{{client_expoworks}}','NSW','AusRAIL 2027 – early stands','ICC Sydney','14 Darling Dr, Sydney NSW 2000','HON-24826','Jess Thornton',['plans','PO'],
+   [['2026-12-22','IN','07:00','15:00',6,'Labour'],['2026-12-23','','07:00','15:00',6,'Labour']]],
+].map((r,i)=>({id:i+1,client:r[0],state:r[1],name:r[2],venue:r[3],addr:r[4],hon:r[5],pm:r[6],miss:r[7],days:r[8].map(d=>({d:d[0],k:d[1],s:d[2],e:d[3],ask:d[4],role:d[5]}))}));
+
+/* crew on each shift (seeded so the page looks the same every time) */
+let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const hrs=(s,e)=>{let a=+s.slice(0,2)+s.slice(3)/60,b=+e.slice(0,2)+e.slice(3)/60;if(b<=a)b+=24;return b-a};
+const fmtT=h=>{h=((h%24)+24)%24;const H=Math.floor(h),M=Math.round((h-H)*60);return String(H).padStart(2,'0')+':'+String(M).padStart(2,'0')};
+let pi=0;
+EV.forEach(ev=>{const short=ev.hon==='HON-24839'?5:ev.hon==='HON-24826'?4:ev.hon==='HON-24760'?1:0;
+  ev.days.forEach((dy,di)=>{const n=days(todayS,dy.d);dy.crew=[];
+    const booked=n<0?dy.ask:Math.max(0,dy.ask-(di===0||ev.hon==='HON-24839'?short:0)-(n>0&&rnd()<.12?1:0));
+    for(let i=0;i<booked;i++){const name=CREWN[(pi++)%CREWN.length];let st,act='',brk=0,wk=0;
+      const sch=hrs(dy.s,dy.e);
+      if(n<0){st='comp';const late=[0,0,.25,0,.5][Math.floor(rnd()*5)],early=[0,0,0,.25][Math.floor(rnd()*4)];
+        const a=+dy.s.slice(0,2)+dy.s.slice(3)/60+late;brk=sch>6?.5:0;wk=Math.max(0,sch-late-early-brk);act=fmtT(a)+'–'+fmtT(a+sch-late-early)}
+      else if(n===0){st='site';act=fmtT(+dy.s.slice(0,2)+dy.s.slice(3)/60)+'–…'}
+      else{const r=rnd();st=r<.72?'conf':r<.92?'unc':'dec'}
+      dy.crew.push({name,st,act,brk,wk,rate:RATE[dy.role]||34})}});});
+/* meal allowance and travel: ticked per person per shift, added to what they are paid */
+const MEAL=60;let cid=0;
+EV.forEach(ev=>ev.days.forEach(d=>d.crew.forEach(x=>{x.id=cid++;x.role=d.role;x.hrs=hrs(d.s,d.e);x.meal=x.hrs>=8&&rnd()<.35;x.trav=rnd()<.2;x.travMin=x.trav?[30,45,60,90][Math.floor(rnd()*4)]:0})));
+let did=0;EV.forEach(ev=>ev.days.forEach(d=>{d.uid=did++;d.travMin=60}));
+const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+const parseHM=v=>{v=String(v).trim();let m=v.match(/^(\d+)(?::(\d{1,2}))?$/);if(m)return (+m[1])*60+(+(m[2]||0));m=v.match(/^(\d*\.\d+)$/);return m?Math.round(+m[1]*60):0};
+const findDay=id=>{for(const e of EV)for(const d of e.days)if(d.uid===id)return d};
+const travPay=x=>x.trav?x.travMin/60*x.rate:0;
+const allow=x=>(x.meal?MEAL:0)+travPay(x);
+const xPay=x=>(x.st==='dec'?0:x.hrs*x.rate)+allow(x);   // scheduled hours × rate + meal + travel
+const findCrew=id=>{for(const e of EV)for(const d of e.days)for(const x of d.crew)if(x.id===id)return x};
+function dayState(dy){const n=days(todayS,dy.d);if(n<0)return 'done';if(n===0)return 'onsite';
+  const ok=dy.crew.filter(c=>c.st!=='dec').length;if(ok<dy.ask)return 'short';if(dy.crew.some(c=>c.st==='unc'))return 'wait';return 'ready'}
+const DS={done:'Completed',onsite:'On site',short:'Short',wait:'Waiting confirmations',ready:'All confirmed'};
+function evState(ev,ds){const L=(ds||ev.days).map(dayState);return L.includes('short')?'short':L.includes('wait')?'wait':L.includes('onsite')?'onsite':L.every(x=>x==='done')?'done':'ready'}
+function counts(ev,ds){ds=ds||ev.days;const ask=ds.reduce((a,d)=>a+d.ask,0),bk=ds.reduce((a,d)=>a+d.crew.filter(c=>c.st!=='dec').length,0),cf=ds.reduce((a,d)=>a+d.crew.filter(c=>['conf','comp','site'].includes(c.st)).length,0);return{ask,bk,cf,short:Math.max(0,ask-bk)}}
+const pill=(s,ev)=>{const c=ev?counts(ev):null;return `<span class="st ${s}">${s==='short'?'⚠ short '+(c?c.short:''):s==='wait'?'⏳ waiting':s==='ready'?'✓ ready':s==='onsite'?'◉ on site':s==='done'?'✓ done':'—'}</span>`};
+
+/* filters + week */
+const V={view:'client',client:'',q:'',st:'',bk:'',wk:'2026-12-14'};
+const wkDays=()=>[...Array(7)].map((_,i)=>addD(V.wk,i));
+function inWeek(ev){const w=wkDays();return ev.days.some(d=>d.d>=w[0]&&d.d<=w[6])}
+function match(ev,skip){if(!inWeek(ev))return false;
+  if(V.q){const t=(HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
+  if(skip!=='st'&&V.st&&ev.state!==V.st)return false;
+  if(skip!=='bk'&&V.bk&&evState(ev)!==V.bk)return false;return true}
+function header(){const w=wkDays();$('wkLab').textContent=DM(w[0])+' – '+DM(w[6]);
+  const sc=s=>EV.filter(e=>match(e,'st')&&(!s||e.state===s)).length;
+  $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['WA','WA']].map(([v,l])=>`<button data-v="${v}" class="${V.st===v?'on':''}">${l}<em>${sc(v)}</em></button>`).join('');
+  const bc=s=>EV.filter(e=>match(e,'bk')&&(!s||evState(e)===s)).length;
+  $('fBk').innerHTML=[['','All'],['short','⚠ Short'],['wait','⏳ Unconfirmed'],['ready','✓ Ready']].map(([v,l])=>`<button data-v="${v}" class="${V.bk===v?'on':''}">${l}<em>${bc(v)}</em></button>`).join('');
+  }
+
+const INI=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2);
+function block(ev,d){const ds=dayState(d),ok=d.crew.filter(c=>c.st!=='dec').length,cf=d.crew.filter(c=>['conf','comp','site'].includes(c.st)).length;
+  const txt=ds==='short'?'⚠ short '+(d.ask-ok):ds==='wait'?'⏳ '+cf+'/'+d.ask+' conf':ds==='done'?'✓ completed':ds==='onsite'?'◉ on site '+ok+'/'+d.ask:'✓ '+cf+'/'+d.ask+' conf';
+  const cls={conf:'c',unc:'u',dec:'d',comp:'p',site:'s'},sh=d.crew.slice(0,5);
+  const avs=sh.map(c=>`<i class="${cls[c.st]}" title="${c.name} · ${CS[c.st][1]}">${INI(c.name)}</i>`).join('')+(d.crew.length>5?`<i class="x">+${d.crew.length-5}</i>`:'')+[...Array(Math.max(0,Math.min(3,d.ask-ok)))].map(()=>'<i class="o" title="Open spot">○</i>').join('');
+  return `<div class="blk ${ds}" data-ev="${ev.id}" data-day="${d.d}" title="${esc(HQ.fill(ev.name))} · ${WDM(d.d)} · ${DS[ds]}"><div class="t">${d.s}–${d.e}${d.k?`<span class="k">${d.k}</span>`:''}</div><div class="ro">${d.ask} × ${d.role}</div><div class="s2">${txt}</div><div class="avs">${avs}</div></div>`}
+function row(ev,showClient){const w=wkDays(),s=evState(ev);
+  return `<div class="rh" data-ev="${ev.id}">${showClient?`<div class="cn">${esc(HQ.fill(ev.client))}</div>`:''}<b>${esc(HQ.fill(ev.name))}</b><div class="sub"><span>${ev.state}</span><span>${ev.hon}</span>${pill(s,ev)}</div></div>`+
+    w.map(d=>{const dy=ev.days.find(x=>x.d===d);return `<div class="cell ${d===todayS?'today':''}">${dy?block(ev,dy):''}</div>`}).join('')}
+function render(){header();const L=EV.filter(e=>match(e));$('tot').textContent=L.length+' job'+(L.length===1?'':'s')+' this week';
+  if(!L.length){$('view').innerHTML='<div class="empty">No jobs match these filters this week.</div>';return}
+  const cls=[...new Set(L.map(e=>e.client))].sort((a,b)=>HQ.fill(a).localeCompare(HQ.fill(b)));if(V.client&&!cls.includes(V.client))V.client='';
+  const k=(es,x)=>es.filter(e=>evState(e)===x).length;
+  const badge=es=>`${k(es,'short')?`<span class="r">⚠ ${k(es,'short')}</span>`:''}${k(es,'wait')?`<span class="a">⏳ ${k(es,'wait')}</span>`:''}${es.length-k(es,'short')-k(es,'wait')?`<span class="g">✓ ${es.length-k(es,'short')-k(es,'wait')}</span>`:''}`;
+  const left=`<div class="cl-l"><div class="cl-h">Client · ${cls.length}</div><div class="cl all ${V.client?'':'on'}" data-cl=""><b>All clients</b><small>${L.length} events${badge(L)}</small></div>`+
+    cls.map(c=>{const es=L.filter(e=>e.client===c);return `<div class="cl ${c===V.client?'on':''}" data-cl="${esc(c)}"><b>${esc(HQ.fill(c))}</b><small>${es.length} event${es.length>1?'s':''}${badge(es)}</small><button class="wkb" data-wk="${esc(c)}">📋 All jobs this week</button></div>`}).join('')+'</div>';
+  const w=wkDays(),D=x=>dt(x),S={short:0,wait:1,onsite:2,ready:3,done:4};
+  let h=`<div class="hd corner">Event</div>`+w.map(d=>`<div class="hd ${d===todayS?'today':''}">${D(d).toLocaleDateString('en-AU',{weekday:'short'})}${d===todayS?' · today':''}<b>${D(d).getDate()} ${D(d).toLocaleDateString('en-AU',{month:'short'})}</b></div>`).join('');
+  if(V.client)L.filter(e=>e.client===V.client).sort((a,b)=>a.days[0].d.localeCompare(b.days[0].d)).forEach(e=>h+=row(e,false));
+  else cls.forEach(c=>{const es=L.filter(e=>e.client===c).sort((a,b)=>a.days[0].d.localeCompare(b.days[0].d));h+=`<div class="grp">${esc(HQ.fill(c))}<small>${es.length} event${es.length>1?'s':''}</small></div>`+es.map(e=>row(e,false)).join('')});
+  const n=V.client?L.filter(e=>e.client===V.client).length:L.length;
+  $('view').innerHTML=`<div class="bc">${left}<div class="cl-r"><div class="hint">${n} event${n>1?'s':''} ${V.client?'for <b>'+esc(HQ.fill(V.client))+'</b>':'for all clients'} this week</div>
+    <div class="leg"><span><i style="background:#3fa66b"></i>All confirmed</span><span><i style="background:#f0a23a"></i>Waiting</span><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#8b5cf6"></i>On site</span><span><i style="background:#93b4fb"></i>Completed</span><span>· circles: crew by Connecteam answer, dashed = open spot</span></div>
+    <div class="jcal"><div class="cg">${h}</div></div></div></div>`}
+
+/* the job detail */
+const CS={conf:['conf','✓ Confirmed'],unc:['unc','⏳ Not confirmed'],dec:['dec','✕ Declined · replace'],comp:['comp','✓ Completed'],site:['site','◉ On site']};
+const money=n=>'$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function dayHtml(ev,d,pre){const ds=dayState(d),ok=d.crew.filter(x=>x.st!=='dec').length,cf=d.crew.filter(x=>['conf','comp','site'].includes(x.st)).length,fut=days(todayS,d.d)>0;
+      const open=Math.max(0,d.ask-ok),pay=d.crew.reduce((a,x)=>a+xPay(x),0),wk=d.crew.filter(x=>x.st!=='dec').reduce((a,x)=>a+x.hrs,0),al=d.crew.reduce((a,x)=>a+allow(x),0);
+      return `<div class="dy" id="${pre||'day'}-${d.d}"><div class="dy-h"><b>${WDM(d.d)}</b>${d.k?`<span class="k ${d.k}">${d.k}</span>`:''}<span class="n">${d.s}–${d.e} · ${d.role}</span><span class="n">asked <b>${d.ask}</b> · booked <b>${ok}</b> · conf <b>${cf}</b></span><span class="st ${ds}">${DS[ds]}${ds==='short'?' '+open:''}</span>
+        <span class="r">${(()=>{const L=d.crew.filter(x=>x.st!=='dec'),am=L.length&&L.every(x=>x.meal),at=L.length&&L.every(x=>x.trav);
+          return `<label class="dall"><span class="tg"><input type="checkbox" data-dmeal="${d.uid}" ${am?'checked':''}><i></i></span>Meal for all</label>
+          <label class="dall"><span class="tg"><input type="checkbox" data-dtrav="${d.uid}" ${at?'checked':''}><i></i></span>Travel for all</label>${at?`<input class="hmi" data-dtmin="${d.uid}" value="${hm(d.travMin)}" title="Travel time for everyone, hours:minutes">`:''}`})()}
+          <button class="mini" onclick="toast('Copies the day’s crew list (mockup)')">⧉ Copy the day’s crew</button></span></div>
+        <table class="ct"><thead><tr><th>Name</th><th>Position</th><th>Status</th><th>Scheduled</th><th class="al">Meal allow. <span>$${MEAL}</span></th><th class="al">Travel <span>time × rate</span></th><th class="num">Sched hrs</th><th class="num">Rate</th><th class="num">To be paid</th></tr></thead><tbody>
+        ${d.crew.map(x=>`<tr><td><input class="ed nm" list="crewList" data-nm="${x.id}" value="${esc(x.name)}" title="Type or pick a name"></td><td><select class="ed" data-ro="${x.id}">${Object.keys(RATE).map(r=>`<option ${r===x.role?'selected':''}>${r}</option>`).join('')}</select></td><td><span class="cs ${CS[x.st][0]}">${CS[x.st][1]}</span></td><td>${d.s}–${d.e}</td><td class="al"><label class="tg"><input type="checkbox" data-al="meal" data-id="${x.id}" ${x.meal?'checked':''}><i></i></label></td><td class="al"><label class="tg"><input type="checkbox" data-al="trav" data-id="${x.id}" ${x.trav?'checked':''}><i></i></label>${x.trav?`<span class="tamt"><input data-tmin="${x.id}" value="${hm(x.travMin)}" placeholder="h:mm" title="Travel time, hours:minutes"><em>${money(travPay(x))}</em></span>`:''}</td><td class="num">${x.hrs.toFixed(1)}</td><td class="num">$${x.rate}</td><td class="num pay">${xPay(x)?money(xPay(x)):'—'}</td></tr>`).join('')}
+        ${[...Array(open)].map(()=>`<tr class="open"><td>○ Open spot<button class="mini" style="font-style:normal" onclick="toast('Book someone in Connecteam (mockup)')">＋ Book</button></td><td>${d.role}</td><td colspan="6">nobody booked yet</td></tr>`).join('')}
+        </tbody></table>${pay?`<div class="dy-f"><span>Hours <b>${wk.toFixed(1)} h</b></span>${al?`<span>Meal &amp; travel <b>${money(al)}</b></span>`:''}<span>To be paid <b>${money(pay)}</b></span></div>`:''}</div>`}
+let CUR=null;
+function openJob(id,focusDay){CUR=()=>openJob(id);const ev=EV.find(e=>e.id===id),c=counts(ev),f=ev.days[0].d,l=ev.days[ev.days.length-1].d;
+  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">${esc(HQ.fill(ev.client))} · ${ev.state} · ${ev.hon}</div><h2>${esc(HQ.fill(ev.name))}</h2></div><button class="x" onclick="closeDr()">✕</button>`;
+  const total=ev.days.reduce((a,d)=>a+d.crew.reduce((b,x)=>b+xPay(x),0),0);
+  $('drB').innerHTML=`<div class="chips"><span class="chip2"><b>${ev.days.length}</b> day${ev.days.length>1?'s':''} · ${DM(f)}${f!==l?' → '+DM(l):''}</span><span class="chip2">${ev.state}</span><span class="chip2">asked <b>${c.ask}</b></span><span class="chip2">booked <b>${c.bk}</b></span><span class="chip2">confirmed <b>${c.cf}</b></span>${c.short?`<span class="chip2 r">short <b>${c.short}</b> across the job</span>`:''}${total?`<span class="chip2">to be paid <b>${money(total)}</b></span>`:''}</div>
+    <div class="bk"><b>Booking</b> — ${esc(ev.venue)} · ${esc(ev.addr)}<br><b>PM</b> — ${esc(ev.pm)}<br>${ev.miss.length?`<span class="miss">⚠ <b>Still missing</b> — ${ev.miss.join(', ')}</span>`:'<span style="color:#15803d">✓ Nothing missing</span>'}
+      <div style="margin-top:8px;display:flex;gap:8px"><a class="btn sm" href="board.html">◎ Open on the Board</a><button class="btn sm" onclick="toast('Opens the shifts in Connecteam (mockup)')">↗ Connecteam</button><button class="btn sm" onclick="toast('Excel of this job (mockup)')">⬇ Excel</button></div></div>
+    ${ev.days.map(d=>dayHtml(ev,d)).join('')}`;
+  document.body.classList.add('dr-open');$('drB').scrollTop=0;
+  if(focusDay){const el=document.getElementById('day-'+focusDay);if(el)setTimeout(()=>{$('drB').scrollTop=el.offsetTop-$('drB').offsetTop-8},50)}}
+function openClient(c,focus){CUR=()=>openClient(c);const w=wkDays(),es=EV.filter(e=>e.client===c&&match(e,'st')).sort((a,b)=>a.days[0].d.localeCompare(b.days[0].d));
+  const D=es.flatMap(e=>e.days.filter(d=>d.d>=w[0]&&d.d<=w[6]));
+  const ask=D.reduce((a,d)=>a+d.ask,0),bk=D.reduce((a,d)=>a+d.crew.filter(x=>x.st!=='dec').length,0),cf=D.reduce((a,d)=>a+d.crew.filter(x=>['conf','comp','site'].includes(x.st)).length,0);
+  const pay=D.reduce((a,d)=>a+d.crew.reduce((b,x)=>b+xPay(x),0),0),wk=D.reduce((a,d)=>a+d.crew.filter(x=>x.st!=='dec').reduce((b,x)=>b+x.hrs,0),0);
+  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">Client · week of ${DM(w[0])} – ${DM(w[6])}</div><h2>${esc(HQ.fill(c))} · all jobs</h2></div><button class="x" onclick="closeDr()">✕</button>`;
+  $('drB').innerHTML=`<div class="chips"><span class="chip2"><b>${es.length}</b> job${es.length>1?'s':''}</span><span class="chip2"><b>${D.length}</b> shift day${D.length>1?'s':''}</span><span class="chip2">asked <b>${ask}</b></span><span class="chip2">booked <b>${bk}</b></span><span class="chip2">confirmed <b>${cf}</b></span>${ask>bk?`<span class="chip2 r">short <b>${ask-bk}</b></span>`:''}${pay?`<span class="chip2">hours <b>${wk.toFixed(1)} h</b></span><span class="chip2">to be paid <b>${money(pay)}</b></span>`:''}
+      <button class="btn sm" style="margin-left:auto" onclick="toast('Excel of this client’s week (mockup)')">⬇ Excel</button></div>
+    ${es.map(e=>`<div class="jb"><div class="jb-h"><div><b>${esc(HQ.fill(e.name))}</b> ${pill(evState(e),e)}<div class="muted" style="font-size:12px;margin-top:2px">${e.hon} · ${e.state} · ${esc(e.venue)} · ${esc(e.addr)} · PM ${esc(e.pm)}${e.miss.length?` · <span style="color:#b45309">⚠ missing ${e.miss.join(', ')}</span>`:''}</div></div><button class="btn sm" data-job="${e.id}">Open job ›</button></div>
+      ${e.days.filter(d=>d.d>=w[0]&&d.d<=w[6]).map(d=>dayHtml(e,d,'cd'+e.id)).join('')}</div>`).join('')}`;
+  $('drB').querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>openJob(+b.dataset.job));
+  document.body.classList.add('dr-open');$('drB').scrollTop=0}
+document.getElementById('drB').addEventListener('change',e=>{const t=e.target.closest('[data-al]');if(!t)return;const x=findCrew(+t.dataset.id);x[t.dataset.al]=t.checked;
+  const sc=$('drB').scrollTop;CUR();$('drB').scrollTop=sc;toast((t.dataset.al==='meal'?'Meal allowance':'Travel')+(t.checked?' added for ':' removed for ')+x.name)});
+document.getElementById('drB').addEventListener('change',e=>{const t=e.target;let d,x;
+  if(t.dataset.tmin){x=findCrew(+t.dataset.tmin);x.travMin=parseHM(t.value)}
+  else if(t.dataset.dmeal){d=findDay(+t.dataset.dmeal);d.crew.filter(c=>c.st!=='dec').forEach(c=>c.meal=t.checked);toast(t.checked?'Meal allowance for everyone on this shift':'Meal allowance removed for this shift')}
+  else if(t.dataset.dtrav){d=findDay(+t.dataset.dtrav);d.crew.filter(c=>c.st!=='dec').forEach(c=>{c.trav=t.checked;if(t.checked)c.travMin=d.travMin});toast(t.checked?'Travel '+hm(d.travMin)+' for everyone on this shift':'Travel removed for this shift')}
+  else if(t.dataset.dtmin){d=findDay(+t.dataset.dtmin);d.travMin=parseHM(t.value);d.crew.filter(c=>c.trav).forEach(c=>c.travMin=d.travMin);toast('Travel '+hm(d.travMin)+' for everyone on this shift')}
+  else return;
+  const sc=$('drB').scrollTop;CUR();$('drB').scrollTop=sc});
+document.getElementById('crewList').innerHTML=CREWN.map(n=>`<option value="${n}">`).join('');
+document.getElementById('drB').addEventListener('change',e=>{const n=e.target.closest('[data-nm]'),r=e.target.closest('[data-ro]');if(!n&&!r)return;
+  if(n){const x=findCrew(+n.dataset.nm),v=n.value.trim();if(!v||v===x.name){n.value=x.name;return}const old=x.name;x.name=v;if(x.st==='dec'||x.st==='conf')x.st=x.st==='dec'?'unc':x.st;toast(old+' → '+v)}
+  if(r){const x=findCrew(+r.dataset.ro);x.role=r.value;x.rate=RATE[r.value];toast(x.name+' now '+r.value+' · $'+x.rate+'/h')}
+  const sc=$('drB').scrollTop;CUR();$('drB').scrollTop=sc});
+function closeDr(){document.body.classList.remove('dr-open')}
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+
+/* events */
+$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.st=b.dataset.v;render()}});
+$('fBk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.bk=b.dataset.v;render()}});
+$('q').addEventListener('input',e=>{V.q=e.target.value.trim().toLowerCase();render()});
+$('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){V.wk=addD(V.wk,7*b.dataset.w);render()}});
+$('thisWk').onclick=()=>{V.wk='2026-12-14';render()};
+$('view').addEventListener('click',e=>{const wb=e.target.closest('[data-wk]');if(wb){openClient(wb.dataset.wk);return}
+  const c=e.target.closest('[data-cl]');if(c){V.client=c.dataset.cl;render();return}
+  const j=e.target.closest('[data-ev]');if(j)openJob(+j.dataset.ev,j.dataset.day)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
+render();
+</script>
+</body></html>
