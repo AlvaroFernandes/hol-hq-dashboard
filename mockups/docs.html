@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Documents</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7">
+<style>
+[hidden]{display:none !important}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;text-align:left;font:inherit}
+.kpi:hover{border-color:#cfd5df}
+.kpi.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.kpi small{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.kpi b{display:block;font-size:22px;font-weight:750;margin-top:2px}
+.kpi span{font-size:11.5px;color:var(--ink-3)}
+.kpi.warn b{color:var(--amber)} .kpi.bad b{color:var(--red)}
+/* filter header */
+.fh{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.fh-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fh .srch{flex:1;min-width:220px;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aa3b2' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E") no-repeat 11px center}
+.fh select,.fh input[type=date]{padding:7px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;background:#fff;color:var(--ink);cursor:pointer}
+.fh select.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin-right:2px}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px}
+.seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.clr{border:0;background:none;color:var(--blue);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin-left:auto}
+.active-f{display:flex;gap:6px;flex-wrap:wrap}
+.active-f span{background:var(--ink);color:#fff;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
+.active-f span:after{content:' ✕';opacity:.7}
+/* list */
+.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);background:#fafbfc;padding:9px 14px;border-bottom:1px solid var(--line-2)}
+.dt td{padding:10px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.dt tr:hover td{background:#fafbfd}
+.ty{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.ty.ss{background:var(--blue-bg);color:var(--blue)} .ty.sw{background:var(--violet-bg);color:var(--violet)}
+.cj small{display:block;font-size:11.5px;color:var(--ink-3)}
+.cj b{font-size:13px;font-weight:600}
+.nt{font-size:11.5px;color:var(--ink-3);max-width:240px}
+.exp.warn{color:var(--amber);font-weight:600} .exp.bad{color:var(--red);font-weight:600}
+.fl a{color:var(--blue);font-weight:600}
+.ra{white-space:nowrap;text-align:right}
+.ra button{border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;color:var(--ink-2)}
+/* by job */
+.cg{padding:9px 16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:#fafbfc;border-bottom:1px solid var(--line-2)}
+.jr{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line-2)}
+.dd{width:46px;border-radius:9px;text-align:center;font-weight:750;font-size:17px;line-height:1.05;padding:5px 0;background:var(--line-2);color:var(--ink-2)}
+.dd em{display:block;font-style:normal;font-size:9.5px;font-weight:700;text-transform:uppercase}
+.dd.red{background:var(--red-bg);color:var(--red)} .dd.amber{background:var(--amber-bg);color:var(--amber)}
+.jr b{display:block;font-size:13.5px}
+.jr small{font-size:11.5px;color:var(--ink-3)}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dchip{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:600;background:#fff}
+.dchip.ok{border-color:#bfe3cb;background:var(--green-bg);color:#14532d}
+.dchip.miss{border-style:dashed;border-color:#f0b4b4;background:#fff7f7;color:var(--red);cursor:pointer}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:560px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
+body.dr-open .scrim{opacity:1;pointer-events:auto}
+body.dr-open .drawer{transform:none}
+.dr-h{display:flex;align-items:flex-start;gap:12px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:19px}
+.dr-h .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px;color:var(--ink-2);flex:none}
+.dr-b{flex:1;overflow:auto;padding:18px 24px 24px}
+.dr-f{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--line);background:#fafbfc}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.sec-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:18px 0 10px}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:4px}
+.auto{background:var(--blue-bg) !important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40}
+</style></head>
+<body data-page="docs">
+<main class="page" style="max-width:none">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Documents</h1><p>Subcontractor Statements and SWMS for the clients that need them. Most are made automatically when a job is created. Generate the rest here, or log one you already have.</p></div>
+    <div class="actions" style="align-items:center;gap:10px">
+      <button class="btn" onclick="addExisting()">＋ Log a document</button>
+      <button class="btn primary" style="padding:10px 16px" onclick="generate()">⬇ Generate from template</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="fh">
+    <div class="fh-r">
+      <input class="srch" id="fQ" placeholder="Search worker, client, job or HON…">
+      <div class="seg2" id="fView"><button data-v="list" class="on">☰ All documents</button><button data-v="job">▦ By job</button></div>
+      <span class="sep"></span>
+      <span class="lab">Period</span>
+      <select id="fWhen"><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="next">Upcoming jobs</option><option value="pick">Pick dates…</option></select>
+      <span id="range" hidden><input type="date" id="fFrom"> – <input type="date" id="fTo"></span>
+    </div>
+    <div class="fh-r">
+      <span class="lab">Type</span><div class="seg2" id="fType"></div>
+      <span class="sep"></span>
+      <span class="lab">Client</span><select id="fClient"></select>
+      <span class="sep"></span>
+      <span class="lab">Status</span><div class="seg2" id="fStatus"></div>
+      <button class="clr" id="clr">✕ Clear filters</button>
+    </div>
+    <div class="active-f" id="actF"></div>
+  </div>
+
+  <div class="card" style="overflow:hidden" id="out"></div>
+</main>
+
+<template id="note"><b>Documents (Account Manager · Quotes &amp; docs)</b>Replaces the Documents tab: Subcontractor Statements and SWMS. One filter header: search, view (all documents or by job), period, type, client and status (missing, expiring, done). The boxes on top are filters too. By job shows each job with its two documents and a red dashed chip for the one that is missing: click it to generate it from the template, already filled with the job. Generate from template replaces the long inline form; Log a document is for one you already have (e.g. a Drive link).</template>
+
+<div class="scrim" onclick="closeDr()"></div>
+<aside class="drawer" aria-label="Document"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
+
+<script src="assets/shell.js?v=17"></script>
+<script type="text/hq">
+const todayS='2026-12-15';
+/* clients that need documents, with the details printed on the statement */
+const DC={
+  '{{client_brightside}}':{abn:'12 345 678 901',short:'DW'},
+  '{{client_expoworks}}':{abn:'23 456 789 012',short:'EW'},
+  '{{client_summit}}':{abn:'34 567 890 123',short:'SM'}};
+/* jobs for those clients (date, client, HON, job, location, state) */
+const JB=[
+  ['2026-11-19','{{client_expoworks}}','HON-24701','Test Expo 2026','MCEC','VIC'],
+  ['2026-11-20','{{client_expoworks}}','HON-24712','Pitt Street Mall – Flooring','Pitt Street Mall','NSW'],
+  ['2026-11-23','{{client_expoworks}}','HON-24718','J6583 – Summit stand','Crown Sydney','NSW'],
+  ['2026-11-25','{{client_expoworks}}','HON-24724','FACTS','ICC Sydney','NSW'],
+  ['2026-12-01','{{client_brightside}}','HON-24733','Verve Symposium','ICC Sydney','NSW'],
+  ['2026-12-03','{{client_brightside}}','HON-24741','Airport lounge activation','Sydney Airport','NSW'],
+  ['2026-12-09','{{client_summit}}','HON-24752','Christmas party set up','Quarterhouse','NSW'],
+  ['2026-12-11','{{client_brightside}}','HON-24760','NeurIPS – Optiver stand','ICC Sydney','NSW'],
+  ['2026-12-14','{{client_brightside}}','HON-24771','Roadshow – Chermside','Westfield Chermside','QLD'],
+  ['2026-12-17','{{client_brightside}}','HON-24790','J31185 – {{brand_aurora}} 8x3 stage 2','ICC Sydney','NSW'],
+  ['2026-12-18','{{client_expoworks}}','HON-24795','Physics conference – bump out','Australian Institute of Physics','NSW'],
+  ['2026-12-19','{{client_expoworks}}','HON-24767','Pokémon – State Library Pop-up IN','State Library Victoria','VIC'],
+  ['2026-12-22','{{client_summit}}','HON-24826','Christmas Expo – bump in','Sydney Showground','NSW']];
+/* documents: type (ss = Subcontractor Statement, sw = SWMS), HON, issued, expiry, note */
+let DOCS=[
+  ['sw','HON-24701','2026-11-19','','auto on job create · MCEC'],
+  ['ss','HON-24701','2026-11-19','','auto on job create · work 19 Nov → 21 Nov · claim 28 Nov'],
+  ['sw','HON-24712','2026-11-20','','auto on job create · Pitt Street Mall'],
+  ['ss','HON-24712','2026-11-20','','auto on job create · work 21 Nov → 21 Nov · claim 4 Dec'],
+  ['sw','HON-24718','2026-11-23','','auto on job create · Crown Sydney'],
+  ['ss','HON-24718','2026-11-23','','auto on job create · work 28 Nov → 1 Dec · claim 11 Dec'],
+  ['sw','HON-24724','2026-11-25','2026-12-20','auto on job create · ICC'],
+  ['ss','HON-24724','2026-11-25','','auto on job create · work 25 Nov → 4 Dec · claim 4 Dec'],
+  ['sw','HON-24733','2026-12-01','2026-12-17','auto on job create · ICC'],
+  ['ss','HON-24733','2026-12-01','','auto on job create · work 1 Dec → 1 Dec · claim 12 Dec'],
+  ['ss','HON-24741','2026-12-03','','auto on job create · claim 15 Dec'],
+  ['sw','HON-24752','2026-12-09','2026-12-12','added by hand · Quarterhouse'],
+  ['sw','HON-24760','2026-12-10','','auto on job create · ICC'],
+  ['ss','HON-24760','2026-12-10','','auto on job create · work 11 Dec → 12 Dec · claim 19 Dec'],
+  ['sw','HON-24771','2026-12-12','','auto on job create · Chermside'],
+  ['sw','HON-24790','2026-12-14','','auto on job create · ICC'],
+  ['ss','HON-24790','2026-12-14','','auto on job create · work 17 Dec → 18 Dec · claim 24 Dec'],
+  ['sw','HON-24767','2026-12-15','','auto on job create · State Library Victoria']
+].map((d,i)=>({id:i+1,t:d[0],hon:d[1],iss:d[2],exp:d[3],note:d[4],who:'Hands On Labour'}));
+const TY={ss:['Subcontractor Statement','ss'],sw:['SWMS','sw']};
+const $=id=>document.getElementById(id);
+const dt=s=>new Date(s+'T00:00');
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const fmtD=s=>s?dt(s).toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'';
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const job=h=>{const j=JB.find(x=>x[2]===h);return j?{d:j[0],client:HQ.fill(j[1]),hon:j[2],name:HQ.fill(j[3]),loc:j[4],state:j[5]}:null};
+const JOBS=()=>JB.map(j=>job(j[2]));
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function expState(d){if(!d.exp)return '';const n=days(todayS,d.exp);return n<0?'bad':n<=7?'warn':''}
+function missingFor(j){const have=DOCS.filter(d=>d.hon===j.hon).map(d=>d.t);return ['ss','sw'].filter(t=>!have.includes(t))}
+
+/* ---------- filters ---------- */
+const F={q:'',view:'list',when:'30',from:'',to:'',type:'',client:'',status:''};
+function inPeriod(dateS){if(F.when==='all')return true;const n=days(dateS,todayS);
+  if(F.when==='7')return n>=0&&n<=7; if(F.when==='30')return n>=0&&n<=30; if(F.when==='month')return dateS.slice(0,7)===todayS.slice(0,7);
+  if(F.when==='next')return n<=0; if(F.when==='pick')return(!F.from||dateS>=F.from)&&(!F.to||dateS<=F.to);return true}
+function docMatch(d,skip){const j=job(d.hon)||{};
+  if(skip!=='q'&&F.q&&!(TY[d.t][0]+' '+d.who+' '+j.client+' '+j.name+' '+d.hon+' '+d.note).toLowerCase().includes(F.q))return false;
+  if(skip!=='type'&&F.type&&d.t!==F.type)return false;
+  if(skip!=='client'&&F.client&&j.client!==F.client)return false;
+  if(skip!=='status'){if(F.status==='exp'&&!expState(d))return false;if(F.status==='miss')return false;if(F.status==='ok'&&expState(d))return false}
+  return inPeriod(j.d||d.iss)}
+function jobMatch(j,skip){
+  if(skip!=='q'&&F.q&&!(j.client+' '+j.name+' '+j.hon+' '+j.loc).toLowerCase().includes(F.q))return false;
+  if(skip!=='client'&&F.client&&j.client!==F.client)return false;
+  const miss=missingFor(j).filter(t=>skip==='type'||!F.type||t===F.type);
+  if(skip!=='status'){if(F.status==='miss'&&!miss.length)return false;if(F.status==='ok'&&miss.length)return false;
+    if(F.status==='exp'&&!DOCS.some(d=>d.hon===j.hon&&expState(d)))return false}
+  return inPeriod(j.d)}
+function header(){
+  const isJob=F.view==='job';
+  const cnt=(skip,fn)=>isJob?JOBS().filter(j=>jobMatch(j,skip)&&fn(j)).length:DOCS.filter(d=>docMatch(d,skip)&&fn(d)).length;
+  const types=[['','All'],['ss','Subcontractor Statement'],['sw','SWMS']];
+  $('fType').innerHTML=types.map(([v,l])=>`<button data-v="${v}" class="${F.type===v?'on':''}">${l}<em>${isJob?'':cnt('type',d=>!v||d.t===v)}</em></button>`).join('');
+  const sts=[['','All'],['miss','Missing'],['exp','Expiring'],['ok','Done']];
+  $('fStatus').innerHTML=sts.map(([v,l])=>{const n=isJob?cnt('status',j=>!v||(v==='miss'?missingFor(j).length:v==='ok'?!missingFor(j).length:DOCS.some(d=>d.hon===j.hon&&expState(d)))):v==='miss'?JOBS().filter(j=>inPeriod(j.d)&&missingFor(j).length).length:cnt('status',d=>!v||(v==='exp'?expState(d):v==='ok'?!expState(d):false));
+    return `<button data-v="${v}" class="${F.status===v?'on':''}">${l}<em>${n}</em></button>`}).join('');
+  const cl=[...new Set(JB.map(j=>HQ.fill(j[1])))].sort();
+  $('fClient').innerHTML='<option value="">All clients</option>'+cl.map(c=>`<option ${c===F.client?'selected':''}>${c}</option>`).join('');
+  $('fClient').classList.toggle('on',!!F.client);$('fWhen').classList.toggle('on',F.when!=='30');
+  const chips=[];if(F.q)chips.push(['q','“'+F.q+'”']);if(F.type)chips.push(['type',TY[F.type][0]]);if(F.client)chips.push(['client',F.client]);
+  if(F.status)chips.push(['status',{miss:'Missing',exp:'Expiring',ok:'Done'}[F.status]]);if(F.when!=='30')chips.push(['when',$('fWhen').selectedOptions[0].text.replace('…','')+(F.when==='pick'?' '+fmtD(F.from)+'–'+fmtD(F.to):'')]);
+  $('actF').innerHTML=chips.map(c=>`<span data-k="${c[0]}">${esc(c[1])}</span>`).join('');$('actF').hidden=!chips.length;$('clr').hidden=!chips.length}
+function kpis(){const all=DOCS.filter(d=>inPeriod(job(d.hon)?.d||d.iss));const up=JOBS().filter(j=>days(j.d,todayS)<=0);
+  const miss=JOBS().filter(j=>missingFor(j).length),missUp=miss.filter(j=>days(j.d,todayS)<=0);const exp=DOCS.filter(d=>expState(d));
+  $('kpis').innerHTML=`<button class="kpi" data-k="all"><small>Documents · ${$('fWhen').selectedOptions[0].text.toLowerCase()}</small><b>${all.length}</b><span>${all.filter(d=>d.t==='ss').length} statements · ${all.filter(d=>d.t==='sw').length} SWMS</span></button>
+   <button class="kpi ${missUp.length?'bad':''} ${F.status==='miss'?'on':''}" data-k="miss"><small>Jobs missing a document</small><b>${miss.length}</b><span>${missUp.length} of them are upcoming</span></button>
+   <button class="kpi ${exp.length?'warn':''} ${F.status==='exp'?'on':''}" data-k="exp"><small>Expiring or expired SWMS</small><b>${exp.length}</b><span>${exp.map(d=>d.hon).join(', ')||'All in date'}</span></button>
+   <button class="kpi ${F.when==='next'?'on':''}" data-k="next"><small>Upcoming jobs that need docs</small><b>${up.length}</b><span>${up.filter(j=>!missingFor(j).length).length} ready · ${up.filter(j=>missingFor(j).length).length} to do</span></button>`}
+
+/* ---------- views ---------- */
+function render(){header();kpis();F.view==='job'?byJob():list()}
+function list(){
+  if(F.status==='miss'){F.view='job';[...$('fView').children].forEach(b=>b.classList.toggle('on',b.dataset.v==='job'));return render()}
+  const L=DOCS.filter(d=>docMatch(d)).sort((a,b)=>b.iss.localeCompare(a.iss)||a.t.localeCompare(b.t));
+  $('out').innerHTML=L.length?`<table class="dt"><thead><tr><th>Type</th><th>Worker / party</th><th>Client · job</th><th>Issued</th><th>Expiry</th><th>File</th><th>Note</th><th></th></tr></thead><tbody>
+   ${L.map(d=>{const j=job(d.hon)||{},es=expState(d);return `<tr><td><span class="ty ${TY[d.t][1]}">${TY[d.t][0]}</span></td><td>${esc(d.who)}</td>
+    <td class="cj"><small>${j.client} · ${d.hon} · ${fmtD(j.d)}</small><b>${j.name}</b></td><td>${fmtD(d.iss)}</td>
+    <td class="exp ${es}">${d.exp?fmtD(d.exp)+(es==='bad'?' · expired':es==='warn'?' · '+days(todayS,d.exp)+'d left':''):'<span class="faint">—</span>'}</td>
+    <td class="fl"><a href="#" onclick="toast('Opens the file in Drive (mockup)');return false">open ↗</a></td><td class="nt">${esc(d.note)}</td>
+    <td class="ra"><button title="Edit" onclick="addExisting(${d.id})">✎</button> <button title="Delete" onclick="delDoc(${d.id})">✕</button></td></tr>`}).join('')}</tbody></table>`
+   :'<div class="empty">No documents match these filters.</div>'}
+function byJob(){const L=JOBS().filter(j=>jobMatch(j)).sort((a,b)=>b.d.localeCompare(a.d));
+  const g={};L.forEach(j=>(g[j.client]=g[j.client]||[]).push(j));
+  $('out').innerHTML=Object.keys(g).sort().map(c=>`<div class="cg">${c} · ${g[c].length} job${g[c].length>1?'s':''}</div>`+g[c].map(j=>{const n=days(todayS,j.d),dt0=dt(j.d);
+    const docs=DOCS.filter(d=>d.hon===j.hon),miss=missingFor(j);
+    return `<div class="jr"><span class="dd ${n>=0&&n<=1?'red':n>=0&&n<=6?'amber':''}"><em>${WD[dt0.getDay()]}</em>${dt0.getDate()}</span>
+     <div style="min-width:0"><small>${j.hon} · ${j.loc} <span class="state ${j.state.toLowerCase()}">${j.state}</span></small><b>${j.name}</b></div>
+     <div class="dchips">${docs.map(d=>`<span class="dchip ${expState(d)?'':'ok'}" title="Issued ${fmtD(d.iss)}">${expState(d)?'⚠':'✓'} ${TY[d.t][0]}${d.exp?' · exp '+fmtD(d.exp):''}</span>`).join('')}
+      ${miss.map(t=>`<span class="dchip miss" onclick="generate('${t}','${j.hon}')">＋ ${TY[t][0]} missing</span>`).join('')}</div>
+     <span class="pill ${miss.length?'red':'green'}">${miss.length?miss.length+' to do':'Ready'}</span></div>`}).join('')).join('')||'<div class="empty">No jobs match these filters.</div>'}
+
+/* ---------- events ---------- */
+$('fQ').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
+$('fView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.view=b.dataset.v;if(F.view==='list'&&F.status==='miss')F.status='';[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));render()});
+$('fType').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.type=b.dataset.v;render()}});
+$('fStatus').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.status=b.dataset.v;render()}});
+$('fClient').addEventListener('change',e=>{F.client=e.target.value;render()});
+$('fWhen').addEventListener('change',e=>{F.when=e.target.value;$('range').hidden=F.when!=='pick';if(F.when==='pick'&&!F.from){F.from='2026-12-01';F.to=todayS;$('fFrom').value=F.from;$('fTo').value=F.to}render()});
+$('fFrom').addEventListener('change',e=>{F.from=e.target.value;render()});$('fTo').addEventListener('change',e=>{F.to=e.target.value;render()});
+function clearAll(){Object.assign(F,{q:'',when:'30',type:'',client:'',status:''});$('fQ').value='';$('fWhen').value='30';$('range').hidden=true;render()}
+$('clr').addEventListener('click',clearAll);
+$('actF').addEventListener('click',e=>{const s=e.target.closest('span');if(!s)return;const k=s.dataset.k;if(k==='q'){F.q='';$('fQ').value=''}else if(k==='when'){F.when='30';$('fWhen').value='30';$('range').hidden=true}else F[k]='';render()});
+$('kpis').addEventListener('click',e=>{const k=e.target.closest('.kpi')?.dataset.k;if(!k)return;
+  if(k==='all')return clearAll();
+  if(k==='miss'){F.status=F.status==='miss'?'':'miss';F.when=F.status?'all':'30'}
+  if(k==='exp'){F.status=F.status==='exp'?'':'exp';F.when=F.status?'all':'30';F.view='list'}
+  if(k==='next'){F.when=F.when==='next'?'30':'next';F.view='job'}
+  $('fWhen').value=F.when;[...$('fView').children].forEach(b=>b.classList.toggle('on',b.dataset.v===F.view));render()});
+
+/* ---------- drawers ---------- */
+function openDr(){document.body.classList.add('dr-open')}
+function closeDr(){document.body.classList.remove('dr-open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+function head(sub,title){$('drH').innerHTML=`<div style="flex:1"><div class="muted" style="font-size:12px;margin-bottom:3px">${sub}</div><h2>${title}</h2></div><button class="x" onclick="closeDr()">✕</button>`}
+let gT='ss';
+function generate(t,hon){gT=t||'ss';head('Documents','Generate from template');
+  const cls=Object.keys(DC).map(HQ.fill.bind(HQ));
+  $('drB').innerHTML=`<span class="label">Template</span><div class="seg2" id="gT" style="margin-bottom:6px"><button data-v="ss">Subcontractor Statement</button><button data-v="sw">SWMS</button></div>
+   <div class="sec-t">Job</div>
+   <div class="g2"><div class="full"><span class="label">Job</span><select class="input" id="gJob"><option value="">Choose a job…</option>${JOBS().sort((a,b)=>b.d.localeCompare(a.d)).map(j=>`<option value="${j.hon}">${fmtD(j.d)} · ${j.client} · ${j.name} (${j.hon})</option>`).join('')}</select><div class="hint">Picking a job fills the rest from it.</div></div>
+    <div><span class="label">Client</span><select class="input" id="gCl">${cls.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><span class="label">ABN</span><input class="input" id="gAbn"></div>
+    <div class="full"><span class="label">Job / contract</span><input class="input" id="gRef" placeholder="e.g. PO 30314 – stand build"></div>
+    <div class="full"><span class="label">Worker / party</span><input class="input" id="gWho" value="Hands On Labour"></div></div>
+   <div id="gSS"><div class="sec-t">Statement period</div><div class="g2"><div><span class="label">Work from</span><input class="input" type="date" id="gFrom"></div><div><span class="label">To</span><input class="input" type="date" id="gTo"></div>
+    <div><span class="label">Claim date</span><input class="input" type="date" id="gClaim"></div></div></div>
+   <div id="gSW"><div class="sec-t">Site</div><div class="g2"><div class="full"><span class="label">Work location</span><input class="input" id="gLoc" placeholder="e.g. ICC Sydney, Darling Harbour NSW"></div>
+    <div><span class="label">Expiry</span><input class="input" type="date" id="gExp"></div></div></div>`;
+  $('drF').innerHTML=`<span class="faint" id="gFoot" style="font-size:11.5px;margin-right:auto">Saved to Drive and linked to the job</span><button class="btn" onclick="closeDr()">Cancel</button><button class="btn primary" id="gGo" onclick="doGenerate()"></button>`;
+  const setT=t=>{gT=t;[...$('gT').children].forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('gSS').hidden=t!=='ss';$('gSW').hidden=t!=='sw';$('gGo').textContent='⬇ Generate '+TY[t][0]};
+  $('gT').onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.v)};setT(gT);
+  const fillAbn=()=>{const k=Object.keys(DC).find(k=>HQ.fill(k)===$('gCl').value);$('gAbn').value=k?DC[k].abn:''};$('gCl').onchange=fillAbn;fillAbn();
+  $('gJob').onchange=()=>{const j=job($('gJob').value);document.querySelectorAll('#drB .auto').forEach(x=>x.classList.remove('auto'));if(!j)return;
+    const set=(id,v)=>{$(id).value=v;$(id).classList.add('auto')};set('gCl',j.client);fillAbn();$('gAbn').classList.add('auto');set('gRef',j.hon+' – '+j.name);set('gFrom',j.d);set('gTo',j.d);
+    const c=dt(j.d);c.setDate(c.getDate()+7);set('gClaim',c.toISOString().slice(0,10));set('gLoc',j.loc+', '+j.state)};
+  if(hon){$('gJob').value=hon;$('gJob').onchange()}
+  openDr()}
+function doGenerate(){const hon=$('gJob').value;if(!hon){$('gFoot').innerHTML='<b style="color:var(--red)">Choose a job first</b>';return}
+  const note=gT==='ss'?'generated · work '+fmtD($('gFrom').value)+' → '+fmtD($('gTo').value)+' · claim '+fmtD($('gClaim').value):'generated · '+$('gLoc').value.split(',')[0];
+  DOCS.push({id:Math.max(...DOCS.map(d=>d.id))+1,t:gT,hon,iss:todayS,exp:gT==='sw'?$('gExp').value:'',note,who:$('gWho').value||'Hands On Labour'});
+  closeDr();render();toast('✓ '+TY[gT][0]+' generated for '+hon+' · saved to Drive')}
+function addExisting(id){const d=id?DOCS.find(x=>x.id===id):null;head('Documents',d?'Edit document':'Log a document');
+  $('drB').innerHTML=`<div class="g2"><div class="full"><span class="label">Type</span><div class="seg2" id="eT"><button data-v="ss">Subcontractor Statement</button><button data-v="sw">SWMS</button></div></div>
+   <div class="full"><span class="label">Job</span><select class="input" id="eJob"><option value="">Choose a job…</option>${JOBS().sort((a,b)=>b.d.localeCompare(a.d)).map(j=>`<option value="${j.hon}" ${d&&d.hon===j.hon?'selected':''}>${fmtD(j.d)} · ${j.client} · ${j.name} (${j.hon})</option>`).join('')}</select></div>
+   <div class="full"><span class="label">Worker / party</span><input class="input" id="eWho" value="${esc(d?d.who:'Hands On Labour')}"></div>
+   <div><span class="label">Issued</span><input class="input" type="date" id="eIss" value="${d?d.iss:todayS}"></div><div><span class="label">Expiry</span><input class="input" type="date" id="eExp" value="${d?d.exp:''}"></div>
+   <div class="full"><span class="label">Link</span><input class="input" id="eLink" placeholder="Paste the Drive link…"></div>
+   <div class="full"><span class="label">Note</span><input class="input" id="eNote" value="${esc(d?d.note:'')}"></div></div>`;
+  let t=d?d.t:'ss';const setT=v=>{t=v;[...$('eT').children].forEach(b=>b.classList.toggle('on',b.dataset.v===v))};$('eT').onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.v)};setT(t);
+  $('drF').innerHTML=`<span class="faint" id="eFoot" style="font-size:11.5px;margin-right:auto"></span><button class="btn" onclick="closeDr()">Cancel</button><button class="btn primary" id="eGo">${d?'Save':'＋ Add document'}</button>`;
+  $('eGo').onclick=()=>{const hon=$('eJob').value;if(!hon){$('eFoot').innerHTML='<b style="color:var(--red)">Choose a job first</b>';return}
+    const v={t,hon,who:$('eWho').value,iss:$('eIss').value,exp:$('eExp').value,note:$('eNote').value||'added by hand'};
+    if(d)Object.assign(d,v);else DOCS.push({id:Math.max(...DOCS.map(x=>x.id))+1,...v});closeDr();render();toast(d?'✓ Saved':'✓ Document added to '+hon)};
+  openDr()}
+function delDoc(id){const d=DOCS.find(x=>x.id===id);DOCS=DOCS.filter(x=>x.id!==id);render();
+  const e=document.createElement('div');e.className='toast';e.innerHTML=`${TY[d.t][0]} for ${d.hon} deleted · <a href="#" style="color:#fff;text-decoration:underline">Undo</a>`;
+  e.querySelector('a').onclick=ev=>{ev.preventDefault();DOCS.push(d);render();e.remove()};document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}
+render();
+</script>
+</body></html>

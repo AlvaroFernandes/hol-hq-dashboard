@@ -16,6 +16,7 @@
     search: I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
     refresh: I('<path d="M20 12a8 8 0 11-2.3-5.7L20 8"/><path d="M20 3v5h-5"/>'),
     chat: I('<path d="M4 5h16v11H8l-4 4z"/>'),
+    audit: I('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
     bell: I('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>'),
   };
 
@@ -23,11 +24,16 @@
   const AREAS = [
     { id: 'home', label: 'Home', icon: 'home', pages: [
       { id: 'home', label: 'Overview', href: 'home.html' } ]},
-    { id: 'am', label: 'Account Manager', icon: 'mail', pages: [
+    { id: 'am', label: 'Account Manager', icon: 'mail', href: 'checks.html', pages: [
+      { id: 'checks', label: 'Calendar check', href: 'checks.html', group: 'Calendar check' },
+      { id: 'audit', label: 'Audit', href: 'audit.html', group: 'Audit' },
       { id: 'inbox', label: 'Inbox', href: 'inbox.html', count: 7, group: 'Email' },
       { id: 'jobs', label: 'Requests', href: 'jobs.html', count: 5, group: 'Email' },
       { id: 'updates', label: 'Updates', href: 'updates.html', count: 6, group: 'Email' },
       { id: 'missing', label: 'Missing info', href: 'missing.html', count: 10, group: 'Missing info' },
+      { id: 'docs', label: 'Documents', href: 'docs.html', count: 3, group: 'Quotes & docs' },
+      { id: 'quotes', label: 'Quotes', href: 'quotes.html', count: 4, group: 'Quotes & docs' },
+      { id: 'capacity', label: 'Crew capacity', href: 'capacity.html', group: 'Crew' },
       { id: 'clients', label: 'Clients & rates', href: 'clients.html', group: 'Clients & rates' } ]},
     { id: 'booking', label: 'Booking Team', icon: 'target', pages: [
       { id: 'today', label: 'Today', href: 'today.html', count: 5 },
@@ -58,7 +64,7 @@
     }).join('') + `</div>`;
   };
   const nav = AREAS.map(a => `
-    <a href="${a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}">${ICON[a.icon]}${a.label}${a.pages.some(p => p.group) ? '<span class="caret">▾</span>' : ''}</a>${submenu(a)}`).join('');
+    <a href="${a.href || a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}">${ICON[a.icon]}${a.label}${a.pages.some(p => p.group) ? '<span class="caret">▾</span>' : ''}</a>${submenu(a)}`).join('');
 
   const app = document.createElement('div');
   app.className = 'app';

@@ -235,7 +235,26 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
 .rq[data-req]:hover{box-shadow:0 2px 8px rgba(17,24,39,.1)}
 [data-req]{cursor:pointer}
 .from-req{background:var(--blue-bg);color:#1e3a8a;border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:14px}
-</style></head>
+
+/* edit mode: a job already created, opened from Updates → Log an update by hand */
+.dr-b .chg{background:#fff7d6 !important;border-color:#e0b43a !important}
+.statesel.chg{box-shadow:0 0 0 2px #e0b43a;border-radius:10px}
+body.embed .sidebar,body.embed .topbar,body.embed main,body.embed .note,body.embed .scrim{display:none !important}
+body.embed .drawer{transform:none !important;width:100%;box-shadow:none}
+body.embed .dr-h .x{display:none}
+/* edit mode shows only what can change on a created job: date, start/finish, crew, location, PM */
+body.edit-mode .paste-acts .try-prog,body.edit-mode .prog,body.edit-mode #reqAlert,
+body.edit-mode .s-mand,body.edit-mode .s-asana,body.edit-mode .trio,body.edit-mode .dr-f .btn.ghost,body.edit-mode .dr-f .btn:not(.primary),
+body.edit-mode .s-job .f2 > .fld:not(.ek),body.edit-mode .sec-t .n{display:none !important}
+body.edit-mode .dr-b{display:flex;flex-direction:column}
+body.edit-mode .dr-b > .from-req{order:0}
+body.edit-mode #drop{order:1;margin-bottom:0} body.edit-mode .paste-acts{order:1} body.edit-mode #picker{order:1}
+.edit-found{order:1;font-size:12.5px;border-radius:9px;padding:8px 12px;margin:-14px 0 18px;background:var(--green-bg);color:#14532d}
+.edit-found.none{background:#fff7ea;color:#7a4a06}
+body.edit-mode .s-dates{order:2}
+body.edit-mode .s-job{order:3;margin-bottom:0}
+</style>
+<script src="assets/created-jobs.js?v=1"></script></head>
 <body data-page="jobs">
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
@@ -305,8 +324,8 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
 <aside class="drawer" aria-label="New booking">
   <div class="dr-h">
     <div style="flex:1">
-      <h2>New booking</h2>
-      <div class="muted" style="font-size:12.5px;margin-top:2px">Paste the client's email or a screenshot to fill the form, or type it in by hand.</div>
+      <h2 id="nbTitle">New booking</h2>
+      <div class="muted" id="nbSub" style="font-size:12.5px;margin-top:2px">Paste the client's email or a screenshot to fill the form, or type it in by hand.</div>
       <div class="prog"><div class="bar"><i id="mandBar"></i></div><span id="mandTxt"></span></div>
     </div>
     <button class="x" onclick="closeNB()" title="Close">✕</button>
@@ -324,11 +343,11 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
       <div class="shots" id="shots"></div>
       <textarea id="pasteText" placeholder="…or paste the text here"></textarea>
     </div>
-    <div class="row" style="margin:10px 0 24px">
+    <div class="row paste-acts" style="margin:10px 0 24px">
       <button class="btn dark" type="button" onclick="recognise()">✨ Recognise &amp; fill</button>
       <button class="btn" type="button" onclick="document.getElementById('picker').hidden=!document.getElementById('picker').hidden">✉ Find email</button>
       <button class="btn" type="button" onclick="document.getElementById('fileIn').click()">📎 Upload a file</button><input type="file" id="fileIn" hidden accept=".xlsx,.xls,.csv,.pdf,.doc,.docx,image/*">
-      <button class="btn ghost" type="button" onclick="demo()">Try an email</button><button class="btn ghost" type="button" onclick="importHighpoint('Highpoint - Bumpin Program 2026.xlsx')">Try a program (teams)</button>
+      <button class="btn ghost" type="button" onclick="demo()">Try an email</button><button class="btn ghost try-prog" type="button" onclick="importHighpoint('Highpoint - Bumpin Program 2026.xlsx')">Try a program (teams)</button>
     </div>
     <div class="picker" id="picker" hidden>
       <input class="input" placeholder="Search emails by client, subject or job #" oninput="filterMail(this.value)">
@@ -341,7 +360,7 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
     </div>
 
     <!-- 1 Job -->
-    <div class="sec">
+    <div class="sec s-job">
       <div class="sec-t"><span class="n">1</span>Job</div>
       <div class="f2">
         <div class="fld" style="grid-column:1/-1"><span class="label req">Client</span><div class="combo"><input class="input" data-m="client" data-f="client" placeholder="Type to search 153 clients…" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="clientDrop" hidden></div></div><datalist id="clientList" data-hq="clients"></datalist><span class="hint" id="clientHint"></span></div>
@@ -373,7 +392,7 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
     </div>
 
     <!-- 2 Dates & crew -->
-    <div class="sec">
+    <div class="sec s-dates">
       <div class="sec-t"><span class="n">2</span>Dates &amp; crew</div>
       <div class="bump">
         <div class="bump-h"><b>Bump in</b><span class="pill blue">IN</span></div>
@@ -392,7 +411,7 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
     </div>
 
     <!-- 3 Mandatory -->
-    <div class="sec">
+    <div class="sec s-mand">
       <div class="sec-t"><span class="n">3</span>Mandatory info <span style="text-transform:none;letter-spacing:0;font-weight:500">· ✓ have it · ✗ still needed</span></div>
       <div class="mand" id="mand">
         <span data-k="client">Client</span><span data-k="@state">State</span><span data-k="@pay">Pay</span><span data-k="ref">Job / event ref</span><span data-k="venue">Location</span><span data-k="@date">Dates</span><span data-k="@date">Dates ↔ weekday</span><span data-k="crew">Crew required</span><span class="opt">Meeting point</span><span class="opt">On-site contact</span><span class="opt">Plans</span><span class="opt">Special request</span><span class="opt" id="mandEquip">Equipment</span>
@@ -401,7 +420,7 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
     </div>
 
     <!-- 4 Asana -->
-    <div class="sec" style="margin-bottom:0">
+    <div class="sec s-asana" style="margin-bottom:0">
       <div class="sec-t"><span class="n">4</span>What goes to Asana</div>
       <details class="adv" open>
         <summary>Tags <span class="faint">· set automatically from the form</span> <span id="tagSum" class="faint"></span></summary>
@@ -422,15 +441,15 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
 
   <div class="req-alert" id="reqAlert" hidden></div>
   <div class="dr-f">
-    <span class="faint" style="font-size:11.5px;margin-right:auto">HON number is created on Create</span>
+    <span class="faint" id="nbFoot" style="font-size:11.5px;margin-right:auto">HON number is created on Create</span>
     <button class="btn ghost" type="button" onclick="clearNB()">↺ Clear</button>
     <button class="btn" type="button" onclick="closeNB()">Save draft</button>
-    <button class="btn primary" type="button" onclick="sendBooking()">✓ Create Asana → Booking Team</button>
+    <button class="btn primary" type="button" id="nbSend" onclick="sendBooking()">✓ Create Asana → Booking Team</button>
   </div>
 </aside>
 <script type="text/hq">
 function openNB(){document.body.classList.add('nb-open')}
-function closeNB(){document.body.classList.remove('nb-open')}
+function closeNB(){if(EMBED&&window.parent!==window){parent.postMessage({type:'hq-close'},'*');return}document.body.classList.remove('nb-open');exitEdit()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNB()});
 const D=document.querySelector('.drawer'),drop=document.getElementById('drop'),shots=document.getElementById('shots'),txt=document.getElementById('pasteText');
 const F=k=>D.querySelector('[data-f="'+k+'"]');
@@ -446,7 +465,7 @@ drop.addEventListener('click',e=>{if(e.target===drop||e.target.closest('#dropEmp
 txt.addEventListener('input',refresh);
 document.getElementById('mails').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;txt.value=a.dataset.t.replace(/\\n/g,'\n');refresh();document.getElementById('picker').hidden=true});
 function filterMail(q){q=q.toLowerCase();document.querySelectorAll('#mails a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q))}
-function demo(){txt.value="Hi team,\nFor the {{brand_aurora}} 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, {{client_brightside}}";refresh()}
+function demo(){if(editJob){txt.value="Hi team,\nFor this job can we add 2 labourers, and start at 8pm instead? Same meeting point.\nThanks";refresh();return}txt.value="Hi team,\nFor the {{brand_aurora}} 8x3 stage 2 build (J31185) at ICC Sydney, 14 Darling Dr, on Thursday 17th, can we get 1 PM and 2 custom builders from 9pm to 5am? Floor plan attached. PO J31185.\nThanks, {{client_brightside}}";refresh()}
 
 
 /* crew line: "2× Custom Builder, 1× Supervisor" — adding a role bumps its count */
@@ -481,7 +500,21 @@ const dlineHTML='<input type="date"><input type="time" value="07:00"><span class
 function addDay(id){const d=document.createElement('div');d.className='dline';d.innerHTML=dlineHTML;document.getElementById(id).appendChild(d);selectDay(d)}
 
 /* recognise = fill the form (sample result) */
+function recogniseEdit(){const s=txt.value;const found=[];const set=(k,v,lab)=>{const el=F(k);if(!el||!v||el.value===v)return;el.value=v;found.push(lab+' → '+v)};
+  const tm=[...s.matchAll(/\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)\b/gi)].map(m=>{let h=+m[1]%12;if(m[3].toLowerCase()==='pm')h+=12;return String(h).padStart(2,'0')+':'+(m[2]||'00')});
+  if(/finish|until|till|end/i.test(s)&&tm.length===1)set('e1',tm[0],'Finish');else{if(tm[0])set('s1',tm[0],'Start');if(tm[1])set('e1',tm[1],'Finish')}
+  const dm=s.match(/\b(\d{1,2})(st|nd|rd|th)\b/i);if(dm)set('d1','2026-12-'+dm[1].padStart(2,'0'),'Date');
+  const ROLE={labour:'Labourer',labourer:'Labourer',installer:'Installer','custom builder':'Custom Builder',carpenter:'Custom Builder','team leader':'Team Leader',supervisor:'Supervisor','project manager':'Project Manager',painter:'Painter'};
+  const cm=s.match(/\b(add|extra|another|only need|need)?\s*(\d+)\s*(?:x\s*)?(labourers?|labour|installers?|custom builders?|carpenters?|team leaders?|supervisors?|project managers?|painters?)/i);
+  if(cm){const role=ROLE[cm[3].toLowerCase().replace(/s$/,'')]||cm[3];const add=/add|extra|another/i.test(cm[1]||'');const cur=F('crew1').value;
+    const nv=add?(cur?cur+', ':'')+cm[2]+'× '+role:cm[2]+'× '+role;set('crew1',nv,add?'Crew (+'+cm[2]+'× '+role+')':'Crew')}
+  const loc=(typeof LOCS!=='undefined'?LOCS:[]).find(l=>s.toLowerCase().includes(l[0].toLowerCase().split(' – ')[0]));if(loc&&F('venue').value!==loc[0]){F('venue').value=loc[0];applyLocation(loc[0]);found.push('Location → '+loc[0])}
+  const pm=s.match(/\bPM\s+(?:is|will be|on site will be)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)/);if(pm)set('pm',pm[1],'PM');
+  let box=document.getElementById('editFound');if(!box){box=document.createElement('div');box.id='editFound';document.querySelector('.paste-acts').after(box)}
+  box.className='edit-found'+(found.length?'':' none');box.textContent=found.length?'✓ Read from the text: '+found.join(' · '):'Nothing to change found in the text: edit the fields below by hand.';
+  markChanges();update()}
 function recognise(){
+  if(editJob){if(!txt.value.trim())demo();return recogniseEdit()}
   if(!drop.classList.contains('has'))demo();
   const v={client:'{{client_brightside}}',ref:'J31185 – {{brand_aurora}} 8x3 stage 2',venue:'ICC Sydney',po:'J31185',d1:'2026-12-17',s1:'21:00',e1:'05:00',crew1:'1× Project Manager, 2× Custom Builder'};
   for(const k in v){const el=F(k);el.value=v[k];el.classList.add('auto-filled')}
@@ -856,9 +889,48 @@ function openRequest(key){const r=REQ[key];if(!r)return;curReq=key;
   update();openNB();D.querySelector('.dr-b').scrollTop=0}
 document.addEventListener('click',e=>{if(e.target.closest('.rq .acts .btn.ghost'))return;
   const r=e.target.closest('[data-req]');if(r){e.preventDefault();openRequest(r.dataset.req)}});
-const _clearNB=clearNB;clearNB=function(){_clearNB();const b=document.getElementById('fromReq');if(b)b.hidden=true};
+const _clearNB=clearNB;clearNB=function(){_clearNB();const b=document.getElementById('fromReq');if(b)b.hidden=true;if(typeof exitEdit==='function')exitEdit()};
 let curReq='';
-function sendBooking(){closeNB();if(!curReq)return;
+/* edit mode: open a job that already exists, prefilled, and save only the changes */
+const EDIT_LABEL={d1:'Date',s1:'Start',e1:'Finish',crew1:'Crew',venue:'Location',address:'Address',pm:'PM'};
+var editJob=null,ORIG={};
+var EMBED=new URLSearchParams(location.search).has('embed');
+if(EMBED)document.body.classList.add('embed');
+const curVal=k=>k==='state'?getState():k==='type'||k==='pay'?(D.querySelector('[data-f="'+k+'"] button.on')?.textContent||''):k==='plans'?(F('plans').value.split(' ')[0]||''):(F(k)?.value||'');
+function markChanges(){if(!editJob)return;
+  for(const k in ORIG){const ch=curVal(k)!==ORIG[k];const el=k==='state'||k==='type'||k==='pay'?D.querySelector('[data-f="'+k+'"]'):k==='plans'?document.getElementById('plansR'):F(k);if(el)el.classList.toggle('chg',ch)}
+  const n=Object.keys(ORIG).filter(k=>curVal(k)!==ORIG[k]).length;document.getElementById('nbFoot').textContent=n?n+' change'+(n>1?'s':'')+' · saved to Asana and sent to the Booking Team':'No changes yet: edit what the client asked for';}
+function openEdit(hon){const J=(window.CREATED_JOBS||[]).find(j=>j.hon===hon);if(!J)return;const j={};for(const k in J)j[k]=window.HQ?HQ.fill(J[k]):J[k];
+  curReq='';clearNB();editJob=j;
+  const v={client:j.client,ref:j.ref,d1:j.d,s1:j.s,e1:j.e,crew1:j.crew,po:j.po,meet:j.meet};
+  for(const k in v){const el=F(k);if(el)el.value=v[k]||''}
+  pick('state',j.state);if(j.type)pick('type',j.type);if(j.pay)pick('pay',j.pay);
+  if(j.venue){F('venue').value=j.venue;applyLocation(j.venue)}else if(j.address)F('address').value=j.address;
+  onClient();if(j.pm){F('pm').value=j.pm;F('pm').classList.remove('auto-filled')}F('contact').value=j.contact||'';F('contact').classList.remove('auto-filled');
+  setPlans(j.plans||'',j.plans==='yes'?['plans.pdf']:[],[]);
+  document.querySelectorAll('.dr-b .auto-filled').forEach(x=>x.classList.remove('auto-filled'));
+  ORIG={};Object.keys(EDIT_LABEL).forEach(k=>ORIG[k]=curVal(k));
+  document.querySelectorAll('.s-job .f2 > .fld').forEach(f=>f.classList.toggle('ek',!!f.querySelector('[data-f="venue"],[data-f="address"],[data-f="pm"]')));
+  document.body.classList.add('edit-mode');
+  const s1t=document.querySelector('.s-job .sec-t'),s2t=document.querySelector('.s-dates .sec-t');
+  if(s1t){s1t.dataset.t=s1t.dataset.t||s1t.lastChild.textContent;s1t.lastChild.textContent='Location & PM'}
+  if(s2t){s2t.dataset.t=s2t.dataset.t||s2t.lastChild.textContent;s2t.lastChild.textContent='Date, times & crew'}
+  document.getElementById('nbTitle').textContent='Update job · '+j.hon;
+  document.getElementById('nbSub').textContent=j.client+' · '+j.ref;
+  const b=document.getElementById('fromReq');b.hidden=false;b.textContent='✎ Paste the client’s email to read the change, or edit by hand. Only the date, start and finish times, crew, location and PM can change. Changed fields turn yellow, and only those are sent.';
+  document.getElementById('nbSend').textContent='✓ Save update → tell Booking Team';
+  update();markChanges();openNB();D.querySelector('.dr-b').scrollTop=0}
+function exitEdit(){if(!editJob)return;document.getElementById('editFound')?.remove();editJob=null;ORIG={};document.body.classList.remove('edit-mode');document.querySelectorAll('.dr-b .sec-t[data-t]').forEach(s=>s.lastChild.textContent=s.dataset.t);document.querySelectorAll('.dr-b .chg,.chg').forEach(x=>x.classList.remove('chg'));
+  document.getElementById('nbTitle').textContent='New booking';document.getElementById('nbSub').textContent='Paste the client\u2019s email or a screenshot to fill the form, or type it in by hand.';
+  document.getElementById('nbSend').textContent='✓ Create Asana → Booking Team';document.getElementById('nbFoot').textContent='HON number is created on Create'}
+D.addEventListener('input',markChanges);D.addEventListener('change',markChanges);D.addEventListener('click',()=>setTimeout(markChanges,0));
+function sendBooking(){
+  if(editJob){const diffs=Object.keys(ORIG).filter(k=>curVal(k)!==ORIG[k]).map(k=>[EDIT_LABEL[k],ORIG[k]||'—',curVal(k)||'—']);
+    if(!diffs.length){document.getElementById('nbFoot').textContent='Nothing changed yet';return}
+    const msg={type:'hq-update',hon:editJob.hon,client:editJob.client,ref:editJob.ref,state:editJob.state,d:editJob.d,s:editJob.s,diffs};
+    if(EMBED&&window.parent!==window){parent.postMessage(msg,'*');return}
+    exitEdit();closeNB();return}
+  closeNB();if(!curReq)return;
   document.querySelectorAll('[data-req="'+curReq+'"]').forEach(el=>el.remove());curReq='';
   if(window.rcalRefresh)rcalRefresh();
   const m=document.querySelector('.subm a[href="jobs.html"] .count, .ptabs a[href="jobs.html"] .count');
@@ -866,7 +938,12 @@ function sendBooking(){closeNB();if(!curReq)return;
 function newBooking(){curReq='';if(!document.getElementById('fromReq').hidden)clearNB();openNB()}
 if(location.hash==='#new')openNB();
 if(location.hash.startsWith('#req='))openRequest(location.hash.slice(5));
+if(location.hash.startsWith('#quote=')){try{const qd=JSON.parse(sessionStorage.getItem('hq-quote')||'null');if(qd){
+  REQ.quote={from:'',rcv:'',email:'',v:qd.v,state:qd.state,pay:qd.pay,venue:qd.venue,plans:''};openRequest('quote');curReq='';
+  if(!qd.venue&&qd.address){F('address').value=qd.address}
+  document.getElementById('fromReq').textContent='$ Filled from accepted quote '+qd.no+'. Check the fields, add the crew, PM, contact and meeting point, then send to the Booking Team.';}}catch(e){}}
+if(location.hash.startsWith('#edit='))openEdit(decodeURIComponent(location.hash.slice(6)));
 </script>
 <script src="assets/rcal.js?v=4"></script>
-<script src="assets/shell.js?v=8"></script>
+<script src="assets/shell.js?v=17"></script>
 </body></html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Audit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7">
+<style>
+[hidden]{display:none !important}
+.au{display:grid;grid-template-columns:250px minmax(0,1fr) 290px;height:calc(100vh - 190px);min-height:560px;overflow:hidden}
+.au > div{min-height:0}
+/* conversations */
+.cv{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.cv-h{padding:14px;border-bottom:1px solid var(--line-2)}
+.cv-h b{display:block;font-size:13px}
+.cv-h small{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.cv-h .nx{margin-top:8px;display:inline-block;font-size:11.5px;font-weight:700;color:#b4532a;background:#f3e8dc;border-radius:99px;padding:2px 9px}
+.cv-l a .tg{float:right;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--line-2);color:var(--ink-2)}
+.cv-l a .tg.red{background:var(--red-bg);color:var(--red)} .cv-l a .tg.green{background:var(--green-bg);color:var(--green)}
+.cv-l a.next{opacity:.7}
+.wait{margin:auto;text-align:center;color:var(--ink-3);font-size:13px;max-width:340px}
+.wait b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}
+.comp.off{opacity:.5;pointer-events:none}
+.cv-l{overflow:auto;flex:1;padding:6px}
+.cv-l .sec{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);padding:10px 8px 4px}
+.cv-l a{display:block;padding:8px 10px;border-radius:8px;cursor:pointer}
+.cv-l a:hover{background:#f4f5f8}
+.cv-l a.on{background:var(--brand-2)}
+.cv-l a b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-l a small{font-size:11px;color:var(--ink-3)}
+/* chat */
+.ch{display:flex;flex-direction:column;min-width:0}
+.ch-h{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line-2)}
+.ch-h h2{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview{margin:10px 18px 0;background:#fff7ea;border:1px solid #f3d7a6;color:#7a4a06;border-radius:9px;padding:7px 12px;font-size:12px}
+.msgs{flex:1;overflow:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:18px}
+.m{display:flex;gap:10px;max-width:860px}
+.m .av{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700}
+.m.me{align-self:flex-end;flex-direction:row-reverse}
+.m.me .av{background:var(--ink);color:#fff}
+.m.me .bub{background:var(--brand-2);border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13.5px;white-space:pre-line}
+.m.ai .av{background:#f3e8dc;color:#b4532a;font-size:15px}
+.m.ai .bub{font-size:13.5px;line-height:1.55;min-width:0;flex:1}
+.m.ai .who{font-size:11.5px;color:var(--ink-3);margin-bottom:4px}
+.steps{border:1px solid var(--line);border-radius:10px;margin:2px 0 10px;font-size:12px;background:#fafbfc}
+.steps summary{cursor:pointer;padding:7px 12px;color:var(--ink-2);font-weight:600;list-style:none}
+.steps summary::before{content:'▸ ';color:var(--ink-3)}
+.steps[open] summary::before{content:'▾ '}
+.steps ol{margin:0;padding:0 12px 9px 30px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+.steps .live{padding:7px 12px;color:var(--ink-2)}
+.steps .live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b4532a;margin-right:7px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bub p{margin:0 0 8px}
+.bub ul{margin:0 0 8px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.find{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.find table{width:100%;border-collapse:collapse;font-size:12.5px}
+.find th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:7px 10px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.find td{padding:8px 10px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.find tr:last-child td{border-bottom:0}
+.find a{color:var(--blue);font-weight:600}
+.ai-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ai-acts .btn{padding:5px 10px;font-size:12px}
+.sugg{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 8px}
+.sugg button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer}
+.sugg button:hover{border-color:var(--ink-3);color:var(--ink)}
+.comp{margin:0 18px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.comp textarea{width:100%;border:0;resize:none;font:inherit;font-size:13.5px;padding:12px 14px 4px;min-height:48px;max-height:160px;outline:none;background:transparent}
+.comp .bar2{display:flex;align-items:center;gap:8px;padding:6px 8px 8px 12px}
+.comp .bar2 .faint{font-size:11.5px}
+.comp .send{margin-left:auto;width:34px;height:34px;border-radius:10px;border:0;background:#b4532a;color:#fff;font-size:16px;cursor:pointer}
+.comp .send:disabled{background:var(--line);cursor:default}
+/* right panel */
+.rp{border-left:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+.rp h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:0 0 8px}
+.src{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line-2)}
+.src:first-of-type{border-top:0}
+.src .dot2{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.src .dot2.ok{background:var(--green)}
+.src span.faint{margin-left:auto;font-size:11px}
+.hsearch{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px}
+.rp{gap:10px}
+.hist{display:flex;flex-direction:column;gap:4px}
+.hist .hd{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:10px 0 2px}
+.hist .hd:first-child{margin-top:0}
+.ha{border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;cursor:pointer;background:#fff}
+.ha:hover{border-color:var(--ink-3)}
+.ha.on{border-color:#b4532a;box-shadow:0 0 0 1px #b4532a}
+.ha b{font-size:12px;display:flex;justify-content:space-between;gap:6px}
+.ha b span{font-weight:600;font-size:10.5px;color:var(--ink-3)}
+.ha .hqst{display:block;font-size:12px;color:var(--ink-2);padding:3px 0 0 10px;position:relative;line-height:1.35}
+.ha .hqst::before{content:'›';position:absolute;left:0;color:var(--ink-3)}
+.ha .hqst:hover{color:var(--blue)}
+.ha .hnone{display:block;font-size:11.5px;color:var(--ink-3);padding-top:2px}
+.ha mark{background:#fff3c4;padding:0 1px}
+.m.flash .bub{animation:flash 1.6s ease}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px #f3d7a6}100%{box-shadow:none}}
+.rp .hint{font-size:11.5px;color:var(--ink-3);line-height:1.4}
+</style></head>
+<body data-page="audit">
+<main class="page" style="max-width:none">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Audit</h1><p>A Claude cloud agent checks the jobs, shifts, emails and invoices <b>twice a day, at 7am and 12pm</b>, and writes a report. Ask it follow-up questions in the chat.</p></div>
+  </div>
+
+  <div class="card au">
+    <div class="cv">
+      <div class="cv-h"><b>Today’s audits</b><small>Every day at 07:00 and 12:00 · past days are in History →</small><span class="nx">Next: today 12:00 · in 2h 15m</span></div>
+      <div class="cv-l" id="cvList"></div>
+    </div>
+
+    <div class="ch">
+      <div class="ch-h"><h2 id="chTitle"></h2></div>
+      <div class="preview">Preview: the cloud agent isn’t connected yet, so the answers below are samples.</div>
+      <div class="msgs" id="msgs"></div>
+      <div class="sugg" id="sugg"></div>
+      <div class="comp" id="comp">
+        <textarea id="q" rows="1" placeholder="Ask a follow-up question about this audit… e.g. “Which of these jobs are in VIC?”"></textarea>
+        <div class="bar2"><button class="btn ghost sm" type="button" title="Attach a file">📎 Attach</button><button class="send" id="send" disabled title="Send">↑</button></div>
+      </div>
+    </div>
+
+    <div class="rp">
+      <div>
+        <h3>History</h3>
+        <input class="input hsearch" id="hq" placeholder="Search past conversations…">
+      </div>
+      <div class="hist" id="hist"></div>
+    </div>
+  </div>
+</main>
+
+<template id="note"><b>Audit (Account Manager · cloud agent)</b>A Claude agent running in the cloud audits everything twice a day, at 07:00 and 12:00, and writes a report. You can ask follow-up questions under each report: it checks Asana, Connecteam, the inbox and the rate cards, then answers with what it found and links to each job. History, on the right, keeps every past audit and question by date: click one to go back to it.</template>
+
+<script src="assets/shell.js?v=17"></script>
+<script type="text/hq">
+const STEPS_JOBS=['Read 14 NSW jobs for 21–27 Dec from Asana','Compared their shifts in Connecteam','Checked the client emails since Mon 14','Checked each client’s rate card and rules'];
+const A={
+ week:{steps:STEPS_JOBS,secs:38,html:`<p>I checked the 14 NSW jobs for next week. Most are fine, but <b>4 need a look</b> before Friday:</p>
+  <div class="find"><table><tr><th>Job</th><th>What I found</th><th>Why it matters</th></tr>
+   <tr><td><a href="job.html">HON-24813</a><br>{{client_brightside}} Warehouse</td><td>No PO and no finish time</td><td>Client rule: PO required to invoice</td></tr>
+   <tr><td><a href="job.html">HON-24790</a><br>J31185 {{brand_aurora}}</td><td>Asana says 21:00, Connecteam shifts start 20:30</td><td>Crew may arrive 30 min early, unpaid</td></tr>
+   <tr><td><a href="job.html">HON-24838</a><br>{{client_eyecatch}} Martin Place</td><td>Client asked for 3 crew by email, job has 2</td><td>Email Mon 14, 16:02 not applied</td></tr>
+   <tr><td><a href="job.html">HON-24842</a><br>{{client_summit}} ICC OUT</td><td>Weekend rate not set on the job</td><td>Invoice would use weekday rate</td></tr></table></div>
+  <p>The other 10 jobs have everything they need.</p>`,acts:['✉ Draft emails to clients','⚑ Add to Missing info','⤓ Export']},
+ po:{steps:['Read 23 jobs finishing this week from Asana','Checked which clients require a PO','Matched POs from emails and attachments'],secs:21,html:`<p><b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay:</p>
+  <ul><li><a href="job.html">HON-24806</a> {{client_ridgeway}} · PO required · asked Mon 14, no reply</li><li><a href="job.html">HON-24813</a> {{client_brightside}} · PO required · not asked</li><li><a href="job.html">HON-24830</a> {{client_valuemart}} · PO required · not asked</li><li><a href="job.html">HON-24842</a> {{client_summit}} · PO optional</li><li><a href="job.html">HON-24767</a> {{client_expoworks}} · PO optional</li></ul>
+  <p>I also found a PO in an email from {{client_expolink}} (PO-77120) that isn’t on <a href="job.html">HON-24780</a> yet.</p>`,acts:['✉ Ask the 3 clients','✎ Add PO-77120 to HON-24780']},
+ times:{steps:['Read today’s and tomorrow’s jobs from Asana','Read the matching shifts in Connecteam','Compared start times, finish times and crew numbers'],secs:17,html:`<p>I compared 9 jobs. <b>2 don’t match</b>:</p>
+  <ul><li><a href="job.html">Pimpama · Bin Removal</a>: Asana 08:00, Connecteam 08:30 (the email says 08:30).</li><li><a href="job.html">{{site_pharmacy}}</a>: an update moved the start to 07:00, but the 2 Connecteam shifts still say 06:15.</li></ul><p>Everything else matches.</p>`,acts:['⟳ Fix in Connecteam (needs approval)']},
+ other:{steps:['Read the jobs, shifts and emails that match your question','Checked them against the client rules'],secs:12,html:`<p>This is a sample answer: once the cloud agent is connected it will read Asana, Connecteam, the inbox and the rate cards to answer this, and link every job it mentions.</p>`,acts:[]}
+};
+A.am={steps:['Read 31 jobs for today → next Sunday from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since yesterday 12:00','Checked Missing info and the client rate cards'],secs:64,html:`<p><b>Morning audit · Tue 15 Dec.</b> I checked 31 jobs from today to Sunday. <b>4 need a look</b>, 1 today:</p>
+  <div class="find"><table><tr><th>Job</th><th>What I found</th><th>Why it matters</th></tr>
+   <tr><td><a href="job.html">Pimpama · Bin Removal</a><br><span class="faint">today 08:30</span></td><td>Client cancelled at 07:48, not applied yet</td><td>Crew could still go · <a href="updates.html">in Updates</a></td></tr>
+   <tr><td><a href="job.html">HON-24806</a><br>{{site_pharmacy}}</td><td>Start moved to 07:00, Connecteam still 06:15</td><td>2 crew would arrive 45 min early</td></tr>
+   <tr><td><a href="job.html">HON-24813</a><br>{{client_brightside_short}} Warehouse</td><td>No PO and no finish time</td><td>Client rule: PO required to invoice · <a href="missing.html">Missing info</a></td></tr>
+   <tr><td><a href="job.html">HON-24790</a><br>J31185 {{brand_aurora}}</td><td>Still 2 crew short for Thursday night</td><td>Booking Team asked for options at 07:30</td></tr></table></div>
+  <p>5 new requests are waiting on <a href="jobs.html">Requests</a>, the oldest since Mon 14 16:10. The other 27 jobs look fine.</p>`,acts:['⚑ Add to Missing info','✉ Draft emails to clients','⤓ Export']};
+A.noon14={steps:['Read 28 jobs for Mon 14 → Sun 20 from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since 07:00'],secs:41,html:`<p><b>Midday audit · Mon 14 Dec.</b> Since the morning, <b>3 things changed</b>:</p>
+  <ul><li>{{client_ridgeway}} asked to start {{site_pharmacy}} at 07:00 instead of 06:15 (<a href="updates.html">in Updates</a>).</li><li>{{client_expoworks}} moved the Pokémon bump out to Mon 21 (<a href="updates.html">in Updates</a>).</li><li>{{client_crowdline}} sent a new request for Sat 19, not sent to the Booking Team yet (<a href="jobs.html">in Requests</a>).</li></ul>
+  <p>No other problems found.</p>`,acts:['⤓ Export']};
+A.am14={steps:['Read 29 jobs for Mon 14 → Sun 20 from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since Fri 12:00','Checked Missing info and the client rate cards'],secs:58,html:`<p><b>Morning audit · Mon 14 Dec.</b> <b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay. I also found a PO in an email from {{client_expolink}} (PO-77120) that isn’t on <a href="job.html">HON-24780</a> yet.</p><p>Shifts and times all match.</p>`,acts:['✉ Ask the 3 clients','✎ Add PO-77120 to HON-24780']};
+A.fri={steps:['Read the week’s jobs from Asana','Compared them with the shifts in Connecteam'],secs:33,html:`<p>Everything matched. No problems found ✓</p>`,acts:[]};
+const pickAns=q=>/\bpo\b|invoice|purchase/i.test(q)?'po':/time|connecteam|shift|match/i.test(q)?'times':/week|nsw|wrong|check/i.test(q)?'week':'other';
+const CV=[
+ {id:1,day:'Today',time:'12:00',next:true,msgs:[]},
+ {id:2,day:'Today',time:'07:00',tag:['4 issues','red'],msgs:[{a:'am'}]},
+ {id:3,day:'Mon 14',time:'12:00',tag:['3 changes',''],msgs:[{a:'noon14'}]},
+ {id:4,day:'Mon 14',time:'07:00',tag:['5 issues','red'],msgs:[{a:'am14'},{me:'Which of those clients require a PO?'},{a:'po'}]},
+ {id:5,day:'Fri 11',time:'12:00',tag:['All good','green'],msgs:[{a:'fri'}]},
+ {id:6,day:'Fri 11',time:'07:00',tag:['All good','green'],msgs:[{a:'fri'}]},
+ {id:7,day:'Thu 10',time:'12:00',tag:['2 issues','red'],msgs:[{a:'times'},{me:'Did anyone fix the Pimpama start time?'},{a:'other'}]},
+ {id:8,day:'Thu 10',time:'07:00',tag:['All good','green'],msgs:[{a:'fri'}]},
+ {id:9,day:'Wed 9',time:'12:00',tag:['All good','green'],msgs:[{a:'fri'}]},
+ {id:10,day:'Wed 9',time:'07:00',tag:['4 issues','red'],msgs:[{a:'week'},{me:'Which clients still owe a PO from last week?'},{a:'po'},{me:'Draft the emails for those clients'},{a:'other'}]},
+];
+const title=c=>(c.time==='07:00'?'Morning audit':'Midday audit')+' · '+c.time+' · '+(c.day==='Today'?'today':c.day);
+let cur=2;
+const SUGG=['Which jobs have no PO?','Do Asana and Connecteam times match for tomorrow?','What could go wrong next week in NSW?','Which client emails haven’t been answered?'];
+const msgs=document.getElementById('msgs'),q=document.getElementById('q'),send=document.getElementById('send');
+function aiHTML(k,live){const a=A[k];
+  return `<div class="m ai"><div class="av">✳</div><div class="bub"><div class="who">Audit agent</div>
+   ${live?`<div class="steps"><div class="live"><i></i><span class="lv">Starting…</span></div></div>`:`<details class="steps"><summary>Worked for ${a.secs}s · ${a.steps.length} steps</summary><ol>${a.steps.map(s=>'<li>'+s+'</li>').join('')}</ol></details>${a.html}${a.acts.length?'<div class="ai-acts">'+a.acts.map(x=>'<button class="btn">'+x+'</button>').join('')+'</div>':''}`}</div></div>`}
+const meHTML=()=>'<div class="m me"><div class="av">'+'{{me_first}}'.charAt(0)+'</div><div class="bub"></div></div>';
+function addMe(t){msgs.insertAdjacentHTML('beforeend',meHTML());msgs.lastElementChild.querySelector('.bub').textContent=t}
+function show(id){cur=id;const c=CV.find(x=>x.id===id);document.getElementById('chTitle').textContent=title(c);msgs.innerHTML='';
+  document.getElementById('comp').classList.toggle('off',!!c.next);
+  if(c.next){msgs.innerHTML='<div class="wait"><b>Runs today at 12:00</b>The report will appear here, and you can ask follow-up questions under it.</div>';document.getElementById('sugg').hidden=true;list();return}
+  c.msgs.forEach((m,i)=>{if(m.me)addMe(m.me);else msgs.insertAdjacentHTML('beforeend',aiHTML(m.a));msgs.lastElementChild.dataset.i=i});
+  document.getElementById('sugg').hidden=c.msgs.some(m=>m.me);list();hist();msgs.scrollTop=msgs.scrollHeight}
+function list(){let last='';const sel=CV.find(x=>x.id===cur);document.getElementById('cvList').innerHTML=CV.filter(c=>c.day==='Today'||c.id===cur).map(c=>{const h=c.day!==last?`<div class="sec">${c.day}</div>`:'';last=c.day;
+  return h+`<a class="${c.id===cur?'on':''}${c.next?' next':''}" data-cv="${c.id}">${c.next?'<span class="tg">Scheduled</span>':c.tag?`<span class="tg ${c.tag[1]}">${c.tag[0]}</span>`:''}<b>${c.time==='07:00'?'Morning':'Midday'} · ${c.time}</b><small>${c.next?'in 2h 15m':c.msgs.filter(m=>m.me).length?c.msgs.filter(m=>m.me).length+' follow-up question'+(c.msgs.filter(m=>m.me).length>1?'s':''):'Report only'}</small></a>`}).join('')}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const sumOf=c=>{const d=document.createElement('div');d.innerHTML=A[c.msgs[0]?.a]?.html||'';return d.textContent.replace(/\s+/g,' ').trim()};
+function hist(){const f=(document.getElementById('hq').value||'').trim().toLowerCase();let last='',out='';
+  const hl=s=>{const e=esc(s);if(!f)return e;const i=e.toLowerCase().indexOf(f);return i<0?e:e.slice(0,i)+'<mark>'+e.slice(i,i+f.length)+'</mark>'+e.slice(i+f.length)};
+  CV.filter(c=>!c.next).forEach(c=>{const qs=c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.me),sum=sumOf(c);
+    if(f&&!qs.some(([m])=>m.me.toLowerCase().includes(f))&&!sum.toLowerCase().includes(f)&&!c.day.toLowerCase().includes(f))return;
+    if(c.day!==last){out+=`<div class="hd">${c.day==='Today'?'Today':c.day+' Dec'}</div>`;last=c.day}
+    out+=`<div class="ha ${c.id===cur?'on':''}" data-h="${c.id}"><b>${c.time==='07:00'?'Morning':'Midday'} · ${c.time}<span>${c.tag?c.tag[0]:''}</span></b>`+
+      (qs.length?qs.map(([m,i])=>`<span class="hqst" data-h="${c.id}" data-i="${i}">${hl(m.me)}</span>`).join(''):`<span class="hnone">No questions · report only</span>`)+`</div>`});
+  document.getElementById('hist').innerHTML=out||'<div class="faint" style="font-size:12.5px">Nothing found</div>'}
+document.getElementById('hq').addEventListener('input',hist);
+document.getElementById('hist').addEventListener('click',e=>{const q=e.target.closest('.hqst'),a=e.target.closest('.ha');if(!a)return;show(+a.dataset.h);
+  if(q){const el=msgs.querySelector(`.m[data-i="${q.dataset.i}"]`);if(el){msgs.scrollTo({top:el.offsetTop-msgs.offsetTop-80,behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}}});
+function ask(text){text=text.trim();if(!text)return;const c=CV.find(x=>x.id===cur);
+  if(c.next)return;
+  c.msgs.push({me:text});addMe(text);hist();q.value='';send.disabled=true;document.getElementById('sugg').hidden=true;
+  const k=pickAns(text),a=A[k];msgs.insertAdjacentHTML('beforeend',aiHTML(k,true));const node=msgs.lastElementChild;msgs.scrollTop=msgs.scrollHeight;
+  let i=0;const tick=()=>{if(i<a.steps.length){node.querySelector('.lv').textContent=a.steps[i++]+'…';setTimeout(tick,700)}
+    else{node.outerHTML=aiHTML(k);c.msgs.push({a:k});list();msgs.scrollTop=msgs.scrollHeight}};tick()}
+document.getElementById('sugg').innerHTML=SUGG.map(s=>`<button type="button">${s}</button>`).join('');
+document.getElementById('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+document.getElementById('cvList').addEventListener('click',e=>{const a=e.target.closest('[data-cv]');if(a)show(+a.dataset.cv)});
+q.addEventListener('input',()=>{send.disabled=!q.value.trim();q.style.height='auto';q.style.height=Math.min(q.scrollHeight,160)+'px'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(q.value)}});
+send.addEventListener('click',()=>ask(q.value));
+show(2);
+</script>
+</body></html>
