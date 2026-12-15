@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Updates</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+.split{display:grid;grid-template-columns:400px minmax(0,1fr);height:calc(100vh - 230px);min-height:540px}
+.split .lst{border-right:1px solid var(--line);overflow:auto}
+.up{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line-2);cursor:pointer;align-items:flex-start}
+.up:hover:not(.sel){background:#fafbfd}
+.up.sel{background:var(--brand-2)}
+.up.done{opacity:.55}
+.up .d{flex:none;width:42px;text-align:center;border-radius:8px;padding:4px 0;background:var(--line-2);font-size:10px;font-weight:700;color:var(--ink-3);line-height:1.15}
+.up .d b{display:block;font-size:16px;color:var(--ink)}
+.up .d.red{background:var(--red-bg);color:var(--red)}.up .d.red b{color:var(--red)}
+.up .d.amber{background:#fdf1e2;color:var(--amber)}.up .d.amber b{color:var(--amber)}
+.up .t{font-weight:700;font-size:13px}
+.up .j{font-size:12.5px;color:var(--ink-2)}
+.up .s{font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.up .rt{margin-left:auto;text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.kind{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.k-crew{background:var(--blue-bg);color:var(--blue)}
+.k-time,.k-date{background:#fdf1e2;color:var(--amber)}
+.k-info{background:#e8f5ec;color:var(--green)}
+.k-cancel{background:var(--red-bg);color:var(--red)}
+.k-less{background:#f1ebfd;color:var(--violet)}
+.rd{padding:20px 24px;overflow:auto}
+.rd h2{margin:0;font-size:18px}
+.jobline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.email{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0;font-size:13px;white-space:pre-line}
+.email .from{font-size:11.5px;color:var(--ink-3);margin-bottom:6px;white-space:normal}
+.email mark{background:#fff3c4;padding:0 2px;border-radius:3px}
+.diff{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.diff th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:6px 8px;border-bottom:1px solid var(--line)}
+.diff td{padding:9px 8px;border-bottom:1px solid var(--line-2);vertical-align:top}
+.diff .old{color:var(--ink-3);text-decoration:line-through}
+.diff .new{font-weight:700;color:var(--ink)}
+.diff .new.add{color:var(--green)}
+.diff .new.rem{color:var(--red)}
+.diff input{accent-color:var(--blue)}
+.impact{border-radius:10px;padding:10px 14px;font-size:12.5px;margin-top:14px;display:flex;flex-direction:column;gap:4px}
+.impact.warn{background:#fff7ea;border:1px solid #f3d7a6;color:#7a4a06}
+.impact.bad{background:var(--red-bg);border:1px solid #f2c4bf;color:#8f1f1f}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.sec-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-top:18px}
+.applied{display:none;margin-top:14px;background:#e8f5ec;border:1px solid #bfe3ca;color:#14532d;border-radius:10px;padding:10px 14px;font-size:12.5px}
+.rd.is-done .applied{display:block}
+.rd.is-done .acts{display:none}
+</style></head>
+<body data-page="updates">
+<main class="page" style="max-width:none">
+  <div class="page-head">
+    <div><h1>Updates</h1><p>Client emails that change a job that's <b>already booked</b>: check the change, apply it to the job and the Booking Team is told.</p></div>
+    <div class="actions"><button class="btn">✎ Log an update by hand</button></div>
+  </div>
+  <div class="ptabs" id="tabs">
+    <a class="on" data-f="open" href="#">To apply <span class="count" id="nOpen">6</span></a>
+    <a data-f="cancel" href="#">Cancellations <span class="count">1</span></a>
+    <a data-f="crew" href="#">Crew changes <span class="count">2</span></a>
+    <a data-f="time" href="#">Time & date <span class="count">2</span></a>
+    <a data-f="done" href="#">Applied</a>
+  </div>
+  <div class="card split">
+    <div class="lst" id="lst"></div>
+    <div class="rd" id="rd"></div>
+  </div>
+</main>
+
+<template id="note"><b>Updates (Account Manager · Email)</b>New requests go to the Requests calendar. Emails about a job that is already booked land here instead, matched to the job. Each one shows what changes, old → new, and what it affects (crew already confirmed, Asana, Connecteam). "Apply" updates the job and alerts the Booking Team.</template>
+
+<script src="assets/shell.js?v=5"></script>
+<script>
+const U=[
+ {id:1,client:'Value Mart',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',day:'TODAY',date:'15',tone:'red',kind:'cancel',kl:'Cancelled',rcv:'Today · 07:48',
+  from:'store.manager@client.example',subj:'RE: Bin removal today',
+  body:'Hi team,\nSorry for the late notice, <mark>we need to cancel today\'s bin removal</mark>. The skip company has rescheduled to next week, so we will send a new request.\nThanks',
+  rows:[['Status','Booked','Cancelled','rem'],['Crew','1× Labour · 08:30','—','rem']],
+  impact:['bad','Starts in under an hour (08:30). 0 of 1 crew confirmed, so nobody needs to be stood down.','Check the cancellation fee in the client\'s rate card before you reply.']},
+ {id:2,client:'Brightside Displays',state:'NSW',job:'J31185 – Aurora 8x3 stage 2',hon:'HON-24790',day:'THU',date:'17',tone:'amber',kind:'crew',kl:'Extra crew',rcv:'Today · 08:21',
+  from:'jason.lee@client.example',subj:'J31185 extra hands',
+  body:'Hi,\nFor Thursday night at ICC, <mark>can we add 2 labourers from 9pm</mark> to help unload? Same meeting point.\nCheers, Jason',
+  rows:[['Crew','2× Custom Builder · 1× Project Manager','2× Custom Builder · 1× Project Manager · <span class="add">+ 2× Labour</span>','add'],['Start','21:00','21:00 (same)','']],
+  impact:['warn','Thursday is already 2 crew short on this job: the Booking Team will see 4 open spots after this.']},
+ {id:3,client:'Northwind',state:'NSW',job:'Victoria\'s Secret Gift Wrapping',hon:'HON-24802',day:'WED',date:'16',tone:'red',kind:'time',kl:'Time change',rcv:'Mon 14 · 18:40',
+  from:'mia.chen@client.example',subj:'Tomorrow start time',
+  body:'Hi team,\n<mark>Could the installer start at 10:30 instead of 9:00</mark> tomorrow? The store opens later than we thought.\nThanks, Mia',
+  rows:[['Start','09:00','10:30','add'],['Finish','17:00','18:30 (same 8 h)','add']],
+  impact:['warn','1 crew member is confirmed for 09:00: they will get a message with the new time and must confirm again.']},
+ {id:4,client:'PXG',state:'NSW',job:'NeurIPS – ICC Sydney',hon:'HON-24755',day:'THU',date:'17',tone:'amber',kind:'info',kl:'Info added',rcv:'Mon 14 · 15:02',
+  from:'ops@client.example',subj:'NeurIPS – site details',
+  body:'Hello,\nFor Thursday: <mark>meeting point is Hall 5 loading dock</mark>, and the <mark>on-site contact is 0400 000 330</mark>. Plans attached.\nRegards',
+  rows:[['Meeting point','— (missing)','Hall 5 loading dock','add'],['On-site contact phone','— (missing)','0400 000 330','add'],['Plans','Not answered','Yes · 1 file','add']],
+  impact:['warn','This fills 3 of the things missing from this job, so it drops off Needs attention.']},
+ {id:5,client:'ExpoWorks',state:'VIC',job:'Pokémon – State Library Pop-up OUT',hon:'HON-24768',day:'SUN',date:'20',tone:'',kind:'date',kl:'Date moved',rcv:'Mon 14 · 11:15',
+  from:'events@client.example',subj:'Pop-up bump out moved',
+  body:'Hi,\nThe pop-up is staying one extra day, so <mark>bump out moves to Monday 21st, 6pm</mark>. Same crew please.\nThanks',
+  rows:[['Date','Sun 20 Dec','Mon 21 Dec','add'],['Start','18:00','18:00 (same)','']],
+  impact:['warn','Induction not sent yet for this job. The crew for Sunday will be asked if they can do Monday.']},
+ {id:6,client:'Crowdline',state:'NSW',job:'Warehouse Labour',hon:'HON-24809',day:'SAT',date:'19',tone:'',kind:'less',kl:'Less crew',rcv:'Mon 14 · 09:30',
+  from:'warehouse@client.example',subj:'Saturday crew',
+  body:'Hi there,\nWe only need <mark>2 labourers on Saturday, not 3</mark>.\nThanks',
+  rows:[['Crew','3× Labour · 07:00','2× Labour · 07:00','rem']],
+  impact:['warn','Request is still New (no crew booked), so nothing to undo.']},
+];
+const FILT={open:u=>!u.done,cancel:u=>!u.done&&u.kind==='cancel',crew:u=>!u.done&&(u.kind==='crew'||u.kind==='less'),time:u=>!u.done&&(u.kind==='time'||u.kind==='date'),done:u=>u.done};
+let f='open',sel=1;
+function list(){const L=U.filter(FILT[f]);if(!L.find(u=>u.id===sel))sel=L[0]?.id;
+  document.getElementById('lst').innerHTML=L.map(u=>`<div class="up${u.id===sel?' sel':''}${u.done?' done':''}" data-id="${u.id}"><div class="d ${u.tone}">${u.day}<b>${u.date}</b></div><div style="min-width:0"><div class="t">${u.client} <span class="state ${u.state.toLowerCase()}">${u.state}</span></div><div class="j">${u.job}</div><div class="s">${u.rcv}</div></div><div class="rt"><span class="kind k-${u.kind}">${u.kl}</span></div></div>`).join('')||'<div style="padding:30px;text-align:center" class="faint">Nothing here 🎉</div>';
+  document.getElementById('nOpen').textContent=U.filter(u=>!u.done).length;show()}
+function show(){const u=U.find(x=>x.id===sel),rd=document.getElementById('rd');if(!u){rd.innerHTML='';return}
+  rd.className='rd'+(u.done?' is-done':'');
+  rd.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${u.client} · ${u.job}</h2>
+    <div class="jobline"><span class="state ${u.state.toLowerCase()}">${u.state}</span><span>${u.hon}</span><span>·</span><span>Job on ${u.day==='TODAY'?'today':u.day} ${u.date} Dec</span><a class="link" href="job.html">Open job →</a></div></div><span class="kind k-${u.kind}" style="font-size:12px">${u.kl}</span></div>
+  <div class="email"><div class="from">From ${u.from} · ${u.rcv} · <b>${u.subj}</b></div>${u.body}</div>
+  <div class="sec-h">What changes on the job</div>
+  <table class="diff"><tr><th style="width:26px"></th><th>Field</th><th>Now</th><th>Requested</th></tr>
+    ${u.rows.map(r=>`<tr><td><input type="checkbox" checked></td><td>${r[0]}</td><td class="old">${r[1]}</td><td class="new ${r[3]}">${r[2]}</td></tr>`).join('')}</table>
+  <div class="impact ${u.impact[0]}">${u.impact.slice(1).map(x=>'<div>⚑ '+x+'</div>').join('')}</div>
+  <div class="acts"><button class="btn primary" data-act="apply">✓ ${u.kind==='cancel'?'Cancel the job':'Apply to job'} → tell Booking Team</button><button class="btn">↩ Reply to client</button><button class="btn ghost">Not an update: it's a new request</button></div>
+  <div class="applied">✓ Applied to ${u.hon}. Asana updated and the Booking Team was alerted${u.kind==='time'||u.kind==='date'?'; the confirmed crew got the new time to re-confirm':''}.</div>`}
+document.getElementById('lst').addEventListener('click',e=>{const r=e.target.closest('.up');if(r){sel=+r.dataset.id;list()}});
+document.getElementById('tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();f=a.dataset.f;document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x===a));list()});
+document.getElementById('rd').addEventListener('click',e=>{if(e.target.dataset.act==='apply'){const u=U.find(x=>x.id===sel);u.done=true;show();setTimeout(()=>{const n=U.find(x=>!x.done);list()},900)}});
+list();
+</script>
+</body></html>

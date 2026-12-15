@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Clients & rates</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6"></head>
+<body data-page="clients">
+<main class="page">
+  <div class="page-head">
+    <div><h1>Clients &amp; rates</h1><p>Each client's profile, rate card and rules, plus how much work they've given us.</p></div>
+    <div class="actions"><button class="btn">Rate card</button><button class="btn primary">＋ New client</button></div>
+  </div>
+  <div class="grid" style="grid-template-columns:320px minmax(0,1fr)">
+    <div class="card">
+      <div class="card-b" style="padding-bottom:8px"><input class="input" placeholder="Search clients…"></div>
+      <div class="list">
+        <a style="background:var(--brand-2)"><div class="grow"><div class="title">Brightside Displays</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
+        <a><div class="grow"><div class="title">Expolink</div><div class="sub">11 jobs · VIC</div></div><span class="faint num">27%</span></a>
+        <a><div class="grow"><div class="title">Value Mart</div><div class="sub">6 jobs · VIC QLD</div></div><span class="faint num">24%</span></a>
+        <a><div class="grow"><div class="title">Crowdline</div><div class="sub">5 jobs · NSW</div></div><span class="faint num">29%</span></a>
+        <a><div class="grow"><div class="title">Ridgeway Contracting</div><div class="sub">4 jobs · VIC</div></div><span class="faint num">22%</span></a>
+        <a><div class="grow"><div class="title">PXG</div><div class="sub">4 jobs · NSW</div></div><span class="faint num">33%</span></a>
+        <a><div class="grow"><div class="title">Summit Stand Events</div><div class="sub">3 jobs · NSW</div></div><span class="faint num">30%</span></a>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="card-b row" style="gap:20px">
+        <div class="avatar" style="width:48px;height:48px;font-size:16px;background:var(--ink)">DW</div>
+        <div><h2 style="font-size:18px">Brightside Displays</h2><div class="muted">Retail displays &amp; exhibitions · Sydney · client since 2021</div></div>
+        <div class="row" style="margin-left:auto"><span class="chip">Net 30</span><span class="chip">PO required</span><span class="chip green">Good payer</span></div>
+      </div></div>
+      <div class="grid g3">
+        <div class="card kpi"><div class="k-label">Revenue · 90 days</div><div class="k-val num">$84.2k</div><div class="k-sub"><span class="delta-up">▲ 12%</span></div></div>
+        <div class="card kpi"><div class="k-label">Avg margin</div><div class="k-val num">31%</div><div class="k-sub">company avg 28%</div></div>
+        <div class="card kpi"><div class="k-label">Jobs next 30 days</div><div class="k-val num">9</div><div class="k-sub">2 still need crew</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Rate card</h2><span class="right"><button class="btn sm">Edit</button></span></div>
+        <table>
+          <thead><tr><th>Role</th><th class="r">Weekday</th><th class="r">Saturday</th><th class="r">Sunday</th><th class="r">Night (after 22:00)</th><th class="r">Min hours</th></tr></thead>
+          <tbody class="num">
+            <tr><td>Labour</td><td class="r">$58</td><td class="r">$72</td><td class="r">$92</td><td class="r">$68</td><td class="r">4</td></tr>
+            <tr><td>Custom Builder</td><td class="r">$69</td><td class="r">$86</td><td class="r">$110</td><td class="r">$80</td><td class="r">4</td></tr>
+            <tr><td>Project Manager</td><td class="r">$84</td><td class="r">$105</td><td class="r">$134</td><td class="r">$96</td><td class="r">5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card"><div class="card-h"><h2>Contacts &amp; rules</h2></div><div class="card-b grid g2" style="font-size:13px">
+        <div><span class="label">Bookings contact</span>Ops coordinator · bookings inbox</div>
+        <div><span class="label">Accounts contact</span>Accounts payable inbox</div>
+        <div style="grid-column:1/-1"><span class="label">Rules</span>Always include a meeting point · Steel caps required on all sites · Night shifts need a PM</div>
+      </div></div>
+    </div>
+  </div>
+</main>
+<template id="note"><b>Clients &amp; rates (replaces Clients, Rate Card, client Rules)</b>A profile for each client that brings together rates, rules, contacts and how much the account is worth to us.</template>
+<script src="assets/shell.js?v=5"></script>
+</body></html>

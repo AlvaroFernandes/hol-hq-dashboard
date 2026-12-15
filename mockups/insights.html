@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Insights</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+.cols{display:flex;align-items:flex-end;gap:10px;height:180px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
+.cols > div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%}
+.cols i{flex:1;border-radius:4px 4px 0 0;background:var(--blue)}
+.cols i.g{background:var(--green)}
+.xl{display:flex;gap:10px;padding:6px 4px 0;font-size:11px;color:var(--ink-3)}
+.xl span{flex:1;text-align:center}
+</style></head>
+<body data-page="insights">
+<main class="page">
+  <div class="page-head">
+    <div><h1>Insights</h1><p>How the business is doing: revenue, margin, fill rate and reliability.</p></div>
+    <div class="actions"><div class="seg"><button>Week</button><button class="on">Month</button><button>Quarter</button><button>Year</button></div><button class="btn">Export report</button></div>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="k-label">Revenue · Dec</div><div class="k-val num">$182k</div><div class="k-sub"><span class="delta-up">▲ 9%</span> vs Nov</div></div>
+    <div class="card kpi"><div class="k-label">Gross margin</div><div class="k-val num">28.4%</div><div class="k-sub"><span class="delta-down">▼ 1.1 pts</span></div></div>
+    <div class="card kpi"><div class="k-label">Fill rate</div><div class="k-val num">96%</div><div class="k-sub">shifts filled 24h before start</div></div>
+    <div class="card kpi"><div class="k-label">Show-up rate</div><div class="k-val num">93%</div><div class="k-sub">on time · last 30 days</div></div>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><div class="card-h"><h2>Scheduled vs worked hours</h2><span class="right faint" style="font-size:12px"><span style="color:var(--blue)">■</span> scheduled <span style="color:var(--green)">■</span> worked</span></div>
+      <div class="card-b"><div class="cols">
+        <div><i style="height:62%"></i><i class="g" style="height:58%"></i></div>
+        <div><i style="height:74%"></i><i class="g" style="height:71%"></i></div>
+        <div><i style="height:90%"></i><i class="g" style="height:84%"></i></div>
+        <div><i style="height:68%"></i><i class="g" style="height:66%"></i></div>
+        <div><i style="height:82%"></i><i class="g" style="height:80%"></i></div>
+        <div><i style="height:96%"></i><i class="g" style="height:88%"></i></div>
+      </div><div class="xl"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></div>
+    <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px">last 90 days</span></div>
+      <div class="card-b stack" style="gap:11px;font-size:13px">
+        <div><div class="row" style="justify-content:space-between"><span>PXG</span><b class="num">33%</b></div><div class="bar"><i class="g" style="width:82%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>Brightside Displays</span><b class="num">31%</b></div><div class="bar"><i class="g" style="width:77%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>Summit Stand Events</span><b class="num">30%</b></div><div class="bar"><i class="g" style="width:75%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>Expolink</span><b class="num">27%</b></div><div class="bar"><i style="width:67%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>Value Mart</span><b class="num">24%</b></div><div class="bar"><i class="a" style="width:60%"></i></div></div>
+        <div><div class="row" style="justify-content:space-between"><span>Ridgeway Contracting</span><b class="num">22%</b></div><div class="bar"><i class="r" style="width:55%"></i></div></div>
+      </div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2>Job profit</h2><span class="right"><span class="select">Sort: <b>Lowest margin</b></span></span></div>
+    <table>
+      <thead><tr><th>Job</th><th>Client</th><th class="r">Hours</th><th class="r">Charged</th><th class="r">Crew cost</th><th class="r">Margin</th></tr></thead>
+      <tbody class="num">
+        <tr><td><b>Pharmacy Plus Sunbury</b></td><td>Ridgeway Contracting</td><td class="r">16</td><td class="r">$1,104</td><td class="r">$912</td><td class="r" style="color:var(--red);font-weight:600">17%</td></tr>
+        <tr><td><b>Racking Packup</b></td><td>Value Mart</td><td class="r">48</td><td class="r">$3,312</td><td class="r">$2,640</td><td class="r" style="color:var(--amber);font-weight:600">20%</td></tr>
+        <tr><td><b>Tennis Open</b></td><td>Expolink</td><td class="r">312</td><td class="r">$22,464</td><td class="r">$16,380</td><td class="r">27%</td></tr>
+        <tr><td><b>Optiver @ NeurIPS</b></td><td>PXG</td><td class="r">142.5</td><td class="r">$9,840</td><td class="r">$6,410</td><td class="r" style="color:var(--green);font-weight:600">35%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+<template id="note"><b>Insights (replaces Insights, Job profit, Reports, Check KPIs)</b>Four headline KPIs, two charts, and a profit table sorted with the lowest margins at the top. All numbers are sample data.</template>
+<script src="assets/shell.js?v=5"></script>
+</body></html>

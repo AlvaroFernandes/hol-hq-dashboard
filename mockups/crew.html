@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Crew & roster</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6"></head>
+<body data-page="crew">
+<main class="page" style="max-width:none">
+  <div class="page-head">
+    <div><h1>Crew &amp; roster</h1><p>Who works where this week. Drag a person onto an open shift to assign them.</p></div>
+    <div class="actions"><div class="seg"><button class="on">Roster</button><button>People</button><button>Capacity</button></div><button class="btn">＋ Add crew member</button></div>
+  </div>
+
+  <div class="filters">
+    <button class="btn sm">◀</button><span class="select"><b>14 – 20 Dec</b></span><button class="btn sm">▶</button>
+    <span class="select">State: <b>NSW</b></span>
+    <span class="select">Skill: <b>All</b></span>
+    <span class="chip red" style="margin-left:auto">3 open shifts</span><span class="chip amber">2 people over 50h</span><span class="chip">12 available, not booked</span>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div class="sched">
+      <div class="h">Open shifts</div><div class="h">Mon 14</div><div class="h today">Tue 15</div><div class="h">Wed 16</div><div class="h">Thu 17</div><div class="h">Fri 18</div><div class="h">Sat 19</div><div class="h">Sun 20</div>
+      <div class="who" style="color:var(--red)">⚠ Unfilled</div><div></div><div></div><div><div class="shift open">Labour · DW Warehouse<small>07:30</small></div></div><div><div class="shift open">Custom ×2 · Aurora<small>21:00</small></div></div><div></div><div></div><div></div>
+
+      <div class="h" style="grid-column:1/-1">Crew · 9 of 24 shown</div>
+      <div class="who"><span class="avatar sm" style="background:var(--blue)">RS</span>Noah Bell<span class="chip" style="margin-left:auto">PM</span></div>
+      <div><div class="shift nsw">Grand Store Runway<small>07:00–15:00</small></div></div><div></div><div></div><div><div class="shift nsw">Aurora · PM<small>21:00–05:00</small></div></div><div></div><div class="shift off">off</div><div class="shift off">off</div>
+
+      <div class="who"><span class="avatar sm">LM</span>Lucas M.<span class="chip" style="margin-left:auto">Custom</span></div>
+      <div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">JP</span>Joana P.<span class="chip" style="margin-left:auto">Custom</span></div>
+      <div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div><div class="shift nsw">Bathline<small>07:00–15:00</small></div></div><div></div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">TW</span>Tom W.<span class="chip" style="margin-left:auto">Labour</span></div>
+      <div></div><div><div class="shift nsw">DW Warehouse<small>07:30–15:30</small></div></div><div style="background:var(--green-bg)"><span class="faint" style="font-size:11px">free · drop here</span></div><div><div class="shift nsw">DW Warehouse<small>07:30–15:30</small></div></div><div></div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">AK</span>Ana K.<span class="chip" style="margin-left:auto">Custom</span></div>
+      <div></div><div></div><div></div><div style="background:var(--green-bg)"><span class="faint" style="font-size:11px">free</span></div><div></div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">MB</span>Marco B.<span class="chip amber" style="margin-left:auto">54h</span></div>
+      <div><div class="shift nsw">IVE OUT<small>07:00–17:00</small></div></div><div><div class="shift nsw">Grand Store<small>07:00–17:00</small></div></div><div><div class="shift nsw">Grand Store<small>07:00–17:00</small></div></div><div><div class="shift nsw">Auto Penrith<small>06:00–18:00</small></div></div><div><div class="shift nsw">Auto Penrith<small>06:00–18:00</small></div></div><div></div><div class="shift off">unavailable</div>
+
+      <div class="who"><span class="avatar sm">FG</span>Felipe G.<span class="chip" style="margin-left:auto">Labour</span></div>
+      <div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div class="shift off">holiday</div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">CN</span>Chris N.<span class="chip" style="margin-left:auto">Custom</span></div>
+      <div></div><div></div><div></div><div style="background:var(--green-bg)"><span class="faint" style="font-size:11px">free</span></div><div></div><div></div><div></div>
+
+      <div class="who"><span class="avatar sm">IS</span>Isa S.<span class="chip red" style="margin-left:auto">✗ Connecteam</span></div>
+      <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+    </div>
+  </div>
+</main>
+<template id="note"><b>Crew &amp; roster (replaces Crew · Connecteam, Allocations, Capacity, Users)</b>A week grid of people by day. Open shifts are pinned at the top in red and free slots are green, so you can see who to drag where.<ul><li>“People” view = the old Users list with skills, rates and documents</li><li>“Capacity” view = the old Capacity alerts</li></ul></template>
+<script src="assets/shell.js?v=5"></script>
+</body></html>

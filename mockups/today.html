@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Today</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+.ci{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ci > div{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px}
+.ci small{display:block;color:var(--ink-3);font-size:11px}
+.ci .late{border-color:#f2c4bf;background:var(--red-bg)}
+.ci .wait{border-style:dashed}
+</style></head>
+<body data-page="today">
+<main class="page">
+  <div class="page-head">
+    <div><div class="crumbs">Tuesday, 15 December · 08:38</div><h1>Today</h1><p>Live view of every job running today. The day's automations are on the right.</p></div>
+    <div class="actions"><div class="seg"><button class="on">Today</button><button>Tomorrow</button></div><button class="btn">◀ ▶</button></div>
+  </div>
+
+  <div class="alert red">⚠ <span><b>8 crew groups haven't been told about a change</b> · Expolink Tennis Open, Tue to Sun</span><button class="btn sm">Send update to all 8</button></div>
+
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="k-label">Jobs today</div><div class="k-val num">5</div><div class="k-sub">3 NSW · 2 VIC</div></div>
+    <div class="card kpi"><div class="k-label">Checked in</div><div class="k-val num" style="color:var(--green)">7<span class="faint" style="font-size:18px">/9</span></div><div class="k-sub">2 not yet due</div></div>
+    <div class="card kpi"><div class="k-label">Late</div><div class="k-val num" style="color:var(--red)">1</div><div class="k-sub">Tennis Open · 8 min</div></div>
+    <div class="card kpi"><div class="k-label">Timesheets in</div><div class="k-val num">0<span class="faint" style="font-size:18px">/9</span></div><div class="k-sub">we chase them 20 min after each finish</div></div>
+  </div>
+
+  <div class="grid g-main">
+    <div class="stack">
+      <div class="card">
+        <div class="card-h"><h2>Expolink · Tennis Open</h2><span class="state vic">VIC</span><span class="faint">10:30 IN · Grace L.</span><span class="right chip amber">5 / 6 in</span></div>
+        <div class="card-b ci">
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Bruno C.<small>Custom · in 10:12</small></div></div>
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Diego R.<small>Custom · in 10:20</small></div></div>
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Ana L.<small>Custom · in 10:24</small></div></div>
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Pedro M.<small>Custom · in 10:29</small></div></div>
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Sam K.<small>Painter · in 10:15</small></div></div>
+          <div class="late"><span class="avatar sm" style="background:var(--red)">!</span><div>Kai T.<small>Extra · 8 min late · <a href="#" style="text-decoration:underline">call</a></small></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Brightside Displays · Bathline</h2><span class="state nsw">NSW</span><span class="faint">07:00 · Ella H.</span><span class="right chip green">2 / 2 in</span></div>
+        <div class="card-b ci">
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Lucas M.<small>Custom · in 06:52</small></div></div>
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Joana P.<small>Custom · in 06:58</small></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Brightside Displays · Warehouse General Labour</h2><span class="state nsw">NSW</span><span class="faint">07:30</span><span class="right chip green">1 / 1 in</span></div>
+        <div class="card-b ci">
+          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Tom W.<small>Labour · in 07:24</small></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <div class="card-h"><h2>Automations</h2><span class="right faint" style="font-size:12px">for the booking team</span></div>
+        <div class="list" style="font-size:13px">
+          <div><input type="checkbox"><div class="grow">Create tomorrow's chat groups at <b>15:00</b></div></div>
+          <div><input type="checkbox"><div class="grow">Send check-in <b>70 min</b> before each start</div></div>
+          <div><input type="checkbox"><div class="grow">Ask for the timesheet <b>20 min</b> after each finish</div></div>
+          <div><input type="checkbox" checked><div class="grow">Chase if there's no timesheet <b>60 min</b> after the job ends</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Recent actions</h2></div>
+        <div class="card-b tl" style="font-size:12.5px">
+          <div class="r"><time>10:38</time>Kai T. hasn't checked in. SMS sent</div>
+          <div class="g"><time>10:29</time>Pedro M. checked in · Tennis Open</div>
+          <div class="b"><time>09:20</time>Check-in reminder sent to 6 crew</div>
+          <div class="g"><time>07:24</time>Tom W. checked in · Warehouse</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<template id="note"><b>Today (replaces Day Board, Check-in, Actions)</b>A live board for each job showing who's in and who's late. Automations are plain sentences with on/off switches.<ul><li>The red strip only shows when something needs action</li></ul></template>
+<script src="assets/shell.js?v=5"></script>
+</body></html>

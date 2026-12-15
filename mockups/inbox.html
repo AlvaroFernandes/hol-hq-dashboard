@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Inbox</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6">
+<style>
+.ibar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.ibar .q{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff}
+.box{font-size:12px;color:var(--ink-3)}
+.box b{color:var(--ink-2)}
+.split{display:grid;grid-template-columns:430px minmax(0,1fr);height:calc(100vh - 262px);min-height:520px}
+.lst{border-right:1px solid var(--line);overflow:auto}
+.m{display:grid;grid-template-columns:8px 1fr auto;gap:2px 10px;padding:11px 14px 11px 10px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.m:hover:not(.sel){background:#fafbfd}
+.m.sel{background:var(--brand-2)}
+.m .dot{width:7px;height:7px;border-radius:50%;margin-top:6px;grid-row:1/4}
+.m.unread .dot{background:var(--blue)}
+.m .who{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m.unread .who,.m.unread .sj{font-weight:700}
+.m .tm{font-size:11px;color:var(--ink-3);text-align:right;white-space:nowrap}
+.m .sj{font-size:12.5px;grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .sn{font-size:11.5px;color:var(--ink-3);grid-column:2/3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .tg{grid-column:3;grid-row:3;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.ty{font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.t-request{background:var(--blue-bg);color:var(--blue)}
+.t-update{background:#fdf1e2;color:var(--amber)}
+.t-question{background:#f1ebfd;color:var(--violet)}
+.t-team{background:#e8f5ec;color:var(--green)}
+.t-other{background:var(--line-2);color:var(--ink-3)}
+.rd{padding:20px 26px;overflow:auto}
+.rd h2{font-size:19px;margin:8px 0 2px}
+.hdr{font-size:12.5px;color:var(--ink-3)}
+.hdr b{color:var(--ink-2)}
+.email{background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;font-size:13.5px;line-height:1.55;white-space:pre-line}
+.att{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.att span{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;background:#fff}
+.route{border-radius:10px;padding:10px 14px;font-size:12.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.route.request{background:var(--blue-bg);color:#1b3d9c}
+.route.update{background:#fff7ea;color:#7a4a06}
+.route.question{background:#f5f0fe;color:#4c1d95}
+.route.team{background:#e8f5ec;color:#14532d}
+.route.other{background:var(--line-2);color:var(--ink-2)}
+.route a{font-weight:700;text-decoration:underline}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.reply{display:none;margin-top:14px}
+.reply.open{display:block}
+.reply textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+</style></head>
+<body data-page="inbox">
+<main class="page" style="max-width:none">
+  <div class="page-head">
+    <div><h1>Inbox</h1><p>Every email you receive, in one place. Each one is read and sorted for you: new requests go on the <b>Requests calendar</b>, changes to booked jobs go to <b>Updates</b>.</p></div>
+    <div class="actions"><button class="btn">✎ New email</button></div>
+  </div>
+  <div class="ptabs" id="tabs">
+    <a class="on" data-f="all" href="#">All <span class="count" data-n="all"></span></a>
+    <a data-f="unread" href="#">Unread <span class="count" data-n="unread"></span></a>
+    <a data-f="request" href="#">New requests <span class="count" data-n="request"></span></a>
+    <a data-f="update" href="#">Updates <span class="count" data-n="update"></span></a>
+    <a data-f="question" href="#">Questions <span class="count" data-n="question"></span></a>
+    <a data-f="team" href="#">Team <span class="count" data-n="team"></span></a>
+    <a data-f="other" href="#">Other <span class="count" data-n="other"></span></a>
+    <a data-f="done" href="#">Archived</a>
+  </div>
+  <div class="ibar">
+    <input class="q" id="q" placeholder="Search emails: client, job, HON number…">
+    <span class="box">Mailbox: <b>bookings NSW</b> + <b>your email</b></span>
+  </div>
+  <div class="card split">
+    <div class="lst" id="lst"></div>
+    <div class="rd" id="rd"></div>
+  </div>
+</main>
+
+<template id="note"><b>Inbox (Account Manager · Email)</b>All the emails the AM receives. Each one gets a type: New request (already placed on the Requests calendar), Update (matched to a booked job, in Updates), Question, Team or Other. If the guess is wrong, change it with "Move to…".</template>
+
+<script src="assets/shell.js?v=5"></script>
+<script>
+const TL={request:'New request',update:'Update',question:'Question',team:'Team',other:'Other'};
+const E=[
+ {id:1,who:'Mia Chen · Northwind',st:'NSW',tm:'08:21',day:'Today',t:'request',u:1,sj:'Gift wrapping crew – Victoria\'s Secret tomorrow',
+  b:'Hi team,\nCan we get 1 installer for gift wrapping at Victoria\'s Secret tomorrow (Wed 16), 9am start, 8 hours?\nI\'ll send the store contact shortly.\nThanks, Mia',
+  route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Wed 16 · Urgent'},
+ {id:2,who:'Jason Lee · Brightside Displays',st:'NSW',tm:'08:21',day:'Today',t:'update',u:1,sj:'J31185 extra hands',
+  b:'Hi,\nFor Thursday night at ICC, can we add 2 labourers from 9pm to help unload? Same meeting point.\nCheers, Jason',
+  route:'Matched to <b>HON-24790 · J31185 Aurora 8x3 stage 2</b> · <a href="updates.html">Open in Updates</a>'},
+ {id:3,who:'Store manager · Value Mart',st:'QLD',tm:'07:48',day:'Today',t:'update',u:1,sj:'RE: Bin removal today',
+  b:'Hi team,\nSorry for the late notice, we need to cancel today\'s bin removal. The skip company has rescheduled to next week.\nThanks',
+  route:'Cancellation for <b>HON-24811 · Pimpama Bin Removal</b> (starts 08:30) · <a href="updates.html">Open in Updates</a>'},
+ {id:4,who:'Booking Team',st:'',tm:'07:30',day:'Today',t:'team',u:1,sj:'Thu 17 – still 2 short on J31185',
+  b:'Morning,\nWe still have 2 custom builder spots open for Brightside Displays Thursday night. Can the client accept a carpenter instead?\nBooking Team',
+  route:'From the Booking Team about <b>J31185</b>. Reply here or in the job\'s chat.'},
+ {id:5,who:'Crowdline',st:'NSW',tm:'Mon 16:10',day:'Mon',t:'request',u:0,sj:'Warehouse labour Saturday',
+  b:'Hi there,\nWe need 3 labourers at our warehouse this Saturday 19th from 7am, approx 6 hours. Hi-vis and steel caps please.\nThanks',
+  route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Sat 19 · not taken yet'},
+ {id:6,who:'Mia Chen · Northwind',st:'NSW',tm:'Mon 18:40',day:'Mon',t:'update',u:0,sj:'Tomorrow start time',
+  b:'Hi team,\nCould the installer start at 10:30 instead of 9:00 tomorrow? The store opens later than we thought.\nThanks, Mia',
+  route:'Time change for <b>HON-24802 · Victoria\'s Secret</b> · <a href="updates.html">Open in Updates</a>'},
+ {id:7,who:'Events team · ExpoWorks',st:'VIC',tm:'Mon 11:15',day:'Mon',t:'update',u:0,sj:'Pop-up bump out moved',
+  b:'Hi,\nThe pop-up is staying one extra day, so bump out moves to Monday 21st, 6pm. Same crew please.\nThanks',
+  route:'Date change for <b>HON-24768 · Pokémon pop-up OUT</b> · <a href="updates.html">Open in Updates</a>'},
+ {id:8,who:'Ops · PXG',st:'NSW',tm:'Mon 15:02',day:'Mon',t:'update',u:0,sj:'NeurIPS – site details',att:['NeurIPS floor plan.pdf'],
+  b:'Hello,\nFor Thursday: meeting point is Hall 5 loading dock, and the on-site contact is 0400 000 330. Plans attached.\nRegards',
+  route:'Adds missing info to <b>HON-24755 · NeurIPS</b> · <a href="updates.html">Open in Updates</a>'},
+ {id:9,who:'Accounts · Expolink',st:'VIC',tm:'Mon 10:02',day:'Mon',t:'question',u:1,sj:'Rates for weekend work in January?',
+  b:'Hi,\nWe are planning a few weekend builds in January. Could you send your current Saturday and Sunday rates for custom builders and labourers?\nThanks',
+  route:'Question about rates. The client\'s rate card is in <a href="clients.html">Clients & rates</a>.'},
+ {id:10,who:'Inkwell Group',st:'NSW',tm:'Fri 14:02',day:'Fri',t:'request',u:0,sj:'Grand Store runway room – bump out Monday',
+  b:'Hi,\nPlease book 1 PM and 1 labourer for the Grand Store runway room bump out on Monday 14th.\nThanks',
+  route:'On the <a href="jobs.html">Requests calendar</a> · Mon 14 · Booked'},
+ {id:11,who:'Ella Hart',st:'',tm:'Fri 17:20',day:'Fri',t:'team',u:0,sj:'Cover for Monday morning',
+  b:'Hey, I\'m at a site visit Monday until 10. Can you keep an eye on the NSW inbox until then?\nThanks!',
+  route:'Message from another account manager.'},
+ {id:12,who:'Connecteam',st:'',tm:'Fri 09:00',day:'Fri',t:'other',u:0,sj:'Weekly summary: 4 shifts not confirmed',
+  b:'Your weekly summary: 4 shifts for next week are not confirmed yet. Open Connecteam to see them.',
+  route:'Automatic email. Archive it if you don\'t need it.'},
+ {id:13,who:'Accounts · Ridgeway Contracting',st:'VIC',tm:'Thu 16:45',day:'Thu',t:'other',u:0,sj:'Remittance advice – invoice 10482',att:['Remittance 10482.pdf'],
+  b:'Please find attached the remittance advice for invoice 10482.\nKind regards',
+  route:'Payment notice. Forward to <a href="invoices.html">Accounts</a> or archive.'},
+];
+let f='all',sel=1,q='';
+const FL={all:m=>!m.done,unread:m=>!m.done&&m.u,done:m=>m.done};
+const pass=m=>(FL[f]?FL[f](m):!m.done&&m.t===f)&&(!q||(m.who+m.sj+m.b+m.route).toLowerCase().includes(q));
+function counts(){document.querySelectorAll('[data-n]').forEach(c=>{const k=c.dataset.n;const n=E.filter(m=>!m.done&&(k==='all'?1:k==='unread'?m.u:m.t===k)).length;c.textContent=k==='all'?E.filter(m=>!m.done&&m.u).length+' new':n||''})}
+function list(){const L=E.filter(pass);if(!L.find(m=>m.id===sel))sel=L[0]?.id;
+  document.getElementById('lst').innerHTML=L.map(m=>`<div class="m${m.u?' unread':''}${m.id===sel?' sel':''}" data-id="${m.id}"><span class="dot"></span><span class="who">${m.who}</span><span class="tm">${m.tm}</span><span class="sj">${m.sj}</span><span class="sn">${m.b.replace(/\n/g,' ')}</span><span class="tg">${m.att?'📎':''}${m.st?`<span class="state ${m.st.toLowerCase()}">${m.st}</span>`:''}<span class="ty t-${m.t}">${TL[m.t]}</span></span></div>`).join('')||'<div class="empty">No emails here ✓</div>';
+  counts();show()}
+function actions(m){const A={request:'<a class="btn primary" href="jobs.html#new">＋ Open booking form (filled from this email)</a><a class="btn" href="jobs.html">See on calendar</a>',
+  update:'<a class="btn primary" href="updates.html">Review the change in Updates →</a>',question:'',team:'',other:''};
+  return (A[m.t]||'')+'<button class="btn" data-a="reply">↩ Reply</button><select class="mini" data-a="move"><option value="">Move to…</option>'+Object.keys(TL).filter(k=>k!==m.t).map(k=>`<option value="${k}">${TL[k]}</option>`).join('')+'</select><button class="btn ghost" data-a="archive">🗄 Archive</button>'}
+function show(){const m=E.find(x=>x.id===sel),rd=document.getElementById('rd');if(!m){rd.innerHTML='<div class="empty">Select an email</div>';return}
+  if(m.u){m.u=0;setTimeout(()=>{counts();const r=document.querySelector('.m.sel');r&&r.classList.remove('unread')},400)}
+  rd.innerHTML=`<div class="row" style="gap:6px"><span class="ty t-${m.t}" style="font-size:11.5px">${TL[m.t]}</span>${m.st?`<span class="state ${m.st.toLowerCase()}">${m.st}</span>`:''}</div>
+   <h2>${m.sj}</h2><div class="hdr">From <b>${m.who}</b> · ${m.day==='Today'?'today':m.day} ${m.tm.replace(/^\w+ /,'')}</div>
+   <div class="email">${m.b}</div>${m.att?`<div class="att">${m.att.map(a=>'<span>📎 '+a+'</span>').join('')}</div>`:''}
+   <div class="route ${m.t}">${{request:'📅',update:'⟳',question:'?',team:'👥',other:'•'}[m.t]} ${m.route}</div>
+   <div class="acts">${actions(m)}</div>
+   <div class="reply" id="reply"><textarea placeholder="Write your reply to ${m.who.split(' · ').pop()}…"></textarea><div class="acts" style="margin-top:8px"><button class="btn primary" type="button">Send</button><button class="btn ghost" data-a="reply">Cancel</button></div></div>`}
+document.getElementById('lst').addEventListener('click',e=>{const r=e.target.closest('.m');if(r){sel=+r.dataset.id;list()}});
+document.getElementById('tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();f=a.dataset.f;document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x===a));list()});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.toLowerCase().trim();list()});
+document.getElementById('rd').addEventListener('click',e=>{const a=e.target.dataset.a;const m=E.find(x=>x.id===sel);
+  if(a==='reply')document.getElementById('reply').classList.toggle('open');
+  if(a==='archive'){m.done=true;list()}});
+document.getElementById('rd').addEventListener('change',e=>{if(e.target.dataset.a==='move'&&e.target.value){E.find(x=>x.id===sel).t=e.target.value;list()}});
+list();
+</script>
+</body></html>

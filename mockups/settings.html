@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6"></head>
+<body data-page="settings">
+<main class="page">
+  <div class="page-head"><div><h1>Settings</h1><p>Admin only. Team access, business rules, integrations and system health.</p></div></div>
+  <div class="grid" style="grid-template-columns:220px minmax(0,1fr)">
+    <div class="card" style="align-self:start"><nav class="nav" style="padding:8px">
+      <div class="nav-section" style="padding-top:4px">Team</div>
+      <a class="active" href="#">People &amp; access</a><a href="#">Roles &amp; landing pages</a>
+      <div class="nav-section">Business</div>
+      <a href="#">Rules</a><a href="#">Pay rates</a><a href="#">Notifications</a>
+      <div class="nav-section">Integrations</div>
+      <a href="#">Connecteam <span class="count hot">!</span></a><a href="#">Asana</a><a href="#">Xero</a><a href="#">Email inboxes</a>
+      <div class="nav-section">System</div>
+      <a href="#">Security</a><a href="#">Who changed what</a><a href="#">Storage</a><a href="#">Speed &amp; health</a>
+    </nav></div>
+
+    <div class="stack">
+      <div class="alert red" style="margin:0">⚠ <span><b>Connecteam:</b> 23 jobs couldn't sync. The API token expires in 3 days.</span><button class="btn sm">Reconnect</button></div>
+      <div class="card">
+        <div class="card-h"><h2>People &amp; access</h2><span class="right"><button class="btn sm primary">＋ Invite</button></span></div>
+        <table>
+          <thead><tr><th>Name</th><th>Role</th><th>States</th><th>Lands on</th><th>Last seen</th></tr></thead>
+          <tbody>
+            <tr><td><div class="row"><span class="avatar sm">A</span><b>Sam</b></div></td><td><span class="chip brand">State Manager</span></td><td><span class="state nsw">NSW</span></td><td>My day</td><td class="faint">now</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--blue)">AA</span><b>Ella Hart</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state nsw">NSW</span></td><td>Inbox</td><td class="faint">5 min</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--amber)">MP</span><b>Grace Lin</b></div></td><td><span class="chip blue">Account Manager</span></td><td><span class="state vic">VIC</span></td><td>Inbox</td><td class="faint">1 h</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--violet)">AM</span><b>Amparo</b></div></td><td><span class="chip violet">Booking Team</span></td><td>All</td><td>Today</td><td class="faint">12 min</td></tr>
+            <tr><td><div class="row"><span class="avatar sm" style="background:var(--green)">AC</span><b>Accounts</b></div></td><td><span class="chip green">Accounts</span></td><td>All</td><td>Timesheets &amp; pay</td><td class="faint">yesterday</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>What each role sees</h2></div>
+        <table style="font-size:12.5px">
+          <thead><tr><th>Page</th><th>Admin</th><th>State Mgr</th><th>Account Mgr</th><th>Booking</th><th>Accounts</th></tr></thead>
+          <tbody>
+            <tr><td>Inbox · Jobs · Today</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>view</td></tr>
+            <tr><td>Crew &amp; roster</td><td>✓</td><td>✓</td><td>view</td><td>✓</td><td>—</td></tr>
+            <tr><td>Timesheets &amp; pay</td><td>✓</td><td>approve</td><td>—</td><td>review</td><td>✓</td></tr>
+            <tr><td>Invoicing</td><td>✓</td><td>view</td><td>view</td><td>—</td><td>✓</td></tr>
+            <tr><td>Clients · Insights</td><td>✓</td><td>✓</td><td>own clients</td><td>—</td><td>✓</td></tr>
+            <tr><td>Settings</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+<template id="note"><b>Settings (replaces the Admin group: 8 tabs)</b>Admin tools move into a normal settings layout. Roles decide what each person can see and do, and which page they land on.</template>
+<script src="assets/shell.js?v=5"></script>
+</body></html>

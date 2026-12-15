@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Home</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/app.css?v=6"></head>
+<body data-page="home">
+<main class="page">
+
+  <div class="page-head" style="align-items:center">
+    <div class="hello"><h1>Good morning</h1><p>Tuesday 15 December · Week of Mon 14 – Sun 20 Dec</p></div>
+    <div class="actions" style="align-items:center;gap:12px">
+      <div class="statesel"><button class="on">All</button><button>NSW<em>106</em></button><button>VIC<em>58</em></button><button>QLD<em>6</em></button></div>
+      <div class="weeknav"><span>‹</span>This week<span>›</span></div>
+    </div>
+  </div>
+
+  <!-- Today's jobs + Needs attention -->
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start;margin-bottom:22px">
+    <div class="card">
+      <div class="card-h" style="border:0;padding-bottom:6px;align-items:flex-start">
+        <div><h2 style="font-size:16px">Today's jobs</h2><div class="muted" style="font-size:12.5px;margin-top:2px">Tuesday 15 Dec · 5 jobs · sorted by start time · all states</div></div>
+        <a class="right link" href="today.html">Open in Booking Team →</a></div>
+      <table class="jt-table">
+        <thead><tr><th>Start</th><th>State</th><th>Client</th><th>Job name</th><th>Connecteam group</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="time num">04:45</td><td><span class="state vic">VIC</span></td><td><b>Value Mart</b><div class="who">Grace Lin</div></td><td>Racking Packup</td><td>Value Mart – Frankston Racking Packup<div class="code">HO-TRS-VIC-1001</div></td><td><span class="pill blue">+3 over</span><div class="who" style="margin-top:6px">Crew 6/3</div></td></tr>
+          <tr><td class="time num">06:15</td><td><span class="state vic">VIC</span></td><td><b>Ridgeway Contracting</b><div class="who">Grace Lin</div></td><td>Pharmacy Plus Sunbury – Metal Fixture Install<div class="flag">⚑ Asana 07:00 vs Connecteam 06:15</div></td><td>Ridgeway Contracting Pty Ltd</td><td><span class="pill green">Ready</span><div class="who" style="margin-top:6px">Crew 2/2</div></td></tr>
+          <tr><td class="time num">06:45</td><td><span class="state nsw">NSW</span></td><td><b>Brightside Displays</b><div class="who">Ella Hart</div></td><td>Bathline</td><td>Brightside · Warehouse</td><td><span class="pill green">Ready</span><div class="who" style="margin-top:6px">Crew 2/2</div></td></tr>
+          <tr><td class="time num">08:30</td><td><span class="state qld">QLD</span></td><td><b>Value Mart</b><div class="who">Ruby Stone</div></td><td>Pimpama · Bin Removal<div class="flag">⚑ No address · Asana 08:00 vs Connecteam 08:30</div></td><td>Value Mart – Pimpama</td><td><span class="pill amber">0/1 confirmed</span><div class="who" style="margin-top:6px">Crew 1/1</div></td></tr>
+          <tr><td class="time">—</td><td><span class="state nsw">NSW</span></td><td><b>(client TBC)</b><div class="who">Ella Hart</div></td><td>Férias Ella<div class="flag">⚑ Location, start time and crew missing</div></td><td style="color:var(--red);font-weight:600">No Connecteam group</td><td><span class="pill red">Not in Connecteam</span><div class="who" style="margin-top:6px">Crew —</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card-b">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:16px">Needs attention</h2><span class="pill red">8 jobs</span></div>
+      <div class="muted" style="font-size:12.5px;margin:2px 0 10px">This week's jobs with an issue, soonest first</div>
+      <div class="attn">
+        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">(client TBC)</span><b>Férias Ella</b><small class="red">Not in Connecteam · location, start time &amp; crew missing</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">Value Mart</span><b>Pimpama · Bin Removal</b><small class="red">No address · start time Asana 08:00 vs Connecteam 08:30 · 0/1 confirmed</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d amber"><em>Today</em>15</span><div class="grow"><span class="cl">Ridgeway Contracting</span><b>Pharmacy Plus Sunbury – Metal Fixture Install</b><small class="amber">Start time Asana 07:00 vs Connecteam 06:15 · shift notes missing</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">Brightside Displays</span><b>Brightside Warehouse – General Labour</b><small class="red">Short 1 crew · 1× Labour, 07:30</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Thu</em>17</span><div class="grow"><span class="cl">Brightside Displays</span><b>J31185 – Aurora 8x3 stage 2</b><small class="red">Short 2 crew · no meeting point</small></div><span class="chev">›</span></a>
+      </div>
+      <a class="link" href="jobs.html" style="display:block;margin-top:10px;font-size:13px">See all 8 in Jobs →</a>
+    </div>
+  </div>
+
+  <!-- Day tabs + filters -->
+  <div class="row" style="margin-bottom:12px">
+    <div class="statesel"><button>Mon <em>14</em></button><button class="on">Tue <em>15</em></button><button>Wed <em>16</em></button><button>Thu <em>17</em></button><button>Fri <em>18</em></button><button>Sat <em>19</em></button><button>Sun <em>20</em></button></div>
+  </div>
+
+  <!-- Asana calendar -->
+  <div class="card">
+    <div class="card-h"><h2 style="font-size:16px">Asana calendar · Tue, 15 Dec (today)</h2><span class="muted" style="font-size:12.5px">5 tasks · 4 done</span></div>
+    <div class="card-b cal">
+      <div>
+        <div class="cal-h nsw">NSW<em>2 jobs</em></div>
+        <div class="tc"><div class="top">(client TBC)<b>—</b></div><div class="name">Férias Ella</div>
+          <div class="am"><span class="avatar xs">AA</span>Ella Hart<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill red">Not in Connecteam</span><span class="pill grey">Crew —</span></div>
+          <div class="flag">⚑ Location, start time and crew missing</div></div>
+        <div class="tc"><div class="top">Brightside Displays<b>06:45</b></div><div class="name">Bathline</div>
+          <div class="am"><span class="avatar xs">AA</span>Ella Hart<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill green">Ready</span><span class="pill grey">Crew 2/2</span><span class="pill green">✓ Address</span><span class="pill green">✓ Shift notes</span></div></div>
+      </div>
+      <div>
+        <div class="cal-h vic">VIC<em>2 jobs</em></div>
+        <div class="tc"><div class="top">Value Mart<b>04:45</b></div><div class="name">Racking Packup</div>
+          <div class="am"><span class="avatar xs">MP</span>Grace Lin<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill blue">+3 over</span><span class="pill grey">Crew 6/3</span><span class="pill green">✓ Address</span><span class="pill green">✓ Shift notes</span></div></div>
+        <div class="tc"><div class="top"><span>Ridgeway Contracting <span class="pill grey" style="padding:1px 6px;font-size:10px">IN</span></span><b>06:15</b></div><div class="name">Pharmacy Plus Sunbury – Metal Fixture Install</div>
+          <div class="am"><span class="avatar xs">MP</span>Grace Lin<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill green">Ready</span><span class="pill grey">Crew 2/2</span><span class="pill green">✓ Address</span><span class="pill red">✕ Shift notes</span></div>
+          <div class="flag">⚑ Asana 07:00 vs Connecteam 06:15</div></div>
+      </div>
+      <div>
+        <div class="cal-h qld">QLD<em>1 job</em></div>
+        <div class="tc"><div class="top">Value Mart<b>08:30</b></div><div class="name">Pimpama · Bin Removal</div>
+          <div class="am"><span class="avatar xs">SZ</span>Ruby Stone</div>
+          <div class="tags"><span class="pill amber">0/1 confirmed</span><span class="pill grey">Crew 1/1</span><span class="pill red">✕ Address</span><span class="pill red">✕ Shift notes</span></div>
+          <div class="flag">⚑ No address · Asana 08:00 vs Connecteam 08:30</div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/shell.js?v=5"></script>
+</body></html>
