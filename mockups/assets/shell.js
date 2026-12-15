@@ -24,9 +24,10 @@
     { id: 'home', label: 'Home', icon: 'home', pages: [
       { id: 'home', label: 'Overview', href: 'home.html' } ]},
     { id: 'am', label: 'Account Manager', icon: 'mail', pages: [
-      { id: 'inbox', label: 'Inbox', href: 'inbox.html', count: 5, group: 'Email' },
-      { id: 'jobs', label: 'Requests calendar', href: 'jobs.html', count: 12, group: 'Email' },
+      { id: 'inbox', label: 'Inbox', href: 'inbox.html', count: 7, group: 'Email' },
+      { id: 'jobs', label: 'Requests', href: 'jobs.html', count: 5, group: 'Email' },
       { id: 'updates', label: 'Updates', href: 'updates.html', count: 6, group: 'Email' },
+      { id: 'missing', label: 'Missing info', href: 'missing.html', count: 10, group: 'Missing info' },
       { id: 'clients', label: 'Clients & rates', href: 'clients.html', group: 'Clients & rates' } ]},
     { id: 'booking', label: 'Booking Team', icon: 'target', pages: [
       { id: 'today', label: 'Today', href: 'today.html', count: 5 },

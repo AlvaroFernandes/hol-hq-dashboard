@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Inbox</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
-<link rel="stylesheet" href="assets/app.css?v=6">
+<link rel="stylesheet" href="assets/app.css?v=7">
 <style>
 .ibar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .ibar .q{flex:1;min-width:220px;max-width:420px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:#fff}
@@ -50,7 +50,7 @@
 <body data-page="inbox">
 <main class="page" style="max-width:none">
   <div class="page-head">
-    <div><h1>Inbox</h1><p>Every email you receive, in one place. Each one is read and sorted for you: new requests go on the <b>Requests calendar</b>, changes to booked jobs go to <b>Updates</b>.</p></div>
+    <div><h1>Inbox</h1><p>Every email you receive, in one place. Each one is read and sorted for you: new requests go to <b>Requests</b>, changes to booked jobs go to <b>Updates</b>.</p></div>
     <div class="actions"><button class="btn">✎ New email</button></div>
   </div>
   <div class="ptabs" id="tabs">
@@ -73,15 +73,21 @@
   </div>
 </main>
 
-<template id="note"><b>Inbox (Account Manager · Email)</b>All the emails the AM receives. Each one gets a type: New request (already placed on the Requests calendar), Update (matched to a booked job, in Updates), Question, Team or Other. If the guess is wrong, change it with "Move to…".</template>
+<template id="note"><b>Inbox (Account Manager · Email)</b>All the emails the AM receives. Each one gets a type: New request (already placed on Requests), Update (matched to a booked job, in Updates), Question, Team or Other. If the guess is wrong, change it with "Move to…".</template>
 
-<script src="assets/shell.js?v=5"></script>
+<script src="assets/shell.js?v=8"></script>
 <script type="text/hq">
 const TL={request:'New request',update:'Update',question:'Question',team:'Team',other:'Other'};
 const E=[
- {id:1,who:'Mia Chen · {{client_northwind}}',st:'NSW',tm:'08:21',day:'Today',t:'request',u:1,sj:'Gift wrapping crew – Victoria\'s Secret tomorrow',
-  b:'Hi team,\nCan we get 1 installer for gift wrapping at Victoria\'s Secret tomorrow (Wed 16), 9am start, 8 hours?\nI\'ll send the store contact shortly.\nThanks, Mia',
-  route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Wed 16 · Urgent'},
+ {id:15,req:'fitout',who:'Projects · {{client_inkwell}}',st:'NSW',tm:'10:12',day:'Today',t:'request',u:1,sj:'Store fitout Parramatta – Friday',
+  b:'Hi team,\nCan we book 2 custom builders for a store fitout in Parramatta this Friday 18th from 7am? Plans to follow.\nThanks',
+  route:'Placed on <a href="jobs.html">Requests</a> · job Fri 18 · not sent to Booking Team yet'},
+ {id:16,req:'stand',who:'Events · {{client_summit}}',st:'NSW',tm:'09:05',day:'Today',t:'request',u:1,sj:'Stand build Thursday – Sydney Showground',
+  b:'Hi,\nWe need 4 custom builders for a stand build at Sydney Showground on Thursday 17th, 6am to 2pm. PM on site will be Sam.\nThanks',
+  route:'Placed on <a href="jobs.html">Requests</a> · job Thu 17 · not sent to Booking Team yet'},
+ {id:1,req:'luxe',who:'Mia Chen · {{client_northwind}}',st:'NSW',tm:'08:21',day:'Today',t:'request',u:1,sj:'Gift wrapping crew – {{brand_luxe}} tomorrow',
+  b:'Hi team,\nCan we get 1 installer for gift wrapping at {{brand_luxe}} tomorrow (Wed 16), 9am start, 8 hours?\nI\'ll send the store contact shortly.\nThanks, Mia',
+  route:'Placed on <a href="jobs.html">Requests</a> · job Wed 16 · Urgent · not sent to Booking Team yet'},
  {id:2,who:'Jason Lee · {{client_brightside}}',st:'NSW',tm:'08:21',day:'Today',t:'update',u:1,sj:'J31185 extra hands',
   b:'Hi,\nFor Thursday night at ICC, can we add 2 labourers from 9pm to help unload? Same meeting point.\nCheers, Jason',
   route:'Matched to <b>HON-24790 · J31185 {{brand_aurora}} 8x3 stage 2</b> · <a href="updates.html">Open in Updates</a>'},
@@ -91,12 +97,15 @@ const E=[
  {id:4,who:'Booking Team',st:'',tm:'07:30',day:'Today',t:'team',u:1,sj:'Thu 17 – still 2 short on J31185',
   b:'Morning,\nWe still have 2 custom builder spots open for {{client_brightside}} Thursday night. Can the client accept a carpenter instead?\nBooking Team',
   route:'From the Booking Team about <b>J31185</b>. Reply here or in the job\'s chat.'},
- {id:5,who:'{{client_crowdline}}',st:'NSW',tm:'Mon 16:10',day:'Mon',t:'request',u:0,sj:'Warehouse labour Saturday',
+ {id:17,req:'carriage',who:'Ops · {{client_pxg}}',st:'NSW',tm:'Mon 12:30',day:'Mon',t:'request',u:0,sj:'Carriageworks bump out – Sunday',
+  b:'Hello,\nFor the Carriageworks event bump out on Sunday 20th we need 6 labourers from 6pm, around 5 hours.\nRegards',
+  route:'Placed on <a href="jobs.html">Requests</a> · job Sun 20 · not sent to Booking Team yet'},
+ {id:5,req:'warehouse',who:'{{client_crowdline}}',st:'NSW',tm:'Mon 16:10',day:'Mon',t:'request',u:0,sj:'Warehouse labour Saturday',
   b:'Hi there,\nWe need 3 labourers at our warehouse this Saturday 19th from 7am, approx 6 hours. Hi-vis and steel caps please.\nThanks',
-  route:'Placed on the <a href="jobs.html">Requests calendar</a> · job Sat 19 · not taken yet'},
- {id:6,who:'Mia Chen · {{client_northwind}}',st:'NSW',tm:'Mon 18:40',day:'Mon',t:'update',u:0,sj:'Tomorrow start time',
-  b:'Hi team,\nCould the installer start at 10:30 instead of 9:00 tomorrow? The store opens later than we thought.\nThanks, Mia',
-  route:'Time change for <b>HON-24802 · Victoria\'s Secret</b> · <a href="updates.html">Open in Updates</a>'},
+  route:'Placed on <a href="jobs.html">Requests</a> · job Sat 19 · not sent to Booking Team yet'},
+ {id:6,who:'Site lead · {{client_ridgeway}}',st:'VIC',tm:'Mon 18:40',day:'Mon',t:'update',u:0,sj:'Tomorrow start time – {{site_pharmacy}}',
+  b:'Hi team,\nCould the crew start at 07:00 instead of 6:15 tomorrow? Centre access opens later than we thought.\nThanks',
+  route:'Time change for <b>HON-24806 · {{site_pharmacy}} Fixture Install</b> · <a href="updates.html">Open in Updates</a>'},
  {id:7,who:'Events team · {{client_expoworks}}',st:'VIC',tm:'Mon 11:15',day:'Mon',t:'update',u:0,sj:'Pop-up bump out moved',
   b:'Hi,\nThe pop-up is staying one extra day, so bump out moves to Monday 21st, 6pm. Same crew please.\nThanks',
   route:'Date change for <b>HON-24768 · Pokémon pop-up OUT</b> · <a href="updates.html">Open in Updates</a>'},
@@ -106,9 +115,12 @@ const E=[
  {id:9,who:'Accounts · {{client_expolink}}',st:'VIC',tm:'Mon 10:02',day:'Mon',t:'question',u:1,sj:'Rates for weekend work in January?',
   b:'Hi,\nWe are planning a few weekend builds in January. Could you send your current Saturday and Sunday rates for custom builders and labourers?\nThanks',
   route:'Question about rates. The client\'s rate card is in <a href="clients.html">Clients & rates</a>.'},
+ {id:14,who:'Site team · {{client_expolink}}',st:'VIC',tm:'Mon 09:30',day:'Mon',t:'update',u:0,sj:'{{event_tennis}} – Friday crew',
+  b:'Hi,\nFor Friday we only need 3 custom builders, not 4. The painter is still needed.\nThanks',
+  route:'Less crew for <b>HON-24780 · {{event_tennis}}</b> · <a href="updates.html">Open in Updates</a>'},
  {id:10,who:'{{client_inkwell}}',st:'NSW',tm:'Fri 14:02',day:'Fri',t:'request',u:0,sj:'{{site_grandstore}} runway room – bump out Monday',
   b:'Hi,\nPlease book 1 PM and 1 labourer for the {{site_grandstore}} runway room bump out on Monday 14th.\nThanks',
-  route:'On the <a href="jobs.html">Requests calendar</a> · Mon 14 · Booked'},
+  route:'Sent to the Booking Team as <b>HON-24741</b> on Fri 11, so it is no longer on Requests.'},
  {id:11,who:'{{staff_ella}}',st:'',tm:'Fri 17:20',day:'Fri',t:'team',u:0,sj:'Cover for Monday morning',
   b:'Hey, I\'m at a site visit Monday until 10. Can you keep an eye on the NSW inbox until then?\nThanks!',
   route:'Message from another account manager.'},
@@ -119,14 +131,14 @@ const E=[
   b:'Please find attached the remittance advice for invoice 10482.\nKind regards',
   route:'Payment notice. Forward to <a href="invoices.html">Accounts</a> or archive.'},
 ];
-let f='all',sel=1,q='';
+let f='all',sel=15,q='';
 const FL={all:m=>!m.done,unread:m=>!m.done&&m.u,done:m=>m.done};
 const pass=m=>(FL[f]?FL[f](m):!m.done&&m.t===f)&&(!q||(m.who+m.sj+m.b+m.route).toLowerCase().includes(q));
 function counts(){document.querySelectorAll('[data-n]').forEach(c=>{const k=c.dataset.n;const n=E.filter(m=>!m.done&&(k==='all'?1:k==='unread'?m.u:m.t===k)).length;c.textContent=k==='all'?E.filter(m=>!m.done&&m.u).length+' new':n||''})}
 function list(){const L=E.filter(pass);if(!L.find(m=>m.id===sel))sel=L[0]?.id;
   document.getElementById('lst').innerHTML=L.map(m=>`<div class="m${m.u?' unread':''}${m.id===sel?' sel':''}" data-id="${m.id}"><span class="dot"></span><span class="who">${m.who}</span><span class="tm">${m.tm}</span><span class="sj">${m.sj}</span><span class="sn">${m.b.replace(/\n/g,' ')}</span><span class="tg">${m.att?'📎':''}${m.st?`<span class="state ${m.st.toLowerCase()}">${m.st}</span>`:''}<span class="ty t-${m.t}">${TL[m.t]}</span></span></div>`).join('')||'<div class="empty">No emails here ✓</div>';
   counts();show()}
-function actions(m){const A={request:'<a class="btn primary" href="jobs.html#new">＋ Open booking form (filled from this email)</a><a class="btn" href="jobs.html">See on calendar</a>',
+function actions(m){const A={request:'<a class="btn primary" href="jobs.html'+(m.req?'#req='+m.req:'#new')+'">＋ Open booking form (filled from this email)</a><a class="btn" href="jobs.html">See on calendar</a>',
   update:'<a class="btn primary" href="updates.html">Review the change in Updates →</a>',question:'',team:'',other:''};
   return (A[m.t]||'')+'<button class="btn" data-a="reply">↩ Reply</button><select class="mini" data-a="move"><option value="">Move to…</option>'+Object.keys(TL).filter(k=>k!==m.t).map(k=>`<option value="${k}">${TL[k]}</option>`).join('')+'</select><button class="btn ghost" data-a="archive">🗄 Archive</button>'}
 function show(){const m=E.find(x=>x.id===sel),rd=document.getElementById('rd');if(!m){rd.innerHTML='<div class="empty">Select an email</div>';return}

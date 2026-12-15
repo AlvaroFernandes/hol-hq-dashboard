@@ -15,7 +15,7 @@ The mockups follow the layout guide (navy sidebar, team areas): the sidebar keep
 | Sidebar area | Sub-pages |
 |---|---|
 | Home | Overview (`home.html`, built from the layout guide) |
-| Account Manager | **Email:** Inbox · Requests calendar (`jobs.html`, + Job page) · Updates (`updates.html`) — **Clients & rates** |
+| Account Manager | **Email:** Inbox · Requests (`jobs.html`, week calendar of new requests + New booking form) · Updates (`updates.html`, same calendar, changes to jobs already created) — **Missing info** (`missing.html`) — **Clients & rates** |
 | Booking Team | Today · Crew & roster |
 | Accounts | Timesheets & pay · Invoicing |
 | Insights | Insights |
