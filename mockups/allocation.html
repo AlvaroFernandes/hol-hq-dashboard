@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Allocation Attention</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=7">
+<style>
+[hidden]{display:none !important}
+main.page{max-width:none}
+.fh{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px;gap:2px}
+.seg2 button{border:0;background:none;padding:5px 10px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg2 button:disabled{opacity:.4;cursor:default}
+.seg2 em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:0 6px;background:#e5e7eb;color:var(--ink-2)}
+.seg2 em.r{background:#fde2e2;color:#b91c1c} .seg2 em.a{background:#ffedd5;color:#b45309}
+.sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;user-select:none;border:1px solid var(--line);border-radius:9px;padding:5px 10px;background:#fff}
+.tgl.on{border-color:var(--ink);color:var(--ink)}
+.dnav{display:flex;gap:6px;align-items:center}
+.dnav input{padding:7px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+.srch{padding:8px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;width:220px}
+/* layout: left = still to book + teams, right = available */
+.al{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr);gap:14px;align-items:start}
+.pane{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.pane-h{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:#fafbfc}
+.pane-h h3{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:7px}
+.pane-h h3 i{width:10px;height:10px;border-radius:50%;display:block}
+.pane-h .r{margin-left:auto;display:flex;gap:6px}
+.pane-b{padding:12px 14px}
+.need{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.need span{font-size:11.5px;text-transform:none;letter-spacing:0;background:#fde2e2;color:#b91c1c;border-radius:6px;padding:2px 8px}
+.jb{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.jb-h{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f7f9ff;border-bottom:1px solid var(--line)}
+.jb-h .s{font-weight:800;color:var(--blue);font-size:15px} .jb-h b{font-size:14px}
+.cnt{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:#fde2e2;color:#b91c1c;white-space:nowrap}
+.slot{padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.slot:last-child{border-bottom:0}
+.slot.sel{background:#fffdf3}
+.sl-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sl-r .ro{font-size:13px;color:var(--ink-2);min-width:150px}
+.sl-r input,.sl-r select{padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px;background:#fff}
+.sl-r input{flex:1;min-width:160px}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.b2{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer;color:var(--ink-2)}
+.b2:hover{border-color:var(--ink-3);color:var(--ink)} .b2.on{border-color:var(--ink);color:var(--ink);background:#f3f4f7}
+.sug{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px}
+.sug .lb{font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.pp{display:inline-flex;align-items:center;gap:7px;border:1px solid #f0d9a8;background:#fffaf0;border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:650;color:#92580a;cursor:pointer}
+.pp:hover{border-color:#d9a441}
+.pp em{font-style:normal;font-size:10.5px;background:#e8f5ec;color:#15803d;border-radius:99px;padding:0 6px;font-weight:700}
+.pp small{font-size:11px;color:var(--ink-3);font-weight:500}
+.rk{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+/* teams */
+.tm{border-bottom:1px solid var(--line);padding:11px 14px}
+.tm:last-child{border-bottom:0}
+.tm-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tm-h .s{font-weight:800;color:var(--blue)} .tm-h b{font-size:13.5px;flex:1;min-width:200px}
+.st{font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.st.ok{background:#dcfce7;color:#15803d} .st.wait{background:#ffedd5;color:#b45309} .st.short{background:#fde2e2;color:#b91c1c} .st.ask{background:#eef3ff;color:#1d4ed8}
+.crew{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cp{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:650}
+.cp.ok{background:#eaf7ef;color:#166534} .cp.wait{background:#fff4e2;color:#92400e} .cp.open{border:1.5px dashed #e0533d;color:#b91c1c;background:#fff}
+.cp small{font-weight:500;opacity:.85}
+.cp .x{cursor:pointer;opacity:.6;font-size:11px} .cp .x:hover{opacity:1}
+.sh{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.sh span{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;color:var(--ink-2)}
+/* available */
+.av{display:grid;grid-template-columns:36px 1fr 96px auto;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line-2)}
+.av:last-child{border-bottom:0}
+.av .i{width:34px;height:34px;border-radius:9px;background:#f1f2f5;display:grid;place-items:center;font-size:12px;font-weight:750;color:var(--ink-2)}
+.av b{font-size:13.5px;display:block} .av small{font-size:11.5px;color:var(--ink-3)}
+.av small .NSW{color:var(--blue);font-weight:700} .av small .VIC{color:var(--amber);font-weight:700} .av small .QLD{color:var(--green);font-weight:700}
+.ld{font-size:11px;color:var(--ink-3)} .ld .bar2{height:5px;border-radius:99px;background:var(--line-2);overflow:hidden;margin-bottom:3px} .ld .bar2 i{display:block;height:100%;background:#a16207}
+.ld.hi .bar2 i{background:#dc2626} .ld.lo .bar2 i{background:#16a34a}
+.av .bk{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;font-weight:650;padding:5px 10px;cursor:pointer}
+.av .bk:hover{border-color:var(--ink)}
+.av .bk.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.avs{max-height:calc(100vh - 250px);overflow:auto}
+.empty{padding:22px;text-align:center;color:var(--ink-3);font-size:13px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+</style></head>
+<body data-page="allocation">
+<main class="page">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Allocation Attention</h1><p>What still needs a name and the teams already put together on the left, who is free on the right. Pick an open spot, then book someone from the suggestions or the available list.</p></div>
+    <div class="actions" style="align-items:center;gap:10px">
+      <input class="srch" id="q" placeholder="Search worker">
+      <div class="dnav"><button class="btn" id="dPrev">◀</button><input type="date" id="dPick" value="2026-12-17"><button class="btn" id="dNext">▶</button><button class="btn" id="dToday">Today</button></div>
+    </div>
+  </div>
+
+  <div class="fh">
+    <span class="lab">Day</span><div class="seg2" id="fDay"></div>
+    <button class="tgl" id="fAct">⚠ Needs action only</button>
+    <span class="sep"></span>
+    <span class="lab">State</span><div class="seg2" id="fSt"></div>
+  </div>
+
+  <div class="al">
+    <div>
+      <div class="pane"><div class="pane-h"><h3><i style="background:#e0533d"></i><span id="tbT">Still to book</span></h3></div><div class="pane-b" id="toBook"></div></div>
+      <div class="pane"><div class="pane-h"><h3><i style="background:#2563eb"></i><span id="tmT">Teams</span></h3><div class="r"><button class="tgl" id="fAtt">⚠ Needs attention <span id="attN"></span></button></div></div><div id="teams"></div></div>
+    </div>
+    <div class="pane"><div class="pane-h"><h3><i style="background:#16a34a"></i><span id="avT">Available</span></h3><div class="r"><button class="tgl" id="fHrs">⚖ Needs hours first</button></div></div><div class="avs" id="avail"></div></div>
+  </div>
+</main>
+<template id="note"><b>Allocation Attention (Booking Team · Crew &amp; roster)</b>Based on the dash’s Allocations (to book · who’s free · who’s where), laid out with the work on the left (still to book, then the teams already booked) and the people who are free on the right. Pick a day and a state; click an open spot to select it, then book a suggested person or anyone from the available list. Best fit / Balanced / Spread the hours change the suggestions. All names are samples.</template>
+<script src="assets/shell.js?v=23"></script>
+<script type="text/hq">
+const todayS='2026-12-15';
+const $=id=>document.getElementById(id);
+const dt=s=>new Date(s+'T00:00');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const DM=s=>{const d=dt(s);return d.toLocaleDateString('en-AU',{weekday:'short'})+' '+d.getDate()};
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const ROLES=['Labour','Labour Experienced','Custom Builder','Custom Builder Experienced','Installer','Team Leader','Project Manager'];
+
+/* people (made up): name, states worked [NSW,VIC,QLD], hours this month, last worked */
+const P=[['Lucas Silva',[98,0,0],171,'11 Dec'],['Ana Costa',[87,8,5],216,'13 Dec'],['Rafael Rocha',[82,0,0],161,'11 Dec'],['Julia Alves',[77,0,0],175,'10 Dec'],['Diego Moura',[64,0,0],133,'01 Dec'],
+ ['Camila Pereira',[64,0,0],125,'13 Dec'],['Pedro Santos',[58,0,0],147,'11 Dec'],['Sofia Lima',[57,0,2],144,'13 Dec'],['Gabriel Barros',[50,0,2],90,'06 Dec'],['Laura Mendes',[48,0,0],183,'11 Dec'],
+ ['Felipe Ramos',[41,0,0],39,'02 Dec'],['Marina Duarte',[38,4,0],120,'12 Dec'],['Bruno Teixeira',[35,0,0],64,'09 Dec'],['Leticia Prado',[30,0,0],152,'13 Dec'],['Mateus Cardoso',[27,0,0],48,'05 Dec'],
+ ['Isabela Freitas',[22,3,0],101,'12 Dec'],['Thiago Ramos',[18,0,0],77,'08 Dec'],['Carolina Nunes',[15,0,0],22,'28 Nov'],['Vinicius Araujo',[0,61,0],158,'13 Dec'],['Beatriz Lopes',[0,44,0],96,'12 Dec'],
+ ['Rodrigo Pires',[0,39,0],131,'11 Dec'],['Fernanda Reis',[0,12,30],88,'10 Dec'],['Gustavo Melo',[0,0,26],70,'13 Dec'],['Natalia Campos',[0,0,19],45,'09 Dec'],['Eduardo Faria',[3,0,0],12,'20 Nov']
+].map((r,i)=>({id:i,name:r[0],w:{NSW:r[1][0],VIC:r[1][1],QLD:r[1][2]},h:r[2],last:r[3],home:r[1][0]?'NSW':r[1][1]?'VIC':'QLD'}));
+const pName=id=>P[id].name;
+
+/* jobs per day: state, client, site, slots [role, start, person id | null, confirmed?] , asked */
+const J=[];let jid=0;
+const job=(d,st,cl,site,slots)=>J.push({id:jid++,d,st,cl,site,slots:slots.map(s=>({role:s[0],t:s[1],p:s[2],ok:s[3]!==false,plan:''}))});
+job('2026-12-14','NSW','{{client_brightside}}','Warehouse',[['Custom Builder Experienced','06:45',0],['Custom Builder Experienced','06:45',null]]);
+job('2026-12-14','NSW','{{client_pxg}}','Carriageworks',[['Labour','07:30',3],['Labour','07:30',null]]);
+job('2026-12-15','NSW','{{client_brightside}}','Warehouse South',[['Labour Experienced','07:15',6]]);
+job('2026-12-15','VIC','{{client_expolink}}','Melbourne Park',[['Custom Builder','08:00',18],['Custom Builder','08:00',19],['Custom Builder','08:00',null]]);
+job('2026-12-16','NSW','{{client_northwind}}','Westfield Parramatta',[['Installer','09:00',2,false],['Installer','09:00',null]]);
+job('2026-12-16','QLD','{{client_valuemart}}','Westfield Chermside',[['Labour','21:00',22],['Labour','21:00',null],['Labour','21:00',null]]);
+job('2026-12-16','NSW','{{client_brightside}}','Warehouse',[['Labour','07:30',5]]);
+job('2026-12-17','NSW','{{client_brightside}}','Warehouse',[['Custom Builder Experienced','06:45',9,false],['Custom Builder','06:45',null]]);
+job('2026-12-17','NSW','{{client_brightside}}','Site fit-out – Canberra',[['Custom Builder Experienced','06:45',1,false]]);
+job('2026-12-17','NSW','{{client_brightside}}','Warehouse South',[['Labour Experienced','07:15',7]]);
+job('2026-12-17','NSW','{{client_brightside}}','ICC Sydney – stage 2',[['Project Manager','20:45',11],['Custom Builder Experienced','20:45',12],['Custom Builder Experienced','20:45',13]]);
+job('2026-12-17','NSW','{{client_summit}}','Sydney Showground',[['Custom Builder','06:00',null],['Custom Builder','06:00',null],['Custom Builder','06:00',14],['Custom Builder','06:00',15,false]]);
+job('2026-12-18','NSW','{{client_eyecatch}}','Martin Place',[['Labour','15:00',16],['Labour','15:00',17],['Labour','15:00',null],['Labour','15:00',null]]);
+job('2026-12-18','VIC','{{client_expolink}}','Melbourne Park',[['Custom Builder','08:00',20],['Custom Builder','08:00',18],['Custom Builder','08:00',19]]);
+job('2026-12-19','NSW','{{client_pxg}}','Carriageworks',[['Labour','07:30',0],['Labour','07:30',4],['Labour','07:30',8],['Labour','07:30',null],['Labour','07:30',null],['Labour','07:30',null]]);
+job('2026-12-19','VIC','{{client_expoworks}}','State Library Victoria',[['Installer','07:00',21,false],['Installer','07:00',null]]);
+job('2026-12-20','NSW','{{client_crowdline}}','Botany warehouse',[['Labour','07:00',10],['Labour','07:00',3]]);
+
+const F={d:'2026-12-17',st:'',act:false,att:false,hrs:false,rank:'bal',q:'',sel:null};
+const open=j=>j.slots.filter(s=>s.p===null);
+const unconf=j=>j.slots.filter(s=>s.p!==null&&!s.ok);
+const dayJobs=(d,skipSt)=>J.filter(j=>j.d===d&&(skipSt||!F.st||j.st===F.st));
+const busy=d=>new Set(J.filter(j=>j.d===d).flatMap(j=>j.slots.map(s=>s.p)).filter(p=>p!==null));
+function weekDays(){const d=dt(F.d),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return [...Array(7)].map((_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return iso(x)})}
+function suggest(j,n){const b=busy(j.d),c=P.filter(p=>!b.has(p.id)&&p.w[j.st]>0);
+  const sc=p=>F.rank==='best'?-p.w[j.st]:F.rank==='spread'?p.h:(p.h/4-p.w[j.st]);return c.sort((a,b)=>sc(a)-sc(b)).slice(0,n)}
+
+function render(){
+  /* day + state chips */
+  $('fDay').innerHTML=weekDays().map(d=>{const js=dayJobs(d),o=js.reduce((a,j)=>a+open(j).length,0),u=js.reduce((a,j)=>a+unconf(j).length,0);
+    return `<button data-d="${d}" class="${d===F.d?'on':''}">${DM(d)}${o?`<em class="r">${o}</em>`:''}${u?`<em class="a">${u}</em>`:''}</button>`}).join('');
+  $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(s=>{const n=dayJobs(F.d,1).filter(j=>!s||j.st===s).length;return `<button data-s="${s}" class="${F.st===s?'on':''}" ${n||!s?'':'disabled'}>${s||'All'}<em>${n}</em></button>`}).join('');
+  $('fAct').classList.toggle('on',F.act);$('fAtt').classList.toggle('on',F.att);$('fHrs').classList.toggle('on',F.hrs);$('dPick').value=F.d;
+  const js=dayJobs(F.d),stl=F.st||'all states';
+  /* still to book */
+  const tb=js.filter(j=>open(j).length);
+  $('tbT').textContent=`Still to book · ${tb.reduce((a,j)=>a+open(j).length,0)} · ${stl}`;
+  const needs={};tb.forEach(j=>open(j).forEach(s=>{const k=s.role+' '+j.st;needs[k]=(needs[k]||0)+1}));
+  $('toBook').innerHTML=tb.length?`<div class="need">Positions needed ${Object.entries(needs).map(([k,n])=>`<span>${n}× ${k}</span>`).join('')}</div>`+tb.map(j=>{const sg=suggest(j,6);
+    return `<div class="jb"><div class="jb-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="cnt">${open(j).length} to book</span></div>
+      ${j.slots.map((s,i)=>s.p!==null?'':`<div class="slot ${F.sel&&F.sel[0]===j.id&&F.sel[1]===i?'sel':''}" data-slot="${j.id}:${i}">
+        <div class="sl-r"><span class="ro">○ ${s.role} · ${s.t}</span><input list="pl" placeholder="✎ plan a name…" data-plan="${j.id}:${i}" value="${esc(s.plan)}"><select data-role="${j.id}:${i}">${ROLES.map(r=>`<option ${r===s.role?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div class="acts"><button class="b2" data-sel="${j.id}:${i}">👥 Who’s free</button><button class="b2" data-t="Saved as a draft">✎ Draft</button><button class="b2" data-pub="${j.id}:${i}">🚀 Publish</button><button class="b2" data-t="Shift opened for anyone to claim in Connecteam">📣 open to claim</button></div>
+        <div class="sug"><span class="lb">💡 Suggested</span>${sg.map((p,k)=>`<span class="pp" data-book="${p.id}" data-to="${j.id}:${i}">${k<5?'⭐ ':''}${p.name}<em>${p.w[j.st]}×</em><small>${p.h}h</small></span>`).join('')}</div></div>`).join('')}
+      <div class="rk" style="padding:0 12px 10px"><button class="b2 ${F.rank==='best'?'on':''}" data-rank="best">🎯 Best fit</button><button class="b2 ${F.rank==='bal'?'on':''}" data-rank="bal">⚖ Balanced</button><button class="b2 ${F.rank==='spread'?'on':''}" data-rank="spread">🤝 Spread the hours</button></div></div>`}).join(''):'<div class="empty">✓ Nothing left to book for this day.</div>';
+  /* teams */
+  const tm=js.filter(j=>j.slots.some(s=>s.p!==null)),att=tm.filter(j=>open(j).length||unconf(j).length);
+  const show=F.att?att:F.act?att:tm;
+  $('tmT').textContent=`Teams · ${tm.length} jobs · ${tm.reduce((a,j)=>a+j.slots.filter(s=>s.p!==null).length,0)} booked · ${stl}`;$('attN').textContent=att.length;
+  $('teams').innerHTML=show.length?show.map(j=>{const b=j.slots.filter(s=>s.p!==null),o=open(j).length,u=unconf(j).length,times=[...new Set(j.slots.map(s=>s.role+' · '+s.t))];
+    const stt=o?`<span class="st short">○ need ${o} more · asked ${j.slots.length}</span>`:u?`<span class="st wait">⏳ ${b.length-u}/${b.length} confirmed</span>`:`<span class="st ok">✓ team locked · ${b.length}/${j.slots.length}</span>`;
+    return `<div class="tm"><div class="tm-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="st ask">👥 asked ${j.slots.length}</span>${stt}<button class="b2" data-copy="${j.id}">⧉ Copy</button></div>
+      <div class="crew">${j.slots.map((s,i)=>s.p!==null?`<span class="cp ${s.ok?'ok':'wait'}">${s.ok?'✓':'—'} ${pName(s.p)} <small>· ${s.role}</small><span class="x" title="Take off this job" data-off="${j.id}:${i}">✕</span></span>`:`<span class="cp open" data-sel="${j.id}:${i}">○ ${s.role}</span>`).join('')}</div>
+      <div class="sh">${times.map(t=>`<span>✎ ${t}</span>`).join('')}</div></div>`}).join(''):`<div class="empty">${F.att?'Nothing needs attention ✓':'No teams yet for this day.'}</div>`;
+  /* available */
+  const b=busy(F.d);let av=P.filter(p=>!b.has(p.id)&&(!F.st||p.w[F.st]>0)&&(!F.q||p.name.toLowerCase().includes(F.q)));
+  av.sort((x,y)=>F.hrs?x.h-y.h:(y.w[F.st||x.home]||0)-(x.w[F.st||y.home]||0));
+  $('avT').textContent=`Available (${av.length})`;
+  const selJ=F.sel?J.find(j=>j.id===F.sel[0]):null;
+  $('avail').innerHTML=av.length?av.map(p=>{const pct=Math.min(100,Math.round(p.h/220*100));
+    return `<div class="av"><span class="i">${p.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</span><div><b>${p.name}</b><small>${['NSW','VIC','QLD'].filter(s=>p.w[s]).map(s=>`<span class="${s}">${s}×${p.w[s]}</span>`).join(' ')} · last ${p.last}</small></div>
+      <div class="ld ${p.h>200?'hi':p.h<60?'lo':''}"><div class="bar2"><i style="width:${pct}%"></i></div>${p.h}h load</div>
+      <div style="display:flex;gap:6px"><button class="bk" data-t="Calling ${p.name} (mockup)">📞</button><button class="bk ${selJ?'go':''}" ${selJ?`data-book="${p.id}" data-to="${F.sel[0]}:${F.sel[1]}"`:'data-t="Pick an open spot on the left first"'}>${selJ?'＋ Book':'＋'}</button></div></div>`}).join(''):'<div class="empty">Nobody free for this filter.</div>';
+  $('pl').innerHTML=av.map(p=>`<option value="${p.name}">`).join('')}
+
+/* events */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-book],[data-sel],[data-off],[data-slot]');if(!t)return;
+  if(t.dataset.d){F.d=t.dataset.d;F.sel=null;render();return}
+  if(t.dataset.s!==undefined&&t.closest('#fSt')){F.st=t.dataset.s;F.sel=null;render();return}
+  if(t.dataset.rank){F.rank=t.dataset.rank;render();return}
+  if(t.dataset.book){const [jj,ii]=t.dataset.to.split(':').map(Number),j=J.find(x=>x.id===jj),s=j.slots[ii];s.p=+t.dataset.book;s.ok=false;F.sel=null;render();toast(pName(s.p)+' booked on '+j.site+' · waiting for their OK');return}
+  if(t.dataset.off){const [jj,ii]=t.dataset.off.split(':').map(Number),j=J.find(x=>x.id===jj),s=j.slots[ii];const n=pName(s.p);s.p=null;s.ok=true;render();toast(n+' taken off · spot is open again');return}
+  if(t.dataset.pub){const [jj,ii]=t.dataset.pub.split(':').map(Number),s=J.find(x=>x.id===jj).slots[ii],p=P.find(x=>x.name===s.plan);if(!p){toast('Plan a name first');return}s.p=p.id;s.ok=false;s.plan='';render();toast('Published to '+p.name+' in Connecteam');return}
+  if(t.dataset.copy){toast('Team list copied');return}
+  if(t.dataset.t){toast(t.dataset.t);return}
+  if(t.dataset.sel){F.sel=t.dataset.sel.split(':').map(Number);render();document.querySelector('.avs').scrollTop=0;toast('Spot selected · book someone from Available');return}
+  if(t.dataset.slot&&!e.target.closest('input,select')){F.sel=t.dataset.slot.split(':').map(Number);render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.role){const [jj,ii]=t.dataset.role.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].role=t.value;render()}
+  if(t.dataset.plan){const [jj,ii]=t.dataset.plan.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].plan=t.value}
+  if(t.id==='dPick'&&t.value){F.d=t.value;F.sel=null;render()}});
+$('fAct').onclick=()=>{F.act=!F.act;render()};$('fAtt').onclick=()=>{F.att=!F.att;render()};$('fHrs').onclick=()=>{F.hrs=!F.hrs;render()};
+$('dPrev').onclick=()=>{F.d=addD(F.d,-1);F.sel=null;render()};$('dNext').onclick=()=>{F.d=addD(F.d,1);F.sel=null;render()};$('dToday').onclick=()=>{F.d=todayS;F.sel=null;render()};
+$('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
+document.body.insertAdjacentHTML('beforeend','<datalist id="pl"></datalist>');
+render();
+</script>
+</body></html>

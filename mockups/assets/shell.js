@@ -38,7 +38,9 @@
     { id: 'booking', label: 'Booking Team', icon: 'target', href: 'board.html', pages: [
       { id: 'board', label: 'Board', href: 'board.html', count: 13, group: 'Board' },
       { id: 'today', label: 'Today', href: 'today.html', count: 5, group: 'Today' },
-      { id: 'jobdetail', label: 'Job Detail', href: 'jobdetail.html', group: 'Crew & roster' } ]},
+      { id: 'jobdetail', label: 'Job Detail', href: 'jobdetail.html', group: 'Crew & roster' },
+      { id: 'allocation', label: 'Allocation Attention', href: 'allocation.html', group: 'Crew & roster' },
+      { id: 'btcapacity', label: 'Crew capacity', href: 'bt-capacity.html', group: 'Crew & roster' } ]},
     { id: 'accounts', label: 'Accounts', icon: 'dollar', pages: [
       { id: 'money', label: 'Timesheets & pay', href: 'money.html', count: 7 },
       { id: 'invoices', label: 'Invoicing', href: 'invoices.html', count: 9 } ]},
