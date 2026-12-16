@@ -434,7 +434,7 @@ function openMsg(j,i){const c=j.crew[i];MSG={j,c};document.querySelector('.mf .f
 function closeMsg(){$('mScrim').hidden=true;$('mdl').hidden=true;MSG=null}
 $('mX').onclick=closeMsg;$('mCancel').onclick=closeMsg;$('mScrim').onclick=()=>{closeMsg();closeFix()};
 let FIX=null,FX=[];
-const XK={travel:['🚗','Travel time',1],meal:['🍽','Meal allowance',0],ot:['⏰','Overtime',1],park:['🅿️','Parking',2]};
+const XK={travel:['🚗','Travel time',1],meal:['🍽','Meal allowance',1],ot:['⏰','Overtime',1],park:['🅿️','Parking',2]};
 const hrs=(a,b)=>a&&b?((mins(b)-mins(a))/60).toFixed(2)+' h':'';
 /* times go to Connecteam: no two sessions may overlap, and each must end after it starts */
 function fxCheck(){const S=[{n:'Work',s:$('fcIn').value,e:$('fcOut').value,el:$('fcIn').closest('.fcr')}];
@@ -450,7 +450,7 @@ function fxRows(){const L=FIX&&FIX.c[10]!==false;$('fcXs').innerHTML=FX.map((x,i
   return `<div class="fcr fxr"><span class="fxl">${ic} ${lb}</span>${t===1?se:t===2?se+amt:amt}<button class="x" data-xr="${i}" ${L?'disabled':''} title="Remove">✕</button></div>`}).join('');
   document.querySelectorAll('#fcAdd [data-xa]').forEach(b=>b.disabled=L);fxCheck()}
 $('fcm').addEventListener('click',e=>{const a=e.target.closest('[data-xa]'),r=e.target.closest('[data-xr]');
-  if(a&&!a.disabled){const k=a.dataset.xa,last=FX.filter(x=>x.e).map(x=>x.e).sort().pop()||$('fcOut').value;FX.push(k==='meal'?{k}:{k,s:last,e:last?addMin(last,60):''});fxRows()}
+  if(a&&!a.disabled){const k=a.dataset.xa,last=FX.filter(x=>x.e).map(x=>x.e).sort().pop()||$('fcOut').value;FX.push({k,s:last,e:last?addMin(last,60):''});fxRows()}
   if(r&&!r.disabled){FX.splice(+r.dataset.xr,1);fxRows()}});
 $('fcm').addEventListener('input',e=>{const t=e.target.closest('[data-xi]');if(t){FX[+t.dataset.xi][t.dataset.xf]=t.value;if(t.dataset.xf!=='a'){const h=t.closest('.fxr').querySelector('.hrs');const x=FX[+t.dataset.xi];h.textContent=hrs(x.s,x.e)}}fxCheck()});
 function openFix(j,k){const c=j.crew[k],tr=[...document.querySelectorAll('.tst tbody tr')].find(r=>r.querySelector(`[data-fix="${j.id}|${k}"]`)),cells=tr?tr.children:null;
