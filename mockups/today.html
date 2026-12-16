@@ -171,7 +171,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const TODAY='2026-12-15';
 const addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const lab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-new Date(TODAY+'T00:00'))/864e5);return (n===0?'Today · ':n===1?'Tomorrow · ':'')+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
+const lab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-new Date(TODAY+'T00:00'))/864e5);return (n===0?'Today · ':n===1?'Tomorrow · ':n===-1?'Yesterday · ':'')+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
 const ddmm=s=>s.slice(8,10)+'.'+s.slice(5,7);
 const BT=['{{me_first}}','{{staff_ella}}','{{staff_grace}}'].map(x=>HQ.fill(x));
 const ME=BT[0];
@@ -204,16 +204,19 @@ const TABS={
   checkin:{t:'Group Check · Check-in',s:'Today’s jobs: who has checked in on Connecteam, and the check-ins still to send.',
     show:[['','All jobs'],['nosend','Check-in not sent'],['skip','No check-in 🚫']],rs:'📍 Check-in run sheet',k:'',
     th:'<th style="width:28px"></th><th>Start</th><th>Chat group</th><th>Checked in · CT</th><th>Check-in</th>'},
-  ts:{t:'Group Check · Timesheet',s:'Check each job’s timesheet was added to the Drive and that the information is right. If it’s missing, chase it in the job’s Connecteam group.',
+  ts:{t:'Group Check · Timesheet',s:'Finished jobs: check each job’s timesheet was added to the Drive and that the information is right. If it’s missing, chase it in the job’s Connecteam group.',
     show:[['','All jobs'],['nodrive','Not in Drive'],['nocheck','Not checked yet']],rs:'🧾 Timesheets',k:'',
     th:'<th style="width:28px"></th><th>Shift</th><th>Job</th><th>In the Drive?</th><th>Checked?</th><th>Chase</th>'}}[TAB];
 /* Check-in looks at TODAY's jobs: groups made and check-ins sent yesterday; who has checked in comes from Connecteam (now 09:45) */
 const NOW='09:45',CIM={2:[0],5:[1]};   /* job → crew who haven't checked in */
 if(TAB==='checkin'){for(let k=J.length-1;k>=0;k--)if(J[k].d===TODAY)J.splice(k,1);J.filter(j=>j.d===addD(TODAY,1)).forEach((j,i)=>J.push({...j,id:100+i,d:TODAY,grp:!/Bathroom/.test(j.job),sent:(j.t<=NOW||j.t==='20:45')&&!/Bathroom/.test(j.job),skip:j.t==='20:45',files:[],req:'',
   crew:j.crew.map((c,k)=>{const late=j.t>NOW,miss=(CIM[i+1]||[]).includes(k);return [c[0],c[1],c[2],c[3],c[2]!=='c'||late||miss?'':addMin(j.t,-12+k*3)]})}))}
+/* Timesheet looks at YESTERDAY's jobs: all finished, chat groups already made */
+if(TAB==='ts'){const Y=addD(TODAY,-1),DR={1:[1,1],3:[1,0],4:[1,1],5:[1,0]};for(let k=J.length-1;k>=0;k--)if(J[k].d===Y)J.splice(k,1);
+  J.filter(j=>j.d===addD(TODAY,1)).forEach((j,i)=>{const d=DR[i]||[0,0];J.push({...j,id:200+i,d:Y,grp:i!==6,sent:true,files:[],req:'',tsBack:!!d[0],tsRead:!!d[1],tsSent:'',chased:i===2?'08:10':'',crew:j.crew.map(c=>[...c])})})}
 function addMin(t,m){let [h,x]=t.split(':').map(Number);x+=h*60+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
 const cin=j=>j.crew.filter(c=>c[4]).length;
-const F={ts:0,d:TAB==='checkin'?TODAY:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
+const F={ts:0,d:TAB==='checkin'?TODAY:TAB==='ts'?addD(TODAY,-1):addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
 const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
 function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||HQST.ok(F.st,j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
 function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nofiles'?fpend(j)>0:F.show==='nosend'?(TAB==='chat'?j.grp:true)&&!j.sent&&!j.skip:F.show==='skip'?j.skip:F.show==='nodrive'?!j.tsBack:F.show==='nocheck'?j.tsBack&&!j.tsRead:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
@@ -395,8 +398,8 @@ $('tb').addEventListener('keydown',e=>{const i=e.target.closest('[data-cmi]');if
 $('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){F.st=HQST.toggle(b.dataset.v);render()}});
 $('fShow').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.show=b.dataset.v;render()}});
 document.querySelector('.dnav').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){F.d=addD(F.d,+b.dataset.d);F.open=0;render()}});
-$('tmr').textContent=TAB==='checkin'?'Today':'Tomorrow';
-$('tmr').onclick=()=>{F.d=TAB==='checkin'?TODAY:addD(TODAY,1);F.open=0;render()};
+$('tmr').textContent=TAB==='checkin'?'Today':TAB==='ts'?'Yesterday':'Tomorrow';
+$('tmr').onclick=()=>{F.d=TAB==='checkin'?TODAY:TAB==='ts'?addD(TODAY,-1):addD(TODAY,1);F.open=0;render()};
 $('copy').onclick=()=>toast('Check-in list copied: '+list().length+' jobs (mockup)');
 /* message one person on Connecteam */
 let MSG=null;
