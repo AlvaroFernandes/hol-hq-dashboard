@@ -107,7 +107,7 @@ body.dr-open .scrim{opacity:1;pointer-events:auto} body.dr-open .drawer{transfor
 </main>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" aria-label="Task"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -132,8 +132,8 @@ T.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
 const name=x=>`${x.t} – ${HQ.fill(x.cl).toUpperCase()} ${x.st} – ${x.site} – ${x.io} – ${x.crew}`;
 
 const STC={NSW:'#6d8fe0',VIC:'#e3a33c',QLD:'#4caf6e',WA:'#9b7ce6'};
-const F={st:HQST.get(),ty:'',v:'month',d:todayS,st:'',q:'',done:true,open:{}};
-function match(x){return (!F.st.length||F.st.includes(x.st))&&(!F.ty||x.ty===F.ty)&&(F.done||!x.done)&&(!F.q||name(x).toLowerCase().includes(F.q)||x.hon.toLowerCase().includes(F.q))}
+const F={st:HQST.get(),ty:'',v:'month',d:todayS,q:'',done:true,open:{}};
+function match(x){return HQST.ok(F.st,x.st)&&(!F.ty||x.ty===F.ty)&&(F.done||!x.done)&&(!F.q||name(x).toLowerCase().includes(F.q)||x.hon.toLowerCase().includes(F.q))}
 function days(){const a=dt(F.d);let s,e;
   if(F.v==='month'){s=new Date(a.getFullYear(),a.getMonth(),1);e=new Date(a.getFullYear(),a.getMonth()+1,0)}else{s=new Date(a);e=new Date(a)}
   s.setDate(s.getDate()-((s.getDay()+6)%7));e.setDate(e.getDate()+(6-(e.getDay()+6)%7));const L=[];for(const x=new Date(s);x<=e;x.setDate(x.getDate()+1))L.push(iso(x));return L}
@@ -142,8 +142,8 @@ function render(){const L=days(),a=dt(F.d),mo=a.getMonth();
   $('tLab').textContent=F.v==='month'?a.toLocaleDateString('en-AU',{month:'long',year:'numeric'}):(()=>{const s=dt(L[0]),e=dt(L[6]);return s.getDate()+' – '+e.getDate()+' '+e.toLocaleDateString('en-AU',{month:'short',year:'numeric'})})();
   $('fView').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.v));
   const inView=T.filter(x=>x.d>=L[0]&&x.d<=L[L.length-1]&&(F.done||!x.done));
-  $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(s=>{const k=inView.filter(x=>(!s||x.st===s)&&(!F.ty||x.ty===F.ty)).length;const on=s?F.st.includes(s):!F.st.length;return `<button data-s="${s}" class="${on?'on':''}" ${k||!s||on?'':'disabled'} title="${s?'Click to add or remove '+s+' (you can pick more than one)':'All states'}">${s?`<i style="background:${STC[s]}"></i>`:''}${s||'All'}<em>${k}</em></button>`}).join('');
-  $('fTy').innerHTML=['','Expo','Shopfitting'].map(t=>`<button data-ty="${t}" class="${F.ty===t?'on':''}">${t||'All types'}<em>${inView.filter(x=>(!t||x.ty===t)&&(!F.st.length||F.st.includes(x.st))).length}</em></button>`).join('');
+  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(s=>{const k=inView.filter(x=>(!s||HQST.is(s,x.st))&&(!F.ty||x.ty===F.ty)).length;const on=s?F.st.includes(s):!F.st.length;return `<button data-s="${s}" class="${on?'on':''}" ${k||!s||on?'':'disabled'} title="${s?'Click to add or remove '+s+' (you can pick more than one)':'All states'}">${s?`<i style="background:${STC[s]}"></i>`:''}${s||'All'}<em>${k}</em></button>`}).join('');
+  $('fTy').innerHTML=['','Expo','Shopfitting'].map(t=>`<button data-ty="${t}" class="${F.ty===t?'on':''}">${t||'All types'}<em>${inView.filter(x=>(!t||x.ty===t)&&HQST.ok(F.st,x.st)).length}</em></button>`).join('');
   $('fDone').checked=F.done;$('fClr').hidden=!(F.st.length||F.ty||F.q||!F.done);
   { const shown=inView.filter(match).length;$('cnt').textContent=`${shown} task${shown===1?'':'s'}${F.st.length||F.ty||F.q?' match':''}`; }
   const max=F.v==='month'?4:99;

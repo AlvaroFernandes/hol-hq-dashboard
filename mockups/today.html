@@ -117,7 +117,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
     <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Who’s in it</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -151,27 +151,26 @@ const J=[
 
 const F={d:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
 const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
-function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||!F.st.length||F.st.includes(j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
+function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||HQST.ok(F.st,j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
 function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nosend'?j.grp&&!j.sent&&!j.skip:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
 const ok=j=>j.crew.filter(c=>c[2]!=='d').length,cf=j=>j.crew.filter(c=>c[2]==='c').length,open=j=>Math.max(0,j.ask-ok(j));
-const STC={NSW:'#2f5bd3',VIC:'#b07d1c',QLD:'#3f9a5e',WA:'#7c3aed'};
+const STC={NSW:'#2f5bd3',VIC:'#b07d1c',QLD:'#3f9a5e',Other:'#7c3aed'};
 const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
 function render(){
   $('dLab').textContent=lab(F.d);
   const B=base();
-  $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(v=>{const n=base('st').filter(j=>!v||j.st===v).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
+  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>{const n=base('st').filter(j=>!v||HQST.is(v,j.st)).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
   $('fShow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.show));
   const noG=B.filter(j=>!j.grp),tk=B.filter(j=>j.tick&&!j.grp),toSend=B.filter(j=>j.grp&&!j.sent&&!j.skip);
   $('acts').innerHTML=`<button class="ab blue" data-a="all" ${noG.length?'':'disabled'}>💬 Create chat groups for all jobs <em>${noG.length}</em></button>
     <button class="ab sand" data-a="ticked" ${tk.length?'':'disabled'}>💬 Create the ticked groups <em>${tk.length}</em></button>
-    <button class="ab line" data-a="tick" ${noG.length?'':'disabled'}>☑ tick all ${noG.length} without a group</button>
     <button class="ab gold" data-a="send" ${toSend.length?'':'disabled'}>🚚 Send check-in to all groups <em>${toSend.length}</em></button>`;
   const ppl=B.reduce((a,j)=>a+ok(j),0),conf=B.reduce((a,j)=>a+cf(j),0),op=B.reduce((a,j)=>a+open(j),0),cls=new Set(B.map(j=>j.client)).size,sts=[...new Set(B.map(j=>j.st))];
   $('dnSum').textContent=`· ${B.length} job${B.length===1?'':'s'} · ${cls} client${cls===1?'':'s'} · ${ppl} people · ${conf} confirmed`;
   $('kpis').innerHTML=`<div class="kb"><small>Jobs</small><b>${B.length}</b><span>${sts.length} state${sts.length===1?'':'s'}</span></div><div class="kb"><small>Clients</small><b>${cls}</b></div><div class="kb"><small>People</small><b>${ppl}</b></div>
     <div class="kb"><small>Confirmed</small><b style="color:#b07d1c">${conf}<i> / ${ppl}</i></b><div class="bar"><i style="width:${ppl?conf/ppl*100:0}%"></i></div></div>
     <div class="kb"><small>Open spots</small><b style="color:${op?'#b91c1c':'#15803d'}">${op}</b><span>${op?'to fill before the shift':'none'}</span></div>`;
-  $('stc').innerHTML=['NSW','VIC','QLD','WA'].filter(s=>sts.includes(s)).map(s=>{const L=B.filter(j=>j.st===s),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
+  $('stc').innerHTML=['NSW','VIC','QLD','Other'].filter(s=>B.some(j=>HQST.is(s,j.st))).map(s=>{const L=B.filter(j=>HQST.is(s,j.st)),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
     return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar" style="margin-bottom:2px"><i style="width:${p?c/p*100:0}%"></i></div></div>`}).join('');
   const L=list();
   $('rsT').textContent='📋 Check-in run sheet — '+lab(F.d).split(' · ')[0];
@@ -219,7 +218,6 @@ document.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('[data-a]');if(a){if(a.disabled)return;const B=base();
     if(a.dataset.a==='all'){const n=B.filter(j=>!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} chat groups created`)}
     if(a.dataset.a==='ticked'){const n=B.filter(j=>j.tick&&!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} ticked groups created`)}
-    if(a.dataset.a==='tick')B.filter(j=>!j.grp).forEach(j=>j.tick=true);
     if(a.dataset.a==='send'){const n=B.filter(j=>j.grp&&!j.sent&&!j.skip);n.forEach(j=>j.sent=true);toast(`🚚 Check-in sent to ${n.length} group${n.length===1?'':'s'}`)}
     render();return}
   if(!t.closest('#tb'))return;

@@ -306,7 +306,7 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
     <div><h1>Requests</h1></div>
     <div class="actions" style="align-items:center;gap:12px">
       <div class="statesel"><button class="on">My requests</button><button>All AMs</button></div>
-      <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button></div>
+      <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button><button data-st="Other">Other<em></em></button></div>
       <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
       <button class="btn primary" style="padding:10px 16px" onclick="newBooking()">＋ New booking</button>
     </div>
@@ -939,8 +939,8 @@ function rbCard(x,i){const r=x.r,v=r.v,n=rbName(r),jd=rbDays(rbToday,v.d1),jc=jd
     <div class="rb-ft"><span class="rb-jd">Job ${rbRel(v.d1)} ▶ ${v.s1||'TBC'}</span><span class="rb-rcv" title="${r.src==='manual'?'Saved':'Email received'}">${r.src==='manual'?'✎':'✉'} ${r.at.slice(11,16)}</span></div></div>`}
 RB.w='2026-12-09';   // first day shown: the week always ends today
 const rbIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function rbRender(){const all=rbList(),L=all.filter(x=>!RB.st.length||RB.st.includes(x.r.state));
-  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st?RB.st.includes(b.dataset.st):!RB.st.length);b.title=b.dataset.st?'Click to add or remove '+b.dataset.st+' (you can pick more than one)':'All states';b.querySelector('em').textContent=b.dataset.st?all.filter(x=>x.r.state===b.dataset.st).length:all.length});
+function rbRender(){const all=rbList(),L=all.filter(x=>HQST.ok(RB.st,x.r.state));
+  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st?RB.st.includes(b.dataset.st):!RB.st.length);b.title=b.dataset.st?'Click to add or remove '+b.dataset.st+' (you can pick more than one)':'All states';b.querySelector('em').textContent=b.dataset.st?all.filter(x=>HQST.is(b.dataset.st,x.r.state)).length:all.length});
   document.querySelectorAll('#orderSeg button').forEach(b=>b.classList.toggle('on',b.dataset.o===RB.o));
   const wk=[...Array(7)].map((_,i)=>{const d=rbD(RB.w);d.setDate(d.getDate()+i);return d});
   const M=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
@@ -1093,5 +1093,5 @@ if(location.hash.startsWith('#quote=')){try{const qd=JSON.parse(sessionStorage.g
   document.getElementById('fromReq').textContent='$ Filled from accepted quote '+qd.no+'. Check the fields, add the crew, PM, contact and meeting point, then send to the Booking Team.';}}catch(e){}}
 if(location.hash.startsWith('#edit='))openEdit(decodeURIComponent(location.hash.slice(6)));
 </script>
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 </body></html>

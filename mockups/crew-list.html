@@ -95,7 +95,7 @@ body.dr-open .scrim{opacity:1;pointer-events:auto} body.dr-open .drawer{transfor
 <div class="scrim" onclick="closeDr()"></div>
 <aside class="drawer" aria-label="Crew member"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
 
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -121,7 +121,7 @@ for(let i=0;i<214;i++){let n;do{n=pick(FN)+' '+pick(LN)}while(used.has(n));used.
     email:rnd()<.18?'':n.toLowerCase().replace(' ','.')+'@example.com',roles,last,daysAgo,shifts,joined,
     hrs:Math.round(shifts*7.4),col:COL[i%COL.length],type:rnd()<.04?'admin':'user',rating:arch?0:Math.round((3.4+rnd()*1.6)*10)/10})}
 /* top 20 per state = most shifts among active people */
-const TOP=new Set();['NSW','VIC','QLD','WA'].forEach(s=>C.filter(c=>c.st===s&&c.status==='active').sort((a,b)=>b.shifts-a.shifts).slice(0,20).forEach(c=>TOP.add(c.id)));
+const TOP=new Set();['NSW','VIC','QLD','Other'].forEach(s=>C.filter(c=>HQST.is(s,c.st)&&c.status==='active').sort((a,b)=>b.shifts-a.shifts).slice(0,20).forEach(c=>TOP.add(c.id)));
 /* archive review = active but no shift in 90+ days */
 const REV=c=>c.status==='active'&&c.daysAgo>=90;
 
@@ -134,17 +134,17 @@ const PER=40;
 const COLS=[['name','Name'],['st','State'],['phone','Phone'],['email','Email'],['status','Status']];
 function match(c,skip){
   if(F.q){const t=(c.name+' '+c.phone.replace(/\s/g,'')+' '+c.phone+' '+c.email).toLowerCase();if(!t.includes(F.q))return false}
-  if(skip!=='st'&&F.st.length&&!F.st.includes(c.st||'—'))return false;
+  if(skip!=='st'&&!HQST.ok(F.st,c.st))return false;
   if(skip!=='stat'&&F.stat&&c.status!==F.stat)return false;
   if(F.show==='top'&&!TOP.has(c.id))return false;
   if(F.show==='rev'&&!REV(c))return false;
   return true}
 function render(){
   const act=C.filter(c=>c.status==='active');
-  $('kpis').innerHTML=[['Active crew',act.length,'in Connecteam'],['NSW',act.filter(c=>c.st==='NSW').length,'active'],['VIC',act.filter(c=>c.st==='VIC').length,'active'],['QLD / WA',act.filter(c=>c.st==='QLD'||c.st==='WA').length,'active'],['To review',C.filter(REV).length,'no shift in 90+ days']]
+  $('kpis').innerHTML=[['Active crew',act.length,'in Connecteam'],['NSW',act.filter(c=>c.st==='NSW').length,'active'],['VIC',act.filter(c=>c.st==='VIC').length,'active'],['QLD / Other',act.filter(c=>c.st==='QLD'||HQST.is('Other',c.st)).length,'active'],['To review',C.filter(REV).length,'no shift in 90+ days']]
     .map(([l,n,s])=>`<div class="kpi"><small>${l}</small><b>${n}</b> <span>${s}</span></div>`).join('');
-  $('fSt').innerHTML=['','NSW','VIC','QLD','WA','—'].map(v=>{const n=C.filter(c=>match(c,'st')&&(!v||(c.st||'—')===v)).length,on=v?F.st.includes(v):!F.st.length;
-    return `<button data-v="${v}" class="${on?'on':''}" title="${v?'Click to add or remove '+(v==='—'?'No state':v)+' (you can pick more than one)':'All states'}">${v===''?'All':v==='—'?'No state':v}<em>${n}</em></button>`}).join('');
+  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>{const n=C.filter(c=>match(c,'st')&&(!v||HQST.is(v,c.st))).length,on=v?F.st.includes(v):!F.st.length;
+    return `<button data-v="${v}" class="${on?'on':''}" title="${v?'Click to add or remove '+v+(v==='Other'?' (any other state, or no state set)':'')+' (you can pick more than one)':'All states'}">${v===''?'All':v}<em>${n}</em></button>`}).join('');
   $('fStat').innerHTML=[['active','Active'],['archived','Archived'],['','All']].map(([v,l])=>`<button data-v="${v}" class="${F.stat===v?'on':''}">${l}<em>${C.filter(c=>match(c,'stat')&&(!v||c.status===v)).length}</em></button>`).join('');
   $('fShow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.show));
   $('thr').innerHTML=COLS.map(([k,l,ns])=>`<th class="${ns?'ns':''}" data-s="${ns?'':k}">${l}${F.sort===k?`<span class="ar">${F.dir>0?'↑':'↓'}</span>`:''}</th>`).join('');

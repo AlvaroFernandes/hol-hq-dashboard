@@ -159,8 +159,13 @@
 
 /* ---- state filter that can hold more than one state; every page shares the same choice ---- */
 window.HQST=(function(){const K='hq-states';
-  const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return []}};
+  const MAIN=['NSW','VIC','QLD'];
+  const norm=a=>[...new Set(a.map(v=>MAIN.includes(v)?v:'Other'))];   /* WA, NT, … and old 'OTHER' all count as Other */
+  const get=()=>{try{return norm(JSON.parse(localStorage.getItem(K)||'[]'))}catch(e){return []}};
   const save=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
   return {get,save,
     toggle(v){let a=get();if(!v)a=[];else a=a.includes(v)?a.filter(x=>x!==v):[...a,v];save(a);return a},
-    label(a,none){return a.length?a.join(' + '):(none||'all states')}}})();
+    label(a,none){return a.length?a.join(' + '):(none||'all states')},
+    LIST:['','NSW','VIC','QLD','Other'],
+    is(v,st){return v==='Other'?!MAIN.includes(st):st===v},          /* does a job in state st belong to button v */
+    ok(a,st){return !a.length||a.some(v=>v==='Other'?!MAIN.includes(st):st===v)}}})();

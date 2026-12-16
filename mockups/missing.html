@@ -67,7 +67,7 @@ body.dr-open .drawer{transform:none}
     <div class="actions" style="align-items:center;gap:12px">
       <div class="statesel"><button class="on">My jobs</button><button>All AMs</button></div>
       <select class="csel" id="cF" aria-label="Filter by client"></select>
-      <div class="statesel" id="stF"><button class="on" data-st="">All</button><button data-st="NSW">NSW</button><button data-st="VIC">VIC</button><button data-st="QLD">QLD</button></div>
+      <div class="statesel" id="stF"><button class="on" data-st="">All</button><button data-st="NSW">NSW</button><button data-st="VIC">VIC</button><button data-st="QLD">QLD</button><button data-st="Other">Other</button></div>
       <div class="statesel" id="askF"><button class="on" data-a="">Everything</button><button data-a="no">Not asked yet</button></div>
     </div>
   </div>
@@ -99,7 +99,7 @@ body.dr-open .drawer{transform:none}
 <div class="scrim" onclick="closeDr()"></div>
 <aside class="drawer" aria-label="Missing info"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 // What can be missing on a job. w = needed to work (crew), i = needed to invoice
 const K={plans:['Plans','w'],po:['PO number','i'],address:['Address','w'],meet:['Meeting point','w'],contact:['On-site contact','w'],pm:['PM','w'],finish:['Finish time','w'],induction:['Induction docs','w'],access:['Parking / access','w']};
@@ -119,7 +119,7 @@ const J=[
 ];
 const TODAY=15;
 let fK='',fS=HQST.get(),fA='',fC='';
-const stOk=j=>!fS.length||fS.includes(j.st);
+const stOk=j=>HQST.ok(fS,j.st);
 const when=d=>d===TODAY?'Today':d===TODAY+1?'Tomorrow':DAY[((d-14)%7+7)%7+1];
 const urg=d=>d-TODAY<=1?'red':d-TODAY<=5?'amber':'';
 const chipCls=(k,d)=>K[k][1]==='i'?'violet':urg(d)==='red'?'red':'amber';

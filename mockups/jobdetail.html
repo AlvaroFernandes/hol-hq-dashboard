@@ -175,7 +175,7 @@ tr.open td{color:var(--ink-3);font-style:italic}
 <datalist id="crewList"></datalist>
 <aside class="drawer" aria-label="Job detail"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
 
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -262,12 +262,12 @@ const wkDays=()=>[...Array(7)].map((_,i)=>addD(V.wk,i));
 function inWeek(ev){const w=wkDays();return ev.days.some(d=>d.d>=w[0]&&d.d<=w[6])}
 function match(ev,skip){if(!inWeek(ev))return false;
   if(V.q){const t=(ev.event+' '+HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
-  if(skip!=='st'&&V.st.length&&!V.st.includes(ev.state))return false;
+  if(skip!=='st'&&!HQST.ok(V.st,ev.state))return false;
   if(skip!=='bk'&&V.bk&&evState(ev)!==V.bk)return false;return true}
 function header(){const w=wkDays();
   $('fBy').innerHTML=[['client','🏢 Client'],['event','🎪 Event'],['crew','👷 Crew member']].map(([v,l])=>`<button data-v="${v}" class="${V.view===v?'on':''}">${l}</button>`).join('');$('wkLab').textContent=DM(w[0])+' – '+DM(w[6]);
-  const sc=s=>EV.filter(e=>match(e,'st')&&(!s||e.state===s)).length;
-  $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['WA','WA']].map(([v,l])=>`<button data-v="${v}" class="${(v?V.st.includes(v):!V.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${l}<em>${sc(v)}</em></button>`).join('');
+  const sc=s=>EV.filter(e=>match(e,'st')&&(!s||HQST.is(s,e.state))).length;
+  $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['Other','Other']].map(([v,l])=>`<button data-v="${v}" class="${(v?V.st.includes(v):!V.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${l}<em>${sc(v)}</em></button>`).join('');
   const bc=s=>EV.filter(e=>match(e,'bk')&&(!s||evState(e)===s)).length;
   $('fBk').innerHTML=[['','All'],['short','⚠ Short'],['wait','⏳ Unconfirmed'],['ready','✓ Ready']].map(([v,l])=>`<button data-v="${v}" class="${V.bk===v?'on':''}">${l}<em>${bc(v)}</em></button>`).join('');
   }

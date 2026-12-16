@@ -213,7 +213,7 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
     <div class="wf-f"><input class="srch" id="q" placeholder="Search worker"><button class="tgl" id="fHrs">⚖ Needs hours first</button></div></div>
   <div class="avs" id="avail"></div>
 </aside>
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -260,7 +260,7 @@ const hon=j=>'HON-'+(24790+J.findIndex(x=>x.st===j.st&&x.cl===j.cl&&x.site===j.s
 const jpLink=j=>`<a class="b2 jp" href="job.html?hon=${hon(j)}" title="Open the full job page">Job page ↗</a>`;
 const open=j=>j.slots.filter(s=>s.p===null);
 const unconf=j=>j.slots.filter(s=>s.p!==null&&!s.ok);
-const dayJobs=(d,skipSt)=>J.filter(j=>j.d===d&&(skipSt||!F.st.length||F.st.includes(j.st)));
+const dayJobs=(d,skipSt)=>J.filter(j=>j.d===d&&(skipSt||HQST.ok(F.st,j.st)));
 const busy=d=>new Set(J.filter(j=>j.d===d).flatMap(j=>j.slots.map(s=>s.p)).filter(p=>p!==null));
 function weekDays(){const d=dt(F.d),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return [...Array(7)].map((_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return iso(x)})}
 function suggest(j,n){const b=busy(j.d),c=P.filter(p=>!b.has(p.id)&&p.w[j.st]>0);
@@ -277,7 +277,7 @@ function jobCard(j){const b=j.slots.filter(s=>s.p!==null).length,o=open(j).lengt
   return `<div class="jb ${o?'short':u?'wait':'ok'}"><div class="jb-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="st ask">👥 asked ${j.slots.length}</span>${stOf(o,u,b,j.slots.length)}<button class="b2" data-copy="${j.id}">⧉ Copy</button>${jpLink(j)}</div>
     ${crewHtml(j)}${slotsHtml(j,6)}<div class="sh">${times.map(t=>`<span>✎ ${t}</span>`).join('')}</div></div>`}
 /* by event: the whole job across the week, one card per client + site */
-function evList(){const wk=weekDays(),L=J.filter(j=>wk.includes(j.d)&&(!F.st.length||F.st.includes(j.st)));
+function evList(){const wk=weekDays(),L=J.filter(j=>wk.includes(j.d)&&HQST.ok(F.st,j.st));
   const E={};L.forEach(j=>{const k=j.st+'|'+j.cl+'|'+j.site;(E[k]=E[k]||{k,st:j.st,cl:j.cl,site:j.site,days:[]}).days.push(j)});
   return Object.values(E).map(e=>{e.days.sort((a,b)=>a.d.localeCompare(b.d));e.o=e.days.reduce((a,j)=>a+open(j).length,0);e.u=e.days.reduce((a,j)=>a+unconf(j).length,0);return e})}
 const evCls=(o,u)=>o?'short':u?'wait':'ready';
@@ -318,7 +318,7 @@ function render(){
   $('fDay').innerHTML=weekDays().map(d=>{const js=dayJobs(d),o=js.reduce((a,j)=>a+open(j).length,0),u=js.reduce((a,j)=>a+unconf(j).length,0);
     return `<button data-d="${d}" class="${d===F.d?'on':''}">${DM(d)}${o?`<em class="r">${o}</em>`:''}${u?`<em class="a">${u}</em>`:''}</button>`}).join('');
   {const wk=weekDays(),pool=F.v==='event'?J.filter(j=>wk.includes(j.d)):dayJobs(F.d,1);
-  $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(s=>{const n=pool.filter(j=>!s||j.st===s).length,on=s?F.st.includes(s):!F.st.length;return `<button data-s="${s}" class="${on?'on':''}" ${n||!s||on?'':'disabled'} title="${s?'Click to add or remove '+s+' (you can pick more than one)':'All states'}">${s||'All'}<em>${n}</em></button>`}).join('');}
+  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(s=>{const n=pool.filter(j=>!s||HQST.is(s,j.st)).length,on=s?F.st.includes(s):!F.st.length;return `<button data-s="${s}" class="${on?'on':''}" ${n||!s||on?'':'disabled'} title="${s?'Click to add or remove '+s+' (you can pick more than one)':'All states'}">${s||'All'}<em>${n}</em></button>`}).join('');}
   $('fHrs').classList.toggle('on',F.hrs);$('dPick').value=F.d;
   const js=dayJobs(F.d),stl=HQST.label(F.st);
   /* jobs: still to book + teams in one list */
@@ -335,8 +335,8 @@ function render(){
   $('toBook').innerHTML=show.length?show.map(j=>jobCard(j)).join(''):`<div class="empty">${js.length?'✓ Nothing needs attention · every team is locked':'No jobs for this day.'}</div>`;
   if(F.need&&show.length&&nLock)$('toBook').insertAdjacentHTML('beforeend',`<div class="locked">✓ ${nLock} team${nLock===1?'':'s'} locked for this day · not shown</div>`);}
   /* available */
-  const selJ=F.sel?J.find(j=>j.id===F.sel[0]):null,selS=selJ&&selJ.slots[F.sel[1]],ws=selJ?selJ.st:(F.st.length===1?F.st[0]:'');
-  const aD=selJ?selJ.d:F.d,b=busy(aD);let av=P.filter(p=>!b.has(p.id)&&(selJ||!F.st.length?(!ws||p.w[ws]>0):F.st.some(x=>p.w[x]>0))&&(!F.q||p.name.toLowerCase().includes(F.q)));
+  const selJ=F.sel?J.find(j=>j.id===F.sel[0]):null,selS=selJ&&selJ.slots[F.sel[1]],ws=selJ?selJ.st:(F.st.length===1&&F.st[0]!=='Other'?F.st[0]:'');
+  const aD=selJ?selJ.d:F.d,b=busy(aD);let av=P.filter(p=>!b.has(p.id)&&(selJ||!F.st.length?(!ws||p.w[ws]>0):Object.keys(p.w).some(x=>p.w[x]>0&&HQST.ok(F.st,x)))&&(!F.q||p.name.toLowerCase().includes(F.q)));
   av.sort((x,y)=>F.hrs?x.h-y.h:(y.w[ws||x.home]||0)-(x.w[ws||y.home]||0));
   $('wfSpot').innerHTML=selS?`For <b>${selS.role} · ${selS.t}</b> on <b>${esc(HQ.fill(selJ.cl))} · ${esc(selJ.site)}</b> · ${selJ.st} · ${DM(selJ.d)}`:`Everyone free on ${DM(F.d)}`;
   $('avT').textContent=`Available (${av.length})`;

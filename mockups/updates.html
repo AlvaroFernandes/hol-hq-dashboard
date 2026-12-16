@@ -102,7 +102,7 @@ body.lg-open .lg{transform:none}
     <div><h1>Updates</h1></div>
     <div class="actions" style="align-items:center;gap:12px">
       <div class="statesel"><button class="on">My jobs</button><button>All AMs</button></div>
-      <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button></div>
+      <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button><button data-st="Other">Other<em></em></button></div>
       <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
       <button class="btn primary" id="logBtn" style="padding:10px 16px">✎ Log an update by hand</button>
     </div>
@@ -125,7 +125,7 @@ body.lg-open .lg{transform:none}
 <aside class="drawer lg" aria-label="Log an update by hand"><div class="dr-h" id="lgH"></div><div class="dr-b" id="lgB"></div></aside>
 <aside class="drawer" aria-label="Update"><div class="dr-h" id="udH"></div><div class="dr-b" id="udB"></div></aside>
 
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const U=[
  {id:1,at:'2026-12-15T07:48',d1:'2026-12-15',s1:'08:30',client:'{{client_valuemart}}',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',kind:'cancel',kl:'Cancelled',ask:'Cancel · 1× Labour · 08:30',rcv:'Today · 07:48',
@@ -204,8 +204,8 @@ function card(u,i){const hand=u.kind==='hand';
     <div class="rb-meta"><span class="kind k-${u.kind}">${u.kl}</span><span class="rb-mt">${rbEsc(u.ask)}</span>${u.done?'<span class="pill green">✓ Applied</span>':`<span class="rb-mt" style="background:none;border:1px solid var(--line)">${u.hon}</span>`}</div>
     ${u.kind==='cancel'?'':capHtml(u)}
     <div class="rb-ft"><span class="rb-jd">Job ${rbRel(u.d1)} ▶ ${u.s1}</span><span class="rb-rcv" title="${hand?'Logged':'Email received'}">${hand?'✎':'✉'} ${u.at.slice(11,16)}</span></div></div>`}
-function calendar(){const all=U,L=all.filter(u=>!RB.st.length||RB.st.includes(u.state));
-  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st?RB.st.includes(b.dataset.st):!RB.st.length);b.title=b.dataset.st?'Click to add or remove '+b.dataset.st+' (you can pick more than one)':'All states';b.querySelector('em').textContent=b.dataset.st?all.filter(u=>u.state===b.dataset.st).length:all.length});
+function calendar(){const all=U,L=all.filter(u=>HQST.ok(RB.st,u.state));
+  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st?RB.st.includes(b.dataset.st):!RB.st.length);b.title=b.dataset.st?'Click to add or remove '+b.dataset.st+' (you can pick more than one)':'All states';b.querySelector('em').textContent=b.dataset.st?all.filter(u=>HQST.is(b.dataset.st,u.state)).length:all.length});
   document.querySelectorAll('#orderSeg button').forEach(b=>b.classList.toggle('on',b.dataset.o===RB.o));
   const wk=[...Array(7)].map((_,i)=>{const d=rbD(RB.w);d.setDate(d.getDate()+i);return d});
   const M=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});

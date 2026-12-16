@@ -61,24 +61,24 @@
     </div>
   </div>
 </main>
-<script src="assets/shell.js?v=34"></script>
+<script src="assets/shell.js?v=35"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 const A=[
- {id:'groups',t:'Create tomorrow’s chat groups',d:'One Connecteam chat per job with the crew, the team leader and the AM.',who:'Crew',on:false,kind:'time',v:'15:00',st:['NSW','VIC','QLD','WA'],last:'Yesterday 15:00 · 12 groups'},
- {id:'checkin',t:'Send the check-in reminder',d:'Asks each crew member to check in before their shift starts.',who:'Crew',on:false,kind:'before',v:70,st:['NSW','VIC','QLD','WA'],last:'Today 09:20 · 6 crew'},
- {id:'nocheck',t:'Alert if someone hasn’t checked in',d:'SMS to the crew member and a note in Group Check for the Booking Team.',who:'Crew + BT',on:true,kind:'after-start',v:5,st:['NSW','VIC','QLD','WA'],last:'Today 10:38 · 1 crew'},
- {id:'ts',t:'Ask for the timesheet',d:'Message to each crew member after their shift ends.',who:'Crew',on:false,kind:'after',v:20,st:['NSW','VIC','QLD','WA'],last:'Yesterday 23:20 · 9 crew'},
- {id:'tschase',t:'Chase if there’s no timesheet',d:'Second message, and the job is flagged in Calendar check.',who:'Crew + BT',on:true,kind:'after',v:60,st:['NSW','VIC','QLD','WA'],last:'Yesterday 23:20 · 2 crew'},
- {id:'change',t:'Tell the crew group about a job change',d:'When an update is applied to a job, the job’s chat gets the new details.',who:'Crew',on:true,kind:'instant',st:['NSW','VIC','QLD','WA'],last:'Today 08:12 · 1 group'}
+ {id:'groups',t:'Create tomorrow’s chat groups',d:'One Connecteam chat per job with the crew, the team leader and the AM.',who:'Crew',on:false,kind:'time',v:'15:00',st:['NSW','VIC','QLD','Other'],last:'Yesterday 15:00 · 12 groups'},
+ {id:'checkin',t:'Send the check-in reminder',d:'Asks each crew member to check in before their shift starts.',who:'Crew',on:false,kind:'before',v:70,st:['NSW','VIC','QLD','Other'],last:'Today 09:20 · 6 crew'},
+ {id:'nocheck',t:'Alert if someone hasn’t checked in',d:'SMS to the crew member and a note in Group Check for the Booking Team.',who:'Crew + BT',on:true,kind:'after-start',v:5,st:['NSW','VIC','QLD','Other'],last:'Today 10:38 · 1 crew'},
+ {id:'ts',t:'Ask for the timesheet',d:'Message to each crew member after their shift ends.',who:'Crew',on:false,kind:'after',v:20,st:['NSW','VIC','QLD','Other'],last:'Yesterday 23:20 · 9 crew'},
+ {id:'tschase',t:'Chase if there’s no timesheet',d:'Second message, and the job is flagged in Calendar check.',who:'Crew + BT',on:true,kind:'after',v:60,st:['NSW','VIC','QLD','Other'],last:'Yesterday 23:20 · 2 crew'},
+ {id:'change',t:'Tell the crew group about a job change',d:'When an update is applied to a job, the job’s chat gets the new details.',who:'Crew',on:true,kind:'instant',st:['NSW','VIC','QLD','Other'],last:'Today 08:12 · 1 group'}
 ];
 const when=a=>a.kind==='time'?`<span>at</span><input type="time" value="${a.v}" data-v="${a.id}">`:a.kind==='instant'?'<span>as soon as it happens</span>':`<input type="number" min="0" value="${a.v}" data-v="${a.id}"><span>min ${a.kind==='before'?'before start':a.kind==='after-start'?'after start':'after finish'}</span>`;
 function render(){
   $('list').innerHTML=A.map(a=>`<div class="au ${a.on?'':'off'}"><label class="tg"><input type="checkbox" data-on="${a.id}" ${a.on?'checked':''}><i></i></label>
     <div><div class="t">${a.t}<span class="who">${a.who}</span></div><div class="d">${a.d}</div></div>
     <div class="v">${when(a)}</div>
-    <div class="sts">${['NSW','VIC','QLD','WA'].map(s=>`<button data-st="${a.id}" data-s="${s}" class="${a.st.includes(s)?'on':''}">${s}</button>`).join('')}</div>
+    <div class="sts">${['NSW','VIC','QLD','Other'].map(s=>`<button data-st="${a.id}" data-s="${s}" class="${a.st.includes(s)?'on':''}">${s}</button>`).join('')}</div>
     <div class="lr">${a.on?`<b>${a.last}</b>`:'Off'}</div></div>`).join('');
   $('onCnt').textContent=A.filter(a=>a.on).length+' of '+A.length+' on'}
 const me=HQ.fill('{{me_first}}');
