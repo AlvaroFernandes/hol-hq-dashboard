@@ -72,6 +72,20 @@ body.ev .al{max-width:none}
 .cg .rh.on,.cg .rh.on+div{}
 .cg .rh.sel{background:#fffdf3;box-shadow:inset 3px 0 0 #f0a23a}
 .blk.sel{outline:2px solid var(--ink);outline-offset:1px}
+.jbl{padding:4px 14px 16px;overflow:auto;max-height:calc(100vh - 300px)}
+.grp2{display:flex;gap:10px;align-items:baseline;font-size:13px;font-weight:750;margin:14px 0 8px}
+.grp2 small{font-size:11.5px;font-weight:600;color:var(--ink-3)} .grp2 .r{color:#b91c1c} .grp2 .a{color:#b45309}
+.jbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.jbx{background:#fff;border:1px solid var(--line);border-left:4px solid #c9ced8;border-radius:10px;padding:10px 12px;cursor:pointer}
+.jbx:hover{box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.jbx.short{border-left-color:#e0533d} .jbx.wait{border-left-color:#f0a23a} .jbx.ready{border-left-color:#3fa66b}
+.jbx.sel{outline:2px solid var(--ink);outline-offset:1px}
+.jbx .cn{font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.jbx b{display:block;font-size:14px;margin:2px 0 6px}
+.jbx .dys{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 6px}
+.jbx .dys span{font-size:11px;font-weight:650;border-radius:6px;padding:2px 7px;background:var(--line-2);color:var(--ink-2)}
+.jbx .dys .short{background:#fde2e2;color:#b91c1c} .jbx .dys .wait{background:#ffedd5;color:#b45309} .jbx .dys .ready{background:#dcfce7;color:#15803d}
+.jbx .nums{font-size:12px;color:var(--ink-3)} .jbx .nums b{display:inline;font-size:12px;margin:0;color:var(--ink)}
 .jp{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .jp-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafbfc}
 .jp-h b{font-size:14px} .jp-h .muted{font-size:12px}
@@ -167,7 +181,7 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
 <body data-page="allocation">
 <main class="page">
   <div class="page-head" style="align-items:center">
-    <div><h1>Allocation</h1><p>All jobs for the day or the week; turn on Needs attention to see only spots still to book and people who haven’t confirmed. By event shows the week as a calendar per client: click a job to open its page below.</p></div>
+    <div><h1>Allocation</h1><p>All jobs for the day or the week; turn on Needs attention to see only spots still to book and people who haven’t confirmed. By event shows each client’s jobs for the week: click a job to open its page below.</p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <div class="dnav" id="wNav"><button class="btn" id="wPrev">◀</button><b id="wLab" class="wlab"></b><button class="btn" id="wNext">▶</button><button class="btn" id="wThis">This week</button></div>
       <div class="dnav" id="dNav"><button class="btn" id="dPrev">◀</button><input type="date" id="dPick" value="2026-12-17"><button class="btn" id="dNext">▶</button><button class="btn" id="dToday">Today</button></div>
@@ -279,16 +293,21 @@ function renderEvents(){const wk=weekDays(),all=evList(),att=F.need?all.filter(e
       <div class="t">${times}</div><div class="ro">${roles.length>1?j.slots.length+' crew · '+roles.length+' roles':j.slots.length+'× '+roles[0]}</div>
       <div class="s2">${o?'Short '+o:u?u+' to confirm':'Ready'}</div>
       <div class="cav">${j.slots.map(s=>s.p===null?'<i class="o">+</i>':`<i class="${s.ok?'c':'u'}">${ini(pName(s.p))}</i>`).join('')}</div></div></div>`};
-  let grid=`<div class="hd corner">Job</div>`+wk.map(d=>`<div class="hd ${d===todayS?'today':''}">${dt(d).toLocaleDateString('en-AU',{weekday:'short'})}<b>${dt(d).getDate()}</b></div>`).join('');
-  let last='';rows.forEach(e=>{if(!F.cl&&e.cl!==last){last=e.cl;const c=CL[e.cl];grid+=`<div class="grp">${esc(HQ.fill(e.cl))}<small>${c.n} job${c.n===1?'':'s'}</small>${c.o?`<small class="r">${c.o} to book</small>`:''}${c.u?`<small class="a">${c.u} to confirm</small>`:''}</div>`}
-    grid+=`<div class="rh ${F.job===e.k?'sel':''}" data-job="${e.k}"><div class="cn">${e.st}</div><b>${esc(e.site)}</b><div class="sub"><span class="st ${e.o?'short':e.u?'wait':'ok'}">${e.o?'○ '+e.o+' to book':e.u?'⏳ '+e.u+' to confirm':'✓ team locked'}</span><span>${e.days.length} day${e.days.length===1?'':'s'}</span></div></div>`+wk.map(d=>cell(e,d)).join('')});
+  /* job boxes only (no calendar): one box per job, grouped by client */
+  const box=e=>{const b=e.days.reduce((a,j)=>a+j.slots.filter(x=>x.p!==null).length,0),n=e.days.reduce((a,j)=>a+j.slots.length,0),c=e.o?'short':e.u?'wait':'ready';
+    return `<div class="jbx ${c} ${F.job===e.k?'sel':''}" data-job="${e.k}"><div class="cn">${e.st} · ${hon(e.days[0])}</div><b>${esc(e.site)}</b>
+      <div class="sub"><span class="st ${e.o?'short':e.u?'wait':'ok'}">${e.o?'○ '+e.o+' to book':e.u?'⏳ '+e.u+' to confirm':'✓ team locked'}</span></div>
+      <div class="dys">${e.days.map(j=>{const o=open(j).length,u=unconf(j).length;return `<span class="${evCls(o,u)}" title="${DM(j.d)} · ${o?'short '+o:u?u+' to confirm':'ready'}">${DM(j.d)}</span>`}).join('')}</div>
+      <div class="nums"><b>${b}</b>/${n} booked · ${e.days.length} day${e.days.length===1?'':'s'}</div></div>`};
+  let grid='',last='',buf=[];const flush=()=>{if(buf.length)grid+=`<div class="jbg">${buf.join('')}</div>`;buf=[]};
+  rows.forEach(e=>{if(!F.cl&&e.cl!==last){flush();last=e.cl;const c=CL[e.cl];grid+=`<div class="grp2">${esc(HQ.fill(e.cl))}<small>${c.n} job${c.n===1?'':'s'}</small>${c.o?`<small class="r">${c.o} to book</small>`:''}${c.u?`<small class="a">${c.u} to confirm</small>`:''}</div>`}buf.push(box(e))});flush();
   const sel=F.job&&all.find(e=>e.k===F.job);
   $('evView').innerHTML=`<div class="ev-h"><i style="background:${F.need?'#e0533d':'#2563eb'}"></i>${F.need?'Needs attention':'All jobs'} · ${att.length} · ${tO} to book · ${tU} to confirm · ${nLock} locked${F.need?' (hidden)':''} · ${F.st||'all states'} · week ${M(wk[0])} – ${M(wk[6])}</div>
     <div class="bc"><div class="cl-l"><div class="cl all ${F.cl?'':'on'}" data-cl=""><b>All clients</b><small><span>${att.length} jobs</span>${tO?`<span class="r">${tO} to book</span>`:''}${tU?`<span class="a">${tU} to confirm</span>`:''}</small></div>
       <div class="cl-h">Clients</div>${Object.values(CL).sort((a,b)=>HQ.fill(a.cl).localeCompare(HQ.fill(b.cl))).map(c=>`<div class="cl ${F.cl===c.cl?'on':''}" data-cl="${c.cl}"><b>${esc(HQ.fill(c.cl))}</b><small><span>${c.n} job${c.n===1?'':'s'}</span>${c.o?`<span class="r">${c.o} to book</span>`:''}${c.u?`<span class="a">${c.u} to confirm</span>`:''}${!c.o&&!c.u?'<span class="g">✓ all locked</span>':''}</small></div>`).join('')}</div>
-      <div class="cl-r"><div class="hint">Click a job or a shift to open the job page below.</div>
+      <div class="cl-r"><div class="hint">Click a job to open its page below.</div>
         <div class="leg"><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#f0a23a"></i>Waiting to confirm</span><span><i style="background:#3fa66b"></i>Ready</span></div>
-        ${rows.length?`<div class="jcal"><div class="cg">${grid}</div></div>`:'<div class="empty">No jobs this week.</div>'}</div></div>
+        ${rows.length?`<div class="jbl">${grid}</div>`:'<div class="empty">No jobs this week.</div>'}</div></div>
     ${sel?`<div class="jp" id="jp"><div class="jp-h"><span class="st ${sel.o?'short':sel.u?'wait':'ok'}">${sel.o?'○ '+sel.o+' to book':sel.u?'⏳ '+sel.u+' to confirm':'✓ team locked'}</span><b>${esc(HQ.fill(sel.cl))} · ${esc(sel.site)}</b><span class="muted">${sel.st} · ${hon(sel.days[0])} · ${sel.days.map(j=>DM(j.d)).join(', ')}</span>
       <span class="r"><a class="b2 jp-l" href="job.html?hon=${hon(sel.days[0])}">Open full page ↗</a><button class="b2" data-closejob>✕ Close</button></span></div>
       <iframe src="job.html?embed=1&hon=${hon(sel.days[0])}" title="Job page"></iframe></div>`:''}`}
