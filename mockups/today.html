@@ -274,9 +274,6 @@ function accCI(j){const C=j.crew.filter(c=>c[2]==='c'),n=cin(j),due=j.t<=NOW&&!j
     <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e} · ${ago(j.t)}</span><span class="cf" style="color:${bad?'#b91c1c':'#15803d'}">${n} / ${C.length} in</span></div>
     <div class="ja-b">
       <div class="cil2"><span class="clk ${bad?'no':n>=C.length?'ok':''}">⏱ ${n} / ${C.length} clocked in</span><span class="m">📍 ${esc(j.addr)}</span></div>
-      <details class="cm" ${j.cm.length?'open':''}><summary>💬 <b>Comments (${j.cm.length})</b> <span>· ${j.cm.length?'latest '+esc(j.cm[j.cm.length-1][2]):'none yet — anyone can write one'} ▸</span></summary>
-        <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
-        <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
       <div class="tools">
         ${j.skip?'<span class="faint" style="font-size:12.5px">🚫 No check-in needed for this job</span>':j.sent?'<span class="tb on">✓ Check-in sent</span>':`<button class="tb" data-s="${j.id}">📍 Send check-in</button><span class="wr">⚠ the check-in message has not been sent for this job yet</span>`}
         ${j.grp?'':`<span class="wr">⚠ no Connecteam chat group on this job yet</span><button class="tb" data-t="Pick an existing Connecteam group (mockup)">🔗 Use a Connecteam group</button>`}
@@ -285,8 +282,11 @@ function accCI(j){const C=j.crew.filter(c=>c[2]==='c'),n=cin(j),due=j.t<=NOW&&!j
       <div>${j.crew.map((c,i)=>c[2]!=='c'?'':`<div class="cr ci"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b><div>${esc(c[1])} · ${j.t}–${j.e}</div></div>
         ${rep(c)}
         ${c[4]?`<span class="cs c">📍 clocked in ${c[4]}</span>`:`<span class="cs ${due?'d':'u'}">⏱ ${due?'not clocked in':'not due yet'}</span>`}
-        <span class="yn"><button class="${c[5]==='y'?'on y':''}" data-yn="${j.id}|${i}|y" title="Confirmed on site">✋ Yes</button><button class="${c[5]==='n'?'on n':''}" data-yn="${j.id}|${i}|n" title="Not coming">✋ No</button></span>
+        <span class="yn" title="On my way done?">${(()=>{const y=c[5]==='y'||(c[5]!=='n'&&!!c[4]);return `<button class="${y?'on y':''}" data-yn="${j.id}|${i}|y" title="On my way done">✋ Yes</button><button class="${c[5]==='n'?'on n':''}" data-yn="${j.id}|${i}|n" title="On my way not done">✋ No</button>`})()}</span>
         <button class="ph" data-msg="${j.id}|${i}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`).join('')}</div>
+      <details class="cm" ${j.cm.length?'open':''}><summary>💬 <b>Comments (${j.cm.length})</b> <span>· ${j.cm.length?'latest '+esc(j.cm[j.cm.length-1][2]):'none yet — anyone can write one'} ▸</span></summary>
+        <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
+        <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
     </div></div></td></tr>`}
 function acc(j){if(TAB==='checkin')return accCI(j);const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
   return `<tr class="acc"><td colspan="6"><div class="ja">
@@ -340,7 +340,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const kp=t.closest('[data-keept]');if(kp){const j=byId(kp.dataset.keept);j.req=j.t;toast('Kept '+j.t+' · Account Manager asked to update the request');render();return}
   const fa=t.closest('[data-fall]');if(fa){const j=byId(fa.dataset.fall),n=fpend(j);j.fsent=j.files.map((f,i)=>i);toast(`📎 ${n} item${n===1?'':'s'} sent to the chat group`);render();return}
   const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+(fkind(j.files[+i])==='file'?j.files[+i][0]:'The '+fkind(j.files[+i]))+' sent to the chat group');render();return}
-  const yn=t.closest('[data-yn]');if(yn){const [jid,i,v]=yn.dataset.yn.split('|'),c=byId(jid).crew[+i];c[5]=c[5]===v?'':v;toast(c[5]?(v==='y'?'✋ '+c[0]+' marked on site':'✋ '+c[0]+' marked not coming'):'Cleared');render();return}
+  const yn=t.closest('[data-yn]');if(yn){const [jid,i,v]=yn.dataset.yn.split('|'),c=byId(jid).crew[+i];c[5]=c[5]===v?'':v;toast(c[5]?(v==='y'?'✋ '+c[0]+' · on my way done':'✋ '+c[0]+' · on my way not done'):'Cleared');render();return}
   const ask=t.closest('[data-ask]');if(ask){const j=byId(ask.dataset.ask),L=j.crew.filter(c=>c[2]==='c'&&!c[4]);L.forEach(c=>c[7]=NOW);toast(`⏱ Asked ${L.length} to clock in on Connecteam`);render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;F.open=F.ts;render();return}
