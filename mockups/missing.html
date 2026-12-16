@@ -99,7 +99,7 @@ body.dr-open .drawer{transform:none}
 <div class="scrim" onclick="closeDr()"></div>
 <aside class="drawer" aria-label="Missing info"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
-<script src="assets/shell.js?v=29"></script>
+<script src="assets/shell.js?v=30"></script>
 <script type="text/hq">
 // What can be missing on a job. w = needed to work (crew), i = needed to invoice
 const K={plans:['Plans','w'],po:['PO number','i'],address:['Address','w'],meet:['Meeting point','w'],contact:['On-site contact','w'],pm:['PM','w'],finish:['Finish time','w'],induction:['Induction docs','w'],access:['Parking / access','w']};
@@ -118,19 +118,22 @@ const J=[
  {id:10,d:28,t:'18:00',client:'{{client_summit}}',st:'NSW',hon:'HON-24842',job:'Expo stand OUT – ICC Sydney',miss:['po','plans'],asked:'',pm:'events@client.example'},
 ];
 const TODAY=15;
-let fK='',fS='',fA='',fC='';
+let fK='',fS=HQST.get(),fA='',fC='';
+const stOk=j=>!fS.length||fS.includes(j.st);
 const when=d=>d===TODAY?'Today':d===TODAY+1?'Tomorrow':DAY[((d-14)%7+7)%7+1];
 const urg=d=>d-TODAY<=1?'red':d-TODAY<=5?'amber':'';
 const chipCls=(k,d)=>K[k][1]==='i'?'violet':urg(d)==='red'?'red':'amber';
-const pass=j=>j.miss.length&&(!fK||j.miss.includes(fK))&&(!fS||j.st===fS)&&(!fA||!j.asked)&&(!fC||j.client===fC);
+function paintSt(){document.querySelectorAll('#stF button').forEach(x=>{x.classList.toggle('on',x.dataset.st?fS.includes(x.dataset.st):!fS.length);x.title=x.dataset.st?'Click to add or remove '+x.dataset.st+' (you can pick more than one)':'All states'})}
+paintSt();
+const pass=j=>j.miss.length&&(!fK||j.miss.includes(fK))&&stOk(j)&&(!fA||!j.asked)&&(!fC||j.client===fC);
 function clients(){
-  const by={};J.filter(j=>j.miss.length&&(!fS||j.st===fS)).forEach(j=>by[j.client]=(by[j.client]||0)+1);
+  const by={};J.filter(j=>j.miss.length&&stOk(j)).forEach(j=>by[j.client]=(by[j.client]||0)+1);
   if(fC&&!by[fC])fC='';
   const s=document.getElementById('cF');
   s.innerHTML='<option value="">All clients</option>'+Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c} (${by[c]})</option>`).join('');
   s.value=fC;s.classList.toggle('on',!!fC)}
 function filters(){clients();
-  const base=J.filter(j=>j.miss.length&&(!fS||j.st===fS)&&(!fA||!j.asked)&&(!fC||j.client===fC));
+  const base=J.filter(j=>j.miss.length&&stOk(j)&&(!fA||!j.asked)&&(!fC||j.client===fC));
   const n=k=>base.filter(j=>j.miss.includes(k)).length;
   document.getElementById('kf').innerHTML=`<button data-k="" class="${fK?'':'on'}">All jobs<em>${base.length}</em></button>`+
     Object.keys(K).filter(k=>n(k)).map(k=>`<button data-k="${k}" class="${fK===k?'on':''}">${K[k][0]}<em>${n(k)}</em></button>`).join('');
@@ -148,7 +151,7 @@ function render(){
   const G=[['red','Today & tomorrow',j=>j.d-TODAY<=1],['amber','This week',j=>j.d-TODAY>1&&j.d-TODAY<=5],['','Later',j=>j.d-TODAY>5]];
   document.getElementById('list').innerHTML=L.length?G.map(([c,t,f])=>{const g=L.filter(f);return g.length?`<div class="grp ${c}">${t} · ${g.length}</div>`+g.map(row).join(''):''}).join(''):'<div class="empty">Nothing missing here ✓'+(fC?' <a class="link" href="#" onclick="fC=\'\';render();return false">Show all clients</a>':'')+'</div>';
   // who to chase: clients with jobs not asked yet first
-  const by={};J.filter(j=>j.miss.length&&(!fS||j.st===fS)).forEach(j=>{(by[j.client]=by[j.client]||[]).push(j)});
+  const by={};J.filter(j=>j.miss.length&&stOk(j)).forEach(j=>{(by[j.client]=by[j.client]||[]).push(j)});
   const W=Object.entries(by).sort((a,b)=>Math.min(...a[1].map(j=>j.d))-Math.min(...b[1].map(j=>j.d)));
   document.getElementById('who').innerHTML=W.map(([c,js])=>{const items=js.reduce((s,j)=>s+j.miss.length,0),notAsked=js.filter(j=>!j.asked).length;
     return `<a class="${c===fC?'sel':''}"><div><b class="cn" data-c="${c.replace(/"/g,'&quot;')}" title="Show only this client">${c}</b><small>${js.length} job${js.length>1?'s':''} · ${items} thing${items>1?'s':''} missing${notAsked?` · <span style="color:var(--red)">${notAsked} not asked</span>`:''}</small></div><button class="btn" data-askc="${c}">✉ Ask</button></a>`}).join('')||'<div class="faint" style="font-size:12.5px;padding:8px 0">Nobody to chase ✓</div>';
@@ -183,7 +186,7 @@ document.getElementById('cF').addEventListener('change',e=>{fC=e.target.value;re
 document.addEventListener('click',e=>{const cn=e.target.closest('b.cn');if(cn){fC=fC===cn.dataset.c?'':cn.dataset.c;render();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.closest('#kf')){fK=b.dataset.k;render();return}
-  if(b.closest('#stF')){fS=b.dataset.st;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render();return}
+  if(b.closest('#stF')){fS=HQST.toggle(b.dataset.st);paintSt();render();return}
   if(b.closest('#askF')){fA=b.dataset.a;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render();return}
   if(b.dataset.ask){openAsk([J.find(j=>j.id===+b.dataset.ask)]);return}
   if(b.dataset.askc){openAsk(J.filter(j=>j.client===b.dataset.askc&&j.miss.length).sort((a,c)=>a.d-c.d));return}

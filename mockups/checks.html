@@ -84,7 +84,7 @@
 </main>
 
 
-<script src="assets/shell.js?v=29"></script>
+<script src="assets/shell.js?v=30"></script>
 <script type="text/hq">
 // Today is Tue 15 Dec 2026. d = ckday of December.
 // ct: in Connecteam? asked / booked / conf = crew asked by the client, booked, confirmed
@@ -135,7 +135,7 @@ function checks(j){const C=[];let lvl=0;const add=(cls,txt)=>{C.push([cls,txt]);
 const ready=j=>j.ct&&j.booked>=j.asked&&j.conf>=j.booked;
 
 // filters
-const F={when:'all',from:'',to:'',client:'',ev:'',st:'',show:'',q:'',day:''};
+const F={when:'all',from:'',to:'',client:'',ev:'',st:HQST.get(),show:'',q:'',day:''};
 const WHEN=[['all','All dates',()=>true],['today','Today',j=>j.d===TODAY],['tomorrow','Tomorrow',j=>j.d===TODAY+1],['tt','Today + tomorrow',j=>j.d===TODAY||j.d===TODAY+1],
   ['week','This week',j=>j.d>=14&&j.d<=20],['n7','Next 7 days',j=>j.d>=TODAY&&j.d<TODAY+7],['n14','Next 14 days',j=>j.d>=TODAY&&j.d<TODAY+14],['range','Pick dates…',()=>true]];
 const STATES=[['','All'],['NSW','NSW','nsw'],['VIC','VIC','vic'],['QLD','QLD','qld'],['OTHER','Other']];
@@ -144,7 +144,7 @@ const isOther=j=>!['NSW','VIC','QLD'].includes(j.st);
 const SHOW=[['not','✕ Not in Connecteam','r',j=>!j.ct],['crew','○ Needs crew','a',j=>j.ct&&j.booked<j.asked],['conf','⏳ Not confirmed','a',j=>j.ct&&j.booked>=j.asked&&j.conf<j.booked],
   ['miss','⚠ Missing info','a',j=>j.miss.length>0],['ready','✓ Ready','g',ready],['ok','✓ Info complete','g',j=>!j.miss.length]];
 const whenOk=j=>F.day?j.d===+F.day.slice(8):F.when==='range'?((!F.from||iso(j.d)>=F.from)&&(!F.to||iso(j.d)<=F.to)):WHEN.find(w=>w[0]===F.when)[2](j);
-const pass=(j,skip)=>(skip==='when'||whenOk(j))&&(skip==='client'||!F.client||j.client===F.client)&&(skip==='ev'||!F.ev||j.ev===F.ev)&&(skip==='st'||!F.st||(F.st==='OTHER'?isOther(j):j.st===F.st))
+const pass=(j,skip)=>(skip==='when'||whenOk(j))&&(skip==='client'||!F.client||j.client===F.client)&&(skip==='ev'||!F.ev||j.ev===F.ev)&&(skip==='st'||!F.st.length||F.st.some(v=>v==='OTHER'?isOther(j):j.st===v))
   &&(skip==='show'||!F.show||SHOW.find(s=>s[0]===F.show)[3](j))&&(!F.q||(j.job+' '+j.client+' '+j.am+' '+j.hon).toLowerCase().includes(F.q));
 const cnt=(skip,f)=>JOBS.filter(j=>pass(j,skip)&&f(j)).length;
 const opt=(v,l,n)=>`<option value="${String(v).replace(/"/g,'&quot;')}">${l}${n===undefined?'':' ('+n+')'}</option>`;
@@ -153,10 +153,10 @@ function filters(){
   document.getElementById('range').hidden=F.when!=='range'||!!F.day;
   const c=document.getElementById('fClient');c.innerHTML=opt('','All clients')+[...new Set(JOBS.map(j=>j.client))].sort((a,b)=>a.localeCompare(b)).map(v=>opt(v,v,cnt('client',j=>j.client===v))).join('');c.value=F.client;c.classList.toggle('on',!!F.client);
   const e=document.getElementById('fEvent');e.innerHTML=opt('','All events')+[...new Set(JOBS.map(j=>j.ev).filter(Boolean))].sort().map(v=>opt(v,v,cnt('ev',j=>j.ev===v))).join('');e.value=F.ev;e.classList.toggle('on',!!F.ev);
-  document.getElementById('fState').innerHTML=STATES.map(s=>`<button class="${s[2]||''}${F.st===s[0]?' on':''}" data-st="${s[0]}">${s[1]}<em>${cnt('st',j=>!s[0]||(s[0]==='OTHER'?isOther(j):j.st===s[0]))}</em></button>`).join('');
+  document.getElementById('fState').innerHTML=STATES.map(s=>`<button class="${s[2]||''}${(s[0]?F.st.includes(s[0]):!F.st.length)?' on':''}" data-st="${s[0]}" title="${s[0]?'Click to add or remove '+s[1]+' (you can pick more than one)':'All states'}">${s[1]}<em>${cnt('st',j=>!s[0]||(s[0]==='OTHER'?isOther(j):j.st===s[0]))}</em></button>`).join('');
   document.getElementById('fShow').innerHTML=SHOW.map(s=>{const n=cnt('show',s[3]);return `<button class="qk ${s[2]}${F.show===s[0]?' on':''}${n?'':' zero'}" data-show="${s[0]}">${s[1]}<em>${n}</em></button>`}).join('');
   const lbl=document.getElementById('dayLbl');lbl.textContent=F.day?(+F.day.slice(8)===TODAY?'Today · ':'')+wd(+F.day.slice(8))+' '+(+F.day.slice(8))+' Dec':'Today';lbl.classList.toggle('on',!!F.day);
-  document.getElementById('all').hidden=!(F.when!=='all'||F.day||F.client||F.ev||F.st||F.show||F.q);
+  document.getElementById('all').hidden=!(F.when!=='all'||F.day||F.client||F.ev||F.st.length||F.show||F.q);
 }
 function card(j){const {C,lvl}=checks(j);
   return `<div class="jc ${lvl===2?'bad':lvl===1?'warn':''}"><a class="go" href="job.html" title="Open job">↗</a>
@@ -171,12 +171,12 @@ function render(){filters();
     return `<div class="ckday"><div class="ckday-h ${d===TODAY?'today':''}">${wd(d)}, ${String(d).padStart(2,'0')} Dec${d===TODAY?' · today':''} <span>· ${J.length} job${J.length>1?'s':''}</span></div>
       <div class="ckcols">${col('NSW','NSW','nsw')}${col('VIC','VIC','vic')}${col('QLD','QLD','qld')}${col('OTHER','OTHER STATE','none')}</div></div>`}).join('')||'<div class="empty">No jobs match these filters</div>'}
 document.addEventListener('click',e=>{
-  const st=e.target.closest('#fState button');if(st){F.st=st.dataset.st;render();return}
+  const st=e.target.closest('#fState button');if(st){F.st=HQST.toggle(st.dataset.st);render();return}
   const sh=e.target.closest('#fShow button');if(sh){F.show=F.show===sh.dataset.show?'':sh.dataset.show;render();return}
   const id=e.target.closest('button')?.id;
   if(id==='dayLbl'){F.day=iso(TODAY);render()}
   else if(id==='prev'||id==='next'){const cur=F.day?+F.day.slice(8):TODAY;F.day=iso(Math.min(31,Math.max(1,cur+(id==='next'?1:-1))));render()}
-  else if(id==='all'){Object.assign(F,{when:'all',from:'',to:'',client:'',ev:'',st:'',show:'',q:'',day:''});['srch','from','to'].forEach(x=>document.getElementById(x).value='');render()}});
+  else if(id==='all'){Object.assign(F,{when:'all',from:'',to:'',client:'',ev:'',st:HQST.toggle(''),show:'',q:'',day:''});['srch','from','to'].forEach(x=>document.getElementById(x).value='');render()}});
 document.getElementById('fWhen').addEventListener('change',e=>{F.when=e.target.value;F.day='';render()});
 document.getElementById('from').addEventListener('change',e=>{F.from=e.target.value;render()});
 document.getElementById('to').addEventListener('change',e=>{F.to=e.target.value;render()});

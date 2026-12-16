@@ -140,7 +140,7 @@ body.dr-open .drawer{transform:none}
 <aside class="nbd" aria-label="New booking" id="nbd"></aside>
 <aside class="drawer" aria-label="Task"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
-<script src="assets/shell.js?v=29"></script>
+<script src="assets/shell.js?v=30"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const TEAM={ella:['{{staff_ella}}','#d97706'],grace:['{{staff_grace}}','#2563eb'],noah:['{{staff_noah}}','#7c3aed'],ruby:['{{staff_ruby}}','#db2777']};
@@ -182,22 +182,22 @@ const ini=n=>HQ.fill(n).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(
 const av=w=>w?`<span class="av" style="background:${TEAM[w][1]}" title="${HQ.fill(TEAM[w][0])}">${ini(TEAM[w][0])}</span>`:'<span class="av none" title="Unassigned">?</span>';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-const F={end:todayS,q:'',st:'',ty:'',pr:'',gr:'sent',done:true,who:''};
+const F={end:todayS,q:'',st:HQST.get(),ty:'',pr:'',gr:'sent',done:true,who:''};
 const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function weekDays(){const a=[];for(let i=6;i>=0;i--){const d=dt(F.end);d.setDate(d.getDate()-i);a.push(isoD(d))}return a}   // 7 days ending F.end (today by default)
 function match(t,skip){
   {const w=weekDays();if(t.sent<w[0]||t.sent>w[6])return false}
   if(skip!=='q'&&F.q&&!(HQ.fill(t.client)+' '+HQ.fill(t.job)+' '+t.venue+' '+t.hon).toLowerCase().includes(F.q))return false;
-  if(skip!=='st'&&F.st&&(F.st==='Other'?['NSW','VIC','QLD'].includes(t.state):t.state!==F.st))return false;
+  if(skip!=='st'&&F.st.length&&!F.st.some(v=>v==='Other'?!['NSW','VIC','QLD'].includes(t.state):t.state===v))return false;
   if(skip!=='ty'&&F.ty&&t.type!==F.ty)return false;
   if(F.pr&&t.prio!==F.pr)return false;
   if(!F.done&&t.done)return false;
   if(F.who==='me'&&t.who!==ME)return false; if(F.who==='none'&&t.who)return false;
   return true}
 function header(){
-  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>`<button data-v="${v}" class="${F.st===v?'on':''}">${v||'All'}<em>${T.filter(t=>match(t,'st')&&(!v||(v==='Other'?!['NSW','VIC','QLD'].includes(t.state):t.state===v))).length}</em></button>`).join('');
+  $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>`<button data-v="${v}" class="${(v?F.st.includes(v):!F.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${T.filter(t=>match(t,'st')&&(!v||(v==='Other'?!['NSW','VIC','QLD'].includes(t.state):t.state===v))).length}</em></button>`).join('');
   $('fTy').innerHTML=['','Expo','Shopfitting'].map(v=>`<button data-v="${v}" class="${F.ty===v?'on':''}">${v||'All'}<em>${T.filter(t=>match(t,'ty')&&(!v||t.type===v)).length}</em></button>`).join('');
-  $('clr').hidden=!(F.st||F.ty)}
+  $('clr').hidden=!(F.st.length||F.ty)}
 function card(t){const n=days(todayS,t.jd),jcls=n>=0&&n<=1?'soon':n>=0&&n<=6?'week':'';
   const title=cardTitle(t);
   const flags=(t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':'')+(t.fl.upd?`<span class="flag upd" title="${esc(HQ.fill(t.fl.upd))}">Update</span>`:'')+(t.fl.chk?'<span class="flag chk">Check availability</span>':'');
@@ -221,9 +221,9 @@ function render(){wkNav();header();const L=T.filter(t=>match(t));
     <div class="bcol-b">${byPrio(ts).map(card).join('')||'<div class="empty-col">Nothing here</div>'}</div></div>`).join('')||'<div class="faint" style="padding:40px">No cards match these filters.</div>'}
 
 /* events */
-$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.st=b.dataset.v;render()}});
+$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.st=HQST.toggle(b.dataset.v);render()}});
 $('fTy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.ty=b.dataset.v;render()}});
-$('clr').addEventListener('click',()=>{F.st='';F.ty='';render()});
+$('clr').addEventListener('click',()=>{F.st=HQST.toggle('');F.ty='';render()});
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function toggleDone(t){t.done=!t.done;render();toast(t.done?'✓ '+t.hon+' done':t.hon+' reopened')}
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){e.stopPropagation();toggleDone(T.find(t=>t.id===+c.dataset.ck));return}

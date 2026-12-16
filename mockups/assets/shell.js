@@ -153,3 +153,11 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));else setTimeout(boot,0);
   window.addEventListener('storage',e=>{if(e.key===KEY)set(get())});   // keep tabs and embedded pages in step
 })();
+
+/* ---- state filter that can hold more than one state; every page shares the same choice ---- */
+window.HQST=(function(){const K='hq-states';
+  const get=()=>{try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return []}};
+  const save=a=>{try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}};
+  return {get,save,
+    toggle(v){let a=get();if(!v)a=[];else a=a.includes(v)?a.filter(x=>x!==v):[...a,v];save(a);return a},
+    label(a,none){return a.length?a.join(' + '):(none||'all states')}}})();

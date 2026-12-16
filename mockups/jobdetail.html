@@ -168,7 +168,7 @@ tr.open td{color:var(--ink-3);font-style:italic}
 <datalist id="crewList"></datalist>
 <aside class="drawer" aria-label="Job detail"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
 
-<script src="assets/shell.js?v=29"></script>
+<script src="assets/shell.js?v=30"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -246,16 +246,16 @@ function counts(ev,ds){ds=ds||ev.days;const ask=ds.reduce((a,d)=>a+d.ask,0),bk=d
 const pill=(s,ev)=>{const c=ev?counts(ev):null;return `<span class="st ${s}">${s==='short'?'⚠ short '+(c?c.short:''):s==='wait'?'⏳ waiting':s==='ready'?'✓ ready':s==='onsite'?'◉ on site':s==='done'?'✓ done':'—'}</span>`};
 
 /* filters + week */
-const V={view:'client',client:'',q:'',st:'',bk:'',wk:'2026-12-14'};
+const V={view:'client',client:'',q:'',st:HQST.get(),bk:'',wk:'2026-12-14'};
 const wkDays=()=>[...Array(7)].map((_,i)=>addD(V.wk,i));
 function inWeek(ev){const w=wkDays();return ev.days.some(d=>d.d>=w[0]&&d.d<=w[6])}
 function match(ev,skip){if(!inWeek(ev))return false;
   if(V.q){const t=(HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
-  if(skip!=='st'&&V.st&&ev.state!==V.st)return false;
+  if(skip!=='st'&&V.st.length&&!V.st.includes(ev.state))return false;
   if(skip!=='bk'&&V.bk&&evState(ev)!==V.bk)return false;return true}
 function header(){const w=wkDays();$('wkLab').textContent=DM(w[0])+' – '+DM(w[6]);
   const sc=s=>EV.filter(e=>match(e,'st')&&(!s||e.state===s)).length;
-  $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['WA','WA']].map(([v,l])=>`<button data-v="${v}" class="${V.st===v?'on':''}">${l}<em>${sc(v)}</em></button>`).join('');
+  $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['WA','WA']].map(([v,l])=>`<button data-v="${v}" class="${(v?V.st.includes(v):!V.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${l}<em>${sc(v)}</em></button>`).join('');
   const bc=s=>EV.filter(e=>match(e,'bk')&&(!s||evState(e)===s)).length;
   $('fBk').innerHTML=[['','All'],['short','⚠ Short'],['wait','⏳ Unconfirmed'],['ready','✓ Ready']].map(([v,l])=>`<button data-v="${v}" class="${V.bk===v?'on':''}">${l}<em>${bc(v)}</em></button>`).join('');
   }
@@ -338,7 +338,7 @@ function closeDr(){document.body.classList.remove('dr-open')}
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
 /* events */
-$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.st=b.dataset.v;render()}});
+$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.st=HQST.toggle(b.dataset.v);render()}});
 $('fBk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.bk=b.dataset.v;render()}});
 $('q').addEventListener('input',e=>{V.q=e.target.value.trim().toLowerCase();render()});
 $('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){V.wk=addD(V.wk,7*b.dataset.w);render()}});

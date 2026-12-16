@@ -9,7 +9,7 @@
   <div class="page-head" style="align-items:center">
     <div class="hello"><h1>Good morning</h1><p>Tuesday 15 December · Week of Mon 14 – Sun 20 Dec</p></div>
     <div class="actions" style="align-items:center;gap:12px">
-      <div class="statesel"><button class="on">All</button><button>NSW<em>106</em></button><button>VIC<em>58</em></button><button>QLD<em>6</em></button></div>
+      <div class="statesel" id="homeSt"><button class="on" data-st="">All</button><button data-st="NSW">NSW<em>106</em></button><button data-st="VIC">VIC<em>58</em></button><button data-st="QLD">QLD<em>6</em></button></div>
       <div class="weeknav"><span>‹</span>This week<span>›</span></div>
     </div>
   </div>
@@ -85,5 +85,13 @@
     </div>
   </div>
 </main>
-<script src="assets/shell.js?v=29"></script>
+<script src="assets/shell.js?v=30"></script>
+<script type="text/hq">
+/* state filter (more than one state allowed): hides rows and calendar columns of other states */
+(function(){const box=document.getElementById('homeSt');
+  function paint(){const a=HQST.get();box.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.st?a.includes(b.dataset.st):!a.length);b.title=b.dataset.st?'Click to add or remove '+b.dataset.st+' (you can pick more than one)':'All states'});
+    document.querySelectorAll('main tr').forEach(tr=>{const s=tr.querySelector('.state');if(s)tr.hidden=!!a.length&&!a.includes(s.textContent.trim())});
+    document.querySelectorAll('main .cal-h').forEach(h=>{const st=['nsw','vic','qld','wa'].find(c=>h.classList.contains(c));const col=h.parentElement;if(st&&col)col.hidden=!!a.length&&!a.includes(st.toUpperCase())})}
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HQST.toggle(b.dataset.st);paint()});paint()})();
+</script>
 </body></html>
