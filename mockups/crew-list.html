@@ -67,7 +67,7 @@ body.dr-open .scrim{opacity:1;pointer-events:auto} body.dr-open .drawer{transfor
 <body data-page="crewlist">
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
-    <div><h1>Crew list</h1><p>Everyone in Connecteam: their state, contact details, roles and status. Click a person for their details and recent shifts.</p></div>
+    <div><h1>Crew list</h1><p>Everyone in Connecteam: their state, contact details and status. Click a person for their details and recent shifts.</p></div>
     <div class="actions" style="align-items:center;gap:12px">
       <span class="upd" id="upd"><i></i>Synced with Connecteam 2h ago</span>
       <button class="btn primary big" id="sync">⟳ Update crew list</button>
@@ -131,7 +131,7 @@ const ago=n=>n===0?'today':n===1?'yesterday':n<14?n+' days ago':n<60?Math.round(
 
 const F={q:'',st:HQST.get(),stat:'active',show:'',sort:'name',dir:1,page:0};
 const PER=40;
-const COLS=[['name','Name'],['st','State'],['phone','Phone'],['email','Email'],['roles','Roles',1],['last','Last shift'],['shifts','Shifts'],['status','Status']];
+const COLS=[['name','Name'],['st','State'],['phone','Phone'],['email','Email'],['status','Status']];
 function match(c,skip){
   if(F.q){const t=(c.name+' '+c.phone.replace(/\s/g,'')+' '+c.phone+' '+c.email).toLowerCase();if(!t.includes(F.q))return false}
   if(skip!=='st'&&F.st.length&&!F.st.includes(c.st||'—'))return false;
@@ -157,11 +157,8 @@ function render(){
     <td>${c.st?`<span class="state ${c.st.toLowerCase()}">${c.st}</span>`:'<span class="muted2">—</span>'}</td>
     <td class="mono">${c.phone||'<span class="muted2">—</span>'}</td>
     <td>${c.email?esc(c.email):'<span class="muted2">—</span>'}</td>
-    <td>${c.roles.map(r=>`<span class="rl">${r}</span>`).join('')}</td>
-    <td>${c.shifts?ago(c.daysAgo):'<span class="muted2">never</span>'}${REV(c)?' <span class="pl" style="background:#fff4e2;color:#b45309">review</span>':''}</td>
-    <td class="mono">${c.shifts}</td>
-    <td>${c.newbie?'<span class="pl new"><i></i>New</span>':c.status==='active'?'<span class="pl act"><i></i>Active</span>':'<span class="pl arc"><i></i>Archived</span>'}</td></tr>`).join('')
-    :`<tr><td colspan="8" class="empty">Nobody matches these filters.</td></tr>`;
+    <td>${c.newbie?'<span class="pl new"><i></i>New</span>':c.status==='active'?'<span class="pl act"><i></i>Active</span>':'<span class="pl arc"><i></i>Archived</span>'}${REV(c)?' <span class="pl" style="background:#fff4e2;color:#b45309" title="No shift in 90+ days">review</span>':''}</td></tr>`).join('')
+    :`<tr><td colspan="5" class="empty">Nobody matches these filters.</td></tr>`;
   $('cnt').textContent=L.length?`Showing ${F.page*PER+1}–${Math.min(L.length,F.page*PER+PER)} of ${L.length} people`:'0 people';
   $('pg').innerHTML=pages>1?`<button data-p="${F.page-1}" ${F.page?'':'disabled'}>‹</button>`+[...Array(pages)].map((_,i)=>`<button data-p="${i}" class="${i===F.page?'on':''}">${i+1}</button>`).join('')+`<button data-p="${F.page+1}" ${F.page<pages-1?'':'disabled'}>›</button>`:'';
   $('copy').textContent=`⧉ Copy emails (${L.filter(c=>c.email).length})`;$('csv').textContent=`⬇ Download CSV (${L.length})`;
