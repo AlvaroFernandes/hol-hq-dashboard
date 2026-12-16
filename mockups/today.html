@@ -85,6 +85,17 @@ tr.skip td{opacity:.55}
 .cs{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px} .cs.c{background:#e6f4ea;color:#15803d} .cs.u{background:#ffedd5;color:#b45309} .cs.d{background:#fde2e2;color:#b91c1c} .cs.o{background:var(--line-2);color:var(--ink-3)}
 .ph{border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:32px;cursor:pointer}
 .lk{display:flex;gap:8px}
+.tmw{font-size:11px;font-weight:700;color:#b91c1c;margin-top:3px}
+.fw{font-size:11.5px;font-weight:700;color:#1d4ed8;margin-top:4px}
+.al{border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px}
+.al .r{margin-left:auto;display:flex;gap:8px}
+.al.tm{background:#fff1f1;border:1px solid #f5c2c2;color:#7f1d1d} .al.tm>b{color:#b91c1c}
+.al.fl{background:#f5f8ff;border:1px solid #c9d8fb} .al.fl>b{color:#1d4ed8}
+.fls{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:4px}
+.fi{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.fi .fic{font-size:18px} .fi div{flex:1;min-width:0} .fi b{display:block;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fi small{font-size:11.5px;color:var(--ink-3)}
+.fi.sent{opacity:.7} .fi.sent small{color:#15803d}
+.fi .tb{padding:4px 10px;font-size:12px}
 .mscrim{position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:40}
 .mdl{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:41;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
 .mdl-h{display:flex;gap:12px;align-items:center} .mdl-h .av{width:40px;height:40px;border-radius:10px;background:#eef1f6;display:grid;place-items:center;font-size:13px;font-weight:750;color:var(--ink-2);border:1px solid var(--line)}
@@ -160,7 +171,7 @@ const J=[
    crew:[['Camila Pereira','Custom Builder','c','0400 111 204'],['Felipe Ramos','Custom Builder','c','0400 111 205'],['Laura Mendes','Custom Builder','c','0400 111 206'],['Ana Costa','Custom Builder','c','0400 111 207'],['Sofia Lima','Custom Builder','c','0400 111 208'],['Rafael Rocha','Supervisor','c','0400 111 209']]},
  {d:'2026-12-16',st:'VIC',t:'10:00',e:'16:00',client:'{{client_northwind}}',job:'Northside – Christmas Storage Room Prep',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Northside Shopping Centre',addr:'1 Example Pde, Preston VIC 3072',hon:'HON-24808',ask:2,asana:true,chk:['ok','ok','uk'],
    crew:[['Gabriel Barros','Labour','c','0400 111 210'],['Lucas Silva','Labour','u','0400 111 211']]},
- {d:'2026-12-16',st:'QLD',t:'07:00',e:'15:00',client:'{{client_summit}}',job:'Stand build – Hall 2',ty:'Expo',venue:'Brisbane Convention & Exhibition Centre',addr:'Merivale St, South Brisbane QLD 4101',hon:'HON-24847',ask:3,asana:true,chk:['ok','no','no'],
+ {d:'2026-12-16',st:'QLD',t:'07:00',e:'15:00',req:'06:30',grp:true,files:[['Stand plans – Hall 2.pdf','2.4 MB','📐'],['Site induction form.pdf','380 KB','🦺'],['Loading dock map.png','1.1 MB','🗺️']],client:'{{client_summit}}',job:'Stand build – Hall 2',ty:'Expo',venue:'Brisbane Convention & Exhibition Centre',addr:'Merivale St, South Brisbane QLD 4101',hon:'HON-24847',ask:3,asana:true,chk:['ok','no','no'],
    crew:[['Mateus Ribeiro','Installer','c','0400 111 212'],['Isabela Gomes','Installer','c','0400 111 213'],['Thiago Nunes','Installer','d','0400 111 214']]},
  {d:'2026-12-16',st:'NSW',t:'20:45',e:'23:30',client:'{{client_brightside}}',job:'J31185 – {{brand_aurora}} 8x3 stage 2 · OUT',ev:'Sydney Christmas Trade Expo 2026',ty:'Expo',venue:'ICC Sydney',addr:'14 Darling Dr, Sydney NSW 2000',hon:'HON-24790',ask:3,asana:true,chk:['ok','no','uk'],
    crew:[['Julia Alves','Project Manager','c','0400 111 215'],['Carolina Duarte','Custom Builder','c','0400 111 216'],['Leonardo Martins','Custom Builder','c','0400 111 217']]},
@@ -202,8 +213,8 @@ function row(j){
   const ci=!j.grp?`<button class="mb" data-g="${j.id}">💬 create group</button>`:j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':`<button class="mb" data-s="${j.id}">🚚 send now</button>`;
   return `<tr class="jr ${F.open===j.id?'open':''} ${j.skip?'skip':''}" data-j="${j.id}"><td><span class="chev">▶</span></td>
     <td>${j.grp?'':`<input type="checkbox" class="tk" data-tk="${j.id}" ${j.tick?'checked':''} title="Tick to create this group">`}</td>
-    <td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span></td>
-    <td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span></td>
+    <td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span>${tmis(j)?`<div class="tmw" title="The job request says ${j.req}, Connecteam says ${j.t}">⚠ request says ${j.req}</div>`:''}</td>
+    <td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span>${fpend(j)?`<div class="fw">📎 ${fpend(j)} file${fpend(j)===1?'':'s'} to send to the group</div>`:''}</td>
     <td>${ci}</td>
     <td><div class="cil"><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job (shows on Home)'}">🚫</button></div></div></td></tr>`}
 /* Send timesheet: to the job's Team Leader / Supervisor / PM if there is one, otherwise to the chat group with a ready-made message */
@@ -220,6 +231,9 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
       <details class="cm" ${j.cm.length?'open':''}><summary>💬 <b>Comments (${j.cm.length})</b> <span>· ${j.cm.length?'latest '+esc(j.cm[j.cm.length-1][2]):'none yet — anyone can write one'} ▸</span></summary>
         <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
         <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
+      ${tmis(j)?`<div class="al tm"><b>⚠ Start time doesn’t match</b><span>Job request <b>${j.req}</b> · Connecteam <b>${j.t}</b> (crew told ${j.t})</span><span class="r"><button class="btn sm primary" data-fixt="${j.id}">Change Connecteam to ${j.req}</button><button class="btn sm" data-keept="${j.id}">Keep ${j.t} · tell the AM</button></span></div>`:''}
+      ${(j.files||[]).length?`<div class="al fl"><b>📎 Files for the crew</b><span>${fpend(j)?`${fpend(j)} of ${j.files.length} not sent to the chat group yet`:'all sent to the chat group'}</span><span class="r">${fpend(j)?`<button class="btn sm primary" data-fall="${j.id}">Send ${fpend(j)===j.files.length?'all':fpend(j)} to the group</button>`:''}</span>
+        <div class="fls">${j.files.map((f,i)=>{const sent=(j.fsent||[]).includes(i);return `<div class="fi ${sent?'sent':''}"><span class="fic">${f[2]}</span><div><b>${esc(f[0])}</b><small>${f[1]}${sent?' · ✓ sent to the group':' · from the job request'}</small></div>${sent?'':`<button class="tb" data-f1="${j.id}|${i}">Send</button>`}</div>`}).join('')}</div></div>`:''}
       <div class="tools">
         ${j.grp?'':`<button class="tb" data-t="Pick an existing Connecteam group (mockup)">🔗 Use a Connecteam group</button>`}
         <button class="tb" data-t="Message the group (mockup)">✍️ Message the group</button>
@@ -227,7 +241,7 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         <button class="tb" data-t="Crew list copied (mockup)">📋 Copy crew</button>
         <button class="tb dash ${j.shared?'on':''}" data-shared="${j.id}">✋ 📋 Job info shared</button>
         <button class="tb dash ${j.allc?'on':''}" data-allc="${j.id}">✋ ✅ All crew confirmed</button>
-        <span class="chk"><span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?'ok':'no'}" title="Job created in Connecteam">${j.ct?'✓':'✗'} job in CT</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
+        <span class="chk">${j.req?`<span class="${tmis(j)?'no':'ok'}" title="Start time matches the job request">${tmis(j)?'✗':'✓'} time</span>`:''}${(j.files||[]).length?`<span class="${fpend(j)?'no':'ok'}">${fpend(j)?'✗':'✓'} files sent</span>`:''}<span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?'ok':'no'}" title="Job created in Connecteam">${j.ct?'✓':'✗'} job in CT</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
       </div>
       ${F.ts===j.id?tsPanel(j):''}
       <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
@@ -237,6 +251,8 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         ${[...Array(open(j))].map(()=>`<div class="cr"><span class="av" style="border-style:dashed">○</span><div class="nm"><b class="faint">Open spot</b><div>${esc(j.crew[0]?j.crew[0][1]:'')} · ${j.t}–${j.e}</div></div><span class="cs o">to fill</span><a class="btn sm" href="allocation.html">Who’s free</a></div>`).join('')}</div>
     </div></div></td></tr>`}
 const byId=id=>J.find(j=>j.id===+id);
+const tmis=j=>j.req&&j.req!==j.t;                                   /* start time in the job request ≠ Connecteam */
+const fpend=j=>(j.files||[]).filter((f,i)=>!(j.fsent||[]).includes(i)).length;  /* files not sent to the chat yet */
 /* jobs that don't need a check-in are listed on Home */
 const SK='hq-no-checkin';
 function saveSkip(j){try{let L=JSON.parse(localStorage.getItem(SK)||'[]');const key=j.d+'|'+j.hon+'|'+j.t+'|'+j.job;L=L.filter(x=>x.key!==key);
@@ -254,6 +270,10 @@ document.addEventListener('click',e=>{const t=e.target;
   const ed=t.closest('[data-e]');if(ed){const j=byId(ed.dataset.e);F.open=F.open===j.id?0:j.id;render();return}
   const g=t.closest('[data-g]');if(g){const j=byId(g.dataset.g);j.grp=true;j.tick=false;toast('💬 Group created: '+gname(j));render();return}
   const s=t.closest('[data-s]');if(s){const j=byId(s.dataset.s);j.sent=true;toast('🚚 Check-in sent · '+j.client);render();return}
+  const fx=t.closest('[data-fixt]');if(fx){const j=byId(fx.dataset.fixt);toast(`🕒 Connecteam shift changed ${j.t} → ${j.req} · crew notified`);j.t=j.req;j.shn=j.t+j.shn.slice(5);render();return}
+  const kp=t.closest('[data-keept]');if(kp){const j=byId(kp.dataset.keept);j.req=j.t;toast('Kept '+j.t+' · Account Manager asked to update the request');render();return}
+  const fa=t.closest('[data-fall]');if(fa){const j=byId(fa.dataset.fall),n=fpend(j);j.fsent=j.files.map((f,i)=>i);toast(`📎 ${n} file${n===1?'':'s'} sent to the chat group`);render();return}
+  const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+j.files[+i][0]+' sent to the chat group');render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;render();return}
   const tsc=t.closest('[data-tsc]');if(tsc){F.ts=0;render();return}
