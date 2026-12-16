@@ -85,6 +85,14 @@ tr.skip td{opacity:.55}
 .cs{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px} .cs.c{background:#e6f4ea;color:#15803d} .cs.u{background:#ffedd5;color:#b45309} .cs.d{background:#fde2e2;color:#b91c1c} .cs.o{background:var(--line-2);color:var(--ink-3)}
 .ph{border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:32px;cursor:pointer}
 .lk{display:flex;gap:8px}
+.mscrim{position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:40}
+.mdl{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:41;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.mdl-h{display:flex;gap:12px;align-items:center} .mdl-h .av{width:40px;height:40px;border-radius:10px;background:#eef1f6;display:grid;place-items:center;font-size:13px;font-weight:750;color:var(--ink-2);border:1px solid var(--line)}
+.mdl-h b{font-size:15px} .mx{margin-left:auto;border:0;background:none;font-size:16px;cursor:pointer;color:var(--ink-3)}
+.mlab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.mdl textarea{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;resize:vertical}
+.mdl textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px #dbe7ff}
+.mf{display:flex;gap:8px;align-items:center} .mf .faint{margin-right:auto}
 .tsp{border:1px solid #c9d8fb;background:#f5f8ff;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .tsh{font-size:13px} .rl2{font-size:11px;font-weight:700;background:#e8eefc;color:#1d4ed8;border-radius:5px;padding:1px 6px}
 .tsm{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
@@ -122,6 +130,13 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
     <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Who’s in it</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
+<div class="mscrim" id="mScrim" hidden></div>
+<div class="mdl" id="mdl" hidden role="dialog" aria-modal="true">
+  <div class="mdl-h"><span class="av" id="mAv"></span><div><b id="mName"></b><div class="faint" style="font-size:12px" id="mSub"></div></div><button class="mx" id="mX">✕</button></div>
+  <label class="mlab">Message on Connecteam</label>
+  <textarea id="mTxt" rows="5" placeholder="Write a message…"></textarea>
+  <div class="mf"><span class="faint" style="font-size:12px">Sent as a private chat in Connecteam, only to this person.</span><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSend">Send</button></div>
+</div>
 <script src="assets/shell.js?v=36"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
@@ -218,7 +233,7 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
       <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
         <span class="lk" style="margin-left:auto">${j.hon?`<a class="btn sm" href="job.html?hon=${j.hon}">Job page ↗</a>`:''}<a class="btn sm" href="jobdetail.html">Job Detail</a></span></div>
       <div>${j.crew.map((c,i)=>`<div class="cr"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b> <button class="pen" data-t="Change the person (mockup)">✎</button><div>${esc(c[1])} <button class="pen" data-t="Change the role (mockup)">✎</button> · ${j.t}–${j.e} <button class="pen" data-t="Change the time (mockup)">✎</button> · ${c[3]}</div></div>
-        <span class="cs ${c[2]}">${c[2]==='c'?'✓ confirmed':c[2]==='u'?'· not yet':'✕ declined'}</span><button class="ph" data-t="Calling ${esc(c[0])} (mockup)" title="Call">📞</button></div>`).join('')}
+        <span class="cs ${c[2]}">${c[2]==='c'?'✓ confirmed':c[2]==='u'?'· not yet':'✕ declined'}</span><button class="ph" data-msg="${j.id}|${i}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`).join('')}
         ${[...Array(open(j))].map(()=>`<div class="cr"><span class="av" style="border-style:dashed">○</span><div class="nm"><b class="faint">Open spot</b><div>${esc(j.crew[0]?j.crew[0][1]:'')} · ${j.t}–${j.e}</div></div><span class="cs o">to fill</span><a class="btn sm" href="allocation.html">Who’s free</a></div>`).join('')}</div>
     </div></div></td></tr>`}
 const byId=id=>J.find(j=>j.id===+id);
@@ -234,6 +249,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const ed=t.closest('[data-e]');if(ed){const j=byId(ed.dataset.e);F.open=F.open===j.id?0:j.id;render();return}
   const g=t.closest('[data-g]');if(g){const j=byId(g.dataset.g);j.grp=true;j.tick=false;toast('💬 Group created: '+gname(j));render();return}
   const s=t.closest('[data-s]');if(s){const j=byId(s.dataset.s);j.sent=true;toast('🚚 Check-in sent · '+j.client);render();return}
+  const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;render();return}
   const tsc=t.closest('[data-tsc]');if(tsc){F.ts=0;render();return}
   const tss=t.closest('[data-tss]');if(tss){const j=byId(tss.dataset.tss),l=leadOf(j);if(!l)j.grp=true;j.tsSent=l?l[0]+' ('+l[1]+')':'chat group';F.ts=0;toast('🧾 Timesheet sent to '+j.tsSent);render();return}
@@ -252,6 +268,14 @@ $('fShow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 document.querySelector('.dnav').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){F.d=addD(F.d,+b.dataset.d);F.open=0;render()}});
 $('tmr').onclick=()=>{F.d=addD(TODAY,1);F.open=0;render()};
 $('copy').onclick=()=>toast('Check-in list copied: '+list().length+' jobs (mockup)');
+/* message one person on Connecteam */
+let MSG=null;
+function openMsg(j,i){const c=j.crew[i];MSG={j,c};$('mAv').textContent=ini(c[0]);$('mName').textContent=c[0];$('mSub').textContent=c[1]+' · '+j.client+' · '+j.job;
+  $('mTxt').value='';$('mScrim').hidden=false;$('mdl').hidden=false;setTimeout(()=>$('mTxt').focus(),30)}
+function closeMsg(){$('mScrim').hidden=true;$('mdl').hidden=true;MSG=null}
+$('mX').onclick=closeMsg;$('mCancel').onclick=closeMsg;$('mScrim').onclick=closeMsg;
+$('mSend').onclick=()=>{const t=$('mTxt').value.trim();if(!t){$('mTxt').focus();return}toast('✉️ Message sent to '+MSG.c[0]+' on Connecteam');closeMsg()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MSG)closeMsg()});
 render();
 </script>
 </body></html>
