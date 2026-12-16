@@ -40,6 +40,7 @@
       { id: 'clients', label: 'Clients & rates', href: 'clients.html', group: 'Clients & rates' } ]},
     { id: 'booking', label: 'Booking Team', icon: 'target', href: 'board.html', pages: [
       { id: 'board', label: 'Board', href: 'board.html', count: 13, group: 'Board' },
+      { id: 'btchecks', label: 'Calendar check', href: 'bt-checks.html', group: 'Calendar check' },
       { id: 'today', label: 'Today', href: 'today.html', count: 5, group: 'Today' },
       { id: 'jobdetail', label: 'Job Detail', href: 'jobdetail.html', group: 'Crew & roster' },
       { id: 'allocation', label: 'Allocation', href: 'allocation.html', group: 'Crew & roster' },
