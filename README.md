@@ -29,7 +29,7 @@ Which old tabs each page replaces:
 | Inbox (`inbox.html`) | Emails, Requests, Email/Client Requests, Doubts, Pay Doubts, Updates |
 | Jobs (`jobs.html`) | Asana, Job Tracker, Job Numbers, Job Detail, New Booking, Email ⇄ Asana, Documents, Quotes, Calendar |
 | Today (`today.html`) | Day Board, Check-in, Actions |
-| Crew & roster › Job Detail (`jobdetail.html`), Allocation Attention (`allocation.html`) › Job page (`job.html`) | Crew · Connecteam, Job Detail |
+| Crew & roster › Job Detail (`jobdetail.html`), Allocation (`allocation.html`) › Job page (`job.html`) | Crew · Connecteam, Job Detail |
 | Timesheets & pay (`money.html`) | Timesheets, Cross-Check, Payroll, Pay Rates |
 | Invoicing (`invoices.html`) | Invoices, Not invoiced yet |
 | Clients & rates (`clients.html`) | Clients, Rate Card, client Rules |

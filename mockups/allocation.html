@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Allocation Attention</title>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Allocation</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=8">
@@ -126,6 +126,8 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
 .evd-h b{font-size:13px;min-width:62px} .evd-h span:not(.st){color:var(--ink-3)} .evd-h .b2{margin-left:auto}
 .evd .crew{padding:7px 12px 0} .evd>.slot:last-child{padding-bottom:12px} .evd:not(:has(.slot)){padding-bottom:10px}
 .b2.jp{text-decoration:none;color:var(--blue);border-color:#c7d7fb} .b2.jp:hover{background:#eef3ff}
+.tgl em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:99px;padding:0 6px;background:#fde2e2;color:#b91c1c}
+.tgl.on{background:#fff4f2;border-color:#e0533d;color:#b91c1c}
 .locked{margin-top:4px;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12.5px;color:#15803d;background:#f6fbf7}
 .jb.short{border-left-color:#e0533d} .jb.wait{border-left-color:#f59e0b} .jb.ok{border-left-color:#16a34a}
 .jb.ok .jb-h{background:#f6fbf7} .jb.wait .jb-h{background:#fffaf0} .jb.short .jb-h{background:#fff7f6}
@@ -165,7 +167,7 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
 <body data-page="allocation">
 <main class="page">
   <div class="page-head" style="align-items:center">
-    <div><h1>Allocation Attention</h1><p>Only the jobs that need attention: spots still to book and people who haven’t confirmed. By event shows the week as a calendar per client: click a job to open its page below.</p></div>
+    <div><h1>Allocation</h1><p>All jobs for the day or the week; turn on Needs attention to see only spots still to book and people who haven’t confirmed. By event shows the week as a calendar per client: click a job to open its page below.</p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <div class="dnav" id="wNav"><button class="btn" id="wPrev">◀</button><b id="wLab" class="wlab"></b><button class="btn" id="wNext">▶</button><button class="btn" id="wThis">This week</button></div>
       <div class="dnav" id="dNav"><button class="btn" id="dPrev">◀</button><input type="date" id="dPick" value="2026-12-17"><button class="btn" id="dNext">▶</button><button class="btn" id="dToday">Today</button></div>
@@ -178,6 +180,8 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
     <span class="lab" id="dayLab">Day</span><div class="seg2" id="fDay"></div>
     <span class="sep"></span>
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
+    <span class="sep"></span>
+    <button class="tgl" id="fNeed">⚠ Needs attention <em id="needN"></em></button>
   </div>
 
   <div id="evView" hidden></div>
@@ -237,7 +241,7 @@ job('2026-12-19','NSW','{{client_pxg}}','Carriageworks',[['Labour','07:30',0],['
 job('2026-12-19','VIC','{{client_expoworks}}','State Library Victoria',[['Installer','07:00',21,false],['Installer','07:00',null]]);
 job('2026-12-20','NSW','{{client_crowdline}}','Botany warehouse',[['Labour','07:00',10],['Labour','07:00',3]]);
 
-const F={cl:'',job:null,v:'event',d:'2026-12-17',st:'',act:false,att:false,hrs:false,rank:'bal',q:'',sel:null};
+const F={need:false,cl:'',job:null,v:'event',d:'2026-12-17',st:'',act:false,att:false,hrs:false,rank:'bal',q:'',sel:null};
 const hon=j=>'HON-'+(24790+J.findIndex(x=>x.st===j.st&&x.cl===j.cl&&x.site===j.site));
 const jpLink=j=>`<a class="b2 jp" href="job.html?hon=${hon(j)}" title="Open the full job page">Job page ↗</a>`;
 const open=j=>j.slots.filter(s=>s.p===null);
@@ -263,7 +267,7 @@ function evList(){const wk=weekDays(),L=J.filter(j=>wk.includes(j.d)&&(!F.st||j.
   const E={};L.forEach(j=>{const k=j.st+'|'+j.cl+'|'+j.site;(E[k]=E[k]||{k,st:j.st,cl:j.cl,site:j.site,days:[]}).days.push(j)});
   return Object.values(E).map(e=>{e.days.sort((a,b)=>a.d.localeCompare(b.d));e.o=e.days.reduce((a,j)=>a+open(j).length,0);e.u=e.days.reduce((a,j)=>a+unconf(j).length,0);return e})}
 const evCls=(o,u)=>o?'short':u?'wait':'ready';
-function renderEvents(){const wk=weekDays(),all=evList(),att=all,nLock=all.filter(e=>!e.o&&!e.u).length;
+function renderEvents(){const wk=weekDays(),all=evList(),att=F.need?all.filter(e=>e.o||e.u):all,nLock=all.filter(e=>!e.o&&!e.u).length;
   const M=d=>dt(d).getDate()+' '+dt(d).toLocaleDateString('en-AU',{month:'short'});
   const CL={};att.forEach(e=>{const c=CL[e.cl]=CL[e.cl]||{cl:e.cl,n:0,o:0,u:0,r:0};c.n++;c.o+=e.o;c.u+=e.u;if(!e.o&&!e.u)c.r++});
   if(F.cl&&!CL[F.cl])F.cl='';
@@ -279,7 +283,7 @@ function renderEvents(){const wk=weekDays(),all=evList(),att=all,nLock=all.filte
   let last='';rows.forEach(e=>{if(!F.cl&&e.cl!==last){last=e.cl;const c=CL[e.cl];grid+=`<div class="grp">${esc(HQ.fill(e.cl))}<small>${c.n} job${c.n===1?'':'s'}</small>${c.o?`<small class="r">${c.o} to book</small>`:''}${c.u?`<small class="a">${c.u} to confirm</small>`:''}</div>`}
     grid+=`<div class="rh ${F.job===e.k?'sel':''}" data-job="${e.k}"><div class="cn">${e.st}</div><b>${esc(e.site)}</b><div class="sub"><span class="st ${e.o?'short':e.u?'wait':'ok'}">${e.o?'○ '+e.o+' to book':e.u?'⏳ '+e.u+' to confirm':'✓ team locked'}</span><span>${e.days.length} day${e.days.length===1?'':'s'}</span></div></div>`+wk.map(d=>cell(e,d)).join('')});
   const sel=F.job&&all.find(e=>e.k===F.job);
-  $('evView').innerHTML=`<div class="ev-h"><i style="background:#2563eb"></i>All jobs · ${att.length} · ${tO} to book · ${tU} to confirm · ${nLock} locked · ${F.st||'all states'} · week ${M(wk[0])} – ${M(wk[6])}</div>
+  $('evView').innerHTML=`<div class="ev-h"><i style="background:${F.need?'#e0533d':'#2563eb'}"></i>${F.need?'Needs attention':'All jobs'} · ${att.length} · ${tO} to book · ${tU} to confirm · ${nLock} locked${F.need?' (hidden)':''} · ${F.st||'all states'} · week ${M(wk[0])} – ${M(wk[6])}</div>
     <div class="bc"><div class="cl-l"><div class="cl all ${F.cl?'':'on'}" data-cl=""><b>All clients</b><small><span>${att.length} jobs</span>${tO?`<span class="r">${tO} to book</span>`:''}${tU?`<span class="a">${tU} to confirm</span>`:''}</small></div>
       <div class="cl-h">Clients</div>${Object.values(CL).sort((a,b)=>HQ.fill(a.cl).localeCompare(HQ.fill(b.cl))).map(c=>`<div class="cl ${F.cl===c.cl?'on':''}" data-cl="${c.cl}"><b>${esc(HQ.fill(c.cl))}</b><small><span>${c.n} job${c.n===1?'':'s'}</span>${c.o?`<span class="r">${c.o} to book</span>`:''}${c.u?`<span class="a">${c.u} to confirm</span>`:''}${!c.o&&!c.u?'<span class="g">✓ all locked</span>':''}</small></div>`).join('')}</div>
       <div class="cl-r"><div class="hint">Click a job or a shift to open the job page below.</div>
@@ -299,16 +303,17 @@ function render(){
   const js=dayJobs(F.d),stl=F.st||'all states';
   /* jobs: still to book + teams in one list */
   const att=js.filter(j=>open(j).length||unconf(j).length),rankOf=j=>open(j).length?0:unconf(j).length?1:2;
-  const show=att.slice().sort((a,b)=>rankOf(a)-rankOf(b)||a.slots[0].t.localeCompare(b.slots[0].t));
+  const show=(F.need?att:js).slice().sort((a,b)=>rankOf(a)-rankOf(b)||a.slots[0].t.localeCompare(b.slots[0].t));
   const nOpen=js.reduce((a,j)=>a+open(j).length,0),nBk=js.reduce((a,j)=>a+j.slots.filter(s=>s.p!==null).length,0);
-  const nLock=js.length-att.length;$('tbT').textContent=`Needs attention · ${att.length} job${att.length===1?'':'s'} · ${nOpen} to book · ${att.reduce((a,j)=>a+unconf(j).length,0)} to confirm · ${stl}`;
+  const nLock=js.length-att.length;$('tbT').textContent=`${F.need?'Needs attention':'All jobs'} · ${(F.need?att:js).length} job${(F.need?att:js).length===1?'':'s'} · ${nOpen} to book · ${att.reduce((a,j)=>a+unconf(j).length,0)} to confirm · ${nLock} locked · ${stl}`;
   const needs={};js.forEach(j=>open(j).forEach(s=>{const k=s.role+' '+j.st;needs[k]=(needs[k]||0)+1}));
   $('need').innerHTML=nOpen?`Positions needed ${Object.entries(needs).map(([k,n])=>`<span>${n}× ${k}</span>`).join('')}<span class="rk" style="margin:0 0 0 auto;background:none;padding:0"><button class="b2 ${F.rank==='best'?'on':''}" data-rank="best">🎯 Best fit</button><button class="b2 ${F.rank==='bal'?'on':''}" data-rank="bal">⚖ Balanced</button><button class="b2 ${F.rank==='spread'?'on':''}" data-rank="spread">🤝 Spread the hours</button></span>`:'<span style="background:#dcfce7;color:#15803d">✓ Nothing left to book</span>';
   $('fView').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.v));
+  $('fNeed').classList.toggle('on',F.need);{const W=weekDays(),L=F.v==='event'?evList().filter(e=>e.o||e.u).length:att.length;$('needN').textContent=L}
   $('fDay').hidden=$('dayLab').hidden=F.v==='event';document.body.classList.toggle('ev',F.v==='event');$('wNav').hidden=F.v!=='event';$('dNav').hidden=F.v==='event';{const w=weekDays(),M=d=>dt(d).getDate()+' '+dt(d).toLocaleDateString('en-AU',{month:'short'});$('wLab').textContent=M(w[0])+' – '+M(w[6])+' '+dt(w[6]).getFullYear()}$('evView').hidden=F.v!=='event';$('dayView').hidden=F.v==='event';
   if(F.v==='event'){renderEvents();}else{
   $('toBook').innerHTML=show.length?show.map(j=>jobCard(j)).join(''):`<div class="empty">${js.length?'✓ Nothing needs attention · every team is locked':'No jobs for this day.'}</div>`;
-  if(show.length&&nLock)$('toBook').insertAdjacentHTML('beforeend',`<div class="locked">✓ ${nLock} team${nLock===1?'':'s'} locked for this day · not shown</div>`);}
+  if(F.need&&show.length&&nLock)$('toBook').insertAdjacentHTML('beforeend',`<div class="locked">✓ ${nLock} team${nLock===1?'':'s'} locked for this day · not shown</div>`);}
   /* available */
   const selJ=F.sel?J.find(j=>j.id===F.sel[0]):null,selS=selJ&&selJ.slots[F.sel[1]],ws=selJ?selJ.st:F.st;
   const aD=selJ?selJ.d:F.d,b=busy(aD);let av=P.filter(p=>!b.has(p.id)&&(!ws||p.w[ws]>0)&&(!F.q||p.name.toLowerCase().includes(F.q)));
@@ -341,6 +346,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-boo
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.role){const [jj,ii]=t.dataset.role.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].role=t.value;render()}
   if(t.dataset.plan){const [jj,ii]=t.dataset.plan.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].plan=t.value}
   if(t.id==='dPick'&&t.value){F.d=t.value;F.sel=null;render()}});
+$('fNeed').onclick=()=>{F.need=!F.need;F.job=null;render()};
 $('fHrs').onclick=()=>{F.hrs=!F.hrs;render()};
 function closeWF(){document.body.classList.remove('wf-open')}
 $('wfX').onclick=closeWF;$('wfScrim').onclick=closeWF;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWF()});
