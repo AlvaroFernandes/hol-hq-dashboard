@@ -85,10 +85,11 @@ tr.skip td{opacity:.55}
 .cs{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px} .cs.c{background:#e6f4ea;color:#15803d} .cs.u{background:#ffedd5;color:#b45309} .cs.d{background:#fde2e2;color:#b91c1c} .cs.o{background:var(--line-2);color:var(--ink-3)}
 .ph{border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:32px;cursor:pointer}
 .lk{display:flex;gap:8px}
+.tools .tb[disabled]{opacity:.45;cursor:not-allowed}
 .cil2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--ink-3)}
 .clk{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#f1f3f7;color:var(--ink-2)} .clk.no{background:#fdecec;color:#b91c1c} .clk.ok{background:#e8f6ee;color:#15803d}
 .wr{font-size:12.5px;color:#b45309;font-weight:600}
-.cr.ci .rp{flex:0 0 190px;font-size:12.5px;color:var(--ink-3)} .cr.ci .rp.ok{color:#15803d}
+.cr.ci .rp{flex:0 0 230px;font-size:12.5px;color:var(--ink-3)} .cr.ci .rp.ok{color:#15803d}
 .yn{display:flex;gap:4px} .yn button{border:1px dashed var(--line);background:#fff;border-radius:7px;font:inherit;font-size:12px;font-weight:650;padding:3px 9px;cursor:pointer;color:var(--ink-2)}
 .yn button.on.y{background:#e8f6ee;border:1px solid #9fd5b4;color:#15803d} .yn button.on.n{background:#fdecec;border:1px solid #f2b8b8;color:#b91c1c}
 .tmw{font-size:11px;font-weight:700;color:#b91c1c;margin-top:3px}
@@ -288,7 +289,27 @@ function accCI(j){const C=j.crew.filter(c=>c[2]==='c'),n=cin(j),due=j.t<=NOW&&!j
         <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
         <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
     </div></div></td></tr>`}
-function acc(j){if(TAB==='checkin')return accCI(j);const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
+/* Timesheet page: read the timesheet (left) · chase + Connecteam group (right) */
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
+  const fm=(c,i)=>{const s=addMin(j.t,i%2?15:0),b=i%3===2?0:30;return {s,e:j.e,b,h:((mins(j.e)-mins(s)-b)/60).toFixed(2)}};
+  return `<tr class="acc"><td colspan="6"><div class="ja">
+    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${back?'#15803d':'#b45309'}">${C.length} people · ${back?C.length:0} timesheet${back&&C.length===1?'':'s'}</span></div>
+    <div class="ja-b">
+      <div class="tools">
+        <button class="tb" data-read="${j.id}" ${back?'':'disabled title="No timesheet back yet"'}>🔎 Read the timesheet</button>
+        <span style="margin-left:auto;display:flex;gap:8px">
+          <button class="tb" data-chase="${j.id}" ${back?'disabled title="Timesheet already back"':''}>🚚 Chase timesheet${j.chased?' · chased '+j.chased:''}</button>
+          ${j.grp?`<button class="tb" data-t="Opening the Connecteam group: ${esc(gname(j))} (mockup)" title="Open the chat group in Connecteam">🔗 CT group</button>`:'<span class="wr">⚠ no chat group</span>'}
+        </span>
+      </div>
+      ${F.ts===j.id?tsPanel(j):''}
+      <div>${C.map((c,i)=>{const f=fm(c,i);return `<div class="cr ci"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b><div>${esc(c[1])} · rostered ${j.t}–${j.e}</div></div>
+        <span class="rp ${j.tsRead?'ok':''}">${j.tsRead?`📄 ${f.s}–${f.e} · ${f.b?f.b+' min break':'no break'}`:back?'📄 back · not read yet':'…waiting for the timesheet'}</span>
+        ${j.tsRead?`<span class="cs c">${f.h}h</span>`:`<span class="cs u">— h</span>`}
+        <button class="ph" data-msg="${j.id}|${j.crew.indexOf(c)}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`}).join('')}</div>
+    </div></div></td></tr>`}
+function acc(j){if(TAB==='checkin')return accCI(j);if(TAB==='ts')return accTS(j);const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
   return `<tr class="acc"><td colspan="6"><div class="ja">
     <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b>${j.ev?`<span class="ev">· 🎪 ${esc(j.ev)}</span>`:''}<span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${cf(j)===ok(j)&&!open(j)?'#15803d':'#b45309'}">${cf(j)}/${Math.max(j.ask,ok(j))||ok(j)} confirmed</span></div>
     <div class="ja-b">
@@ -342,6 +363,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+(fkind(j.files[+i])==='file'?j.files[+i][0]:'The '+fkind(j.files[+i]))+' sent to the chat group');render();return}
   const yn=t.closest('[data-yn]');if(yn){const [jid,i,v]=yn.dataset.yn.split('|'),c=byId(jid).crew[+i];c[5]=c[5]===v?'':v;toast(c[5]?(v==='y'?'✋ '+c[0]+' · on my way done':'✋ '+c[0]+' · on my way not done'):'Cleared');render();return}
   const ask=t.closest('[data-ask]');if(ask){const j=byId(ask.dataset.ask),L=j.crew.filter(c=>c[2]==='c'&&!c[4]);L.forEach(c=>c[7]=NOW);toast(`⏱ Asked ${L.length} to clock in on Connecteam`);render();return}
+  const rd=t.closest('[data-read]');if(rd){if(rd.disabled)return;const j=byId(rd.dataset.read);j.tsRead=true;toast('🔎 Timesheet read · hours filled in');render();return}
+  const ch=t.closest('[data-chase]');if(ch){if(ch.disabled)return;const j=byId(ch.dataset.chase);j.chased=NOW;toast('🚚 Timesheet chased · '+(leadOf(j)?leadOf(j)[0]:'chat group'));render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;F.open=F.ts;render();return}
   const tsb=t.closest('[data-tsb]');if(tsb){const j=byId(tsb.dataset.tsb);j.tsBack=true;toast('🧾 Timesheet back · '+j.client);render();return}
