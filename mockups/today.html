@@ -116,9 +116,10 @@ tr.skip td{opacity:.55}
 input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
 </style></head>
 <body data-page="today">
+<script>(function(){const t=new URLSearchParams(location.search).get('tab');document.body.dataset.page=t==='checkin'?'gccheckin':t==='ts'?'gcts':'today'})()</script>
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
-    <div><h1>Group Check</h1><p>Tomorrow’s jobs: create each job’s chat group and send the check-in. Mark 🚫 for jobs that don’t need a check-in (they show on Home). Click a job to open everything about it.</p></div>
+    <div><h1 id="pgT">Group Check</h1><p id="pgS"></p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <div class="dnav"><button data-d="-1">‹</button><b id="dLab"></b><button data-d="1">›</button></div>
       <button class="btn" id="tmr">Tomorrow</button>
@@ -128,7 +129,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   <div class="card"><div class="fh">
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
     <span class="sep"></span>
-    <span class="lab">Show</span><div class="seg2" id="fShow"><button data-v="" class="on">All jobs</button><button data-v="nogrp">No group yet</button><button data-v="nosend">Check-in not sent</button></div>
+    <span class="lab">Show</span><div class="seg2" id="fShow"></div>
   </div></div>
 
   <div class="acts" id="acts"></div>
@@ -139,8 +140,8 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   </details>
 
   <div class="card" style="overflow:hidden">
-    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy">📋 Copy check-in list</button><span class="k">🚫 = no check-in needed (listed on Home)</span></div>
-    <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy" hidden>📋 Copy check-in list</button><span class="k" id="rsK"></span></div>
+    <div style="overflow:auto"><table class="rs"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
 <div class="mscrim" id="mScrim" hidden></div>
@@ -150,7 +151,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   <textarea id="mTxt" rows="5" placeholder="Write a message…"></textarea>
   <div class="mf"><span class="faint" style="font-size:12px">Sent as a private chat in Connecteam, only to this person.</span><button class="btn" id="mCancel">Cancel</button><button class="btn primary" id="mSend">Send</button></div>
 </div>
-<script src="assets/shell.js?v=36"></script>
+<script src="assets/shell.js?v=37"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -167,8 +168,8 @@ const J=[
  {d:'2026-12-15',st:'NSW',t:'07:00',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,grp:true,sent:true,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
  {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
  {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Bathroom showroom fit-out',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Showroom',addr:'88 Parramatta Rd, Camperdown NSW 2050',hon:'',ask:0,asana:false,chk:['ok','ok','ok'],crew:[['Bruno Teixeira','Custom Builder Experienced','c','0400 111 202']]},
- {d:'2026-12-16',st:'NSW',t:'07:15',e:'15:00',files:[['Park on level 2 of the client car park · bring a trolley','note','📝']],client:'{{client_brightside}}',job:'Warehouse South – stock move',ty:'Shopfitting',venue:'Warehouse South',addr:'Unit 9, 40 Example Rd, Botany NSW 2019',hon:'HON-24842',ask:1,asana:true,chk:['ok','no','uk'],crew:[['Diego Moura','Custom Builder','c','0400 111 203']]},
- {d:'2026-12-16',st:'VIC',t:'08:00',e:'16:00',files:[['https://maps.example.com/melbourne-park-gate-7','link','🔗']],client:'{{client_expolink}}',job:'{{event_tennis}} · BUMP IN',ev:'{{event_tennis}}',ty:'Expo',venue:'Melbourne Park',addr:'Olympic Blvd, Melbourne VIC 3001',hon:'HON-24780',ask:6,grp:true,asana:true,chk:['ok','ok','ok'],shared:true,
+ {d:'2026-12-16',st:'NSW',t:'07:15',e:'15:00',tsSent:'chat group',tsBack:true,files:[['Park on level 2 of the client car park · bring a trolley','note','📝']],client:'{{client_brightside}}',job:'Warehouse South – stock move',ty:'Shopfitting',venue:'Warehouse South',addr:'Unit 9, 40 Example Rd, Botany NSW 2019',hon:'HON-24842',ask:1,asana:true,chk:['ok','no','uk'],crew:[['Diego Moura','Custom Builder','c','0400 111 203']]},
+ {d:'2026-12-16',st:'VIC',t:'08:00',e:'16:00',tsSent:'Rafael Rocha (Supervisor)',files:[['https://maps.example.com/melbourne-park-gate-7','link','🔗']],client:'{{client_expolink}}',job:'{{event_tennis}} · BUMP IN',ev:'{{event_tennis}}',ty:'Expo',venue:'Melbourne Park',addr:'Olympic Blvd, Melbourne VIC 3001',hon:'HON-24780',ask:6,grp:true,asana:true,chk:['ok','ok','ok'],shared:true,
    cm:[['{{staff_grace}}','Gate 7 is closed tomorrow, use Gate 5.','Yesterday 16:20']],
    crew:[['Camila Pereira','Custom Builder','c','0400 111 204'],['Felipe Ramos','Custom Builder','c','0400 111 205'],['Laura Mendes','Custom Builder','c','0400 111 206'],['Ana Costa','Custom Builder','c','0400 111 207'],['Sofia Lima','Custom Builder','c','0400 111 208'],['Rafael Rocha','Supervisor','c','0400 111 209']]},
  {d:'2026-12-16',st:'VIC',t:'10:00',e:'16:00',client:'{{client_northwind}}',job:'Northside – Christmas Storage Room Prep',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Northside Shopping Centre',addr:'1 Example Pde, Preston VIC 3072',hon:'HON-24808',ask:2,asana:true,chk:['ok','ok','uk'],
@@ -182,10 +183,21 @@ const J=[
 ].map((j,i)=>({...j,ct:!!j.hon,early:!!j.hon&&![4,7].includes(i+1),id:i+1,client:HQ.fill(j.client),job:HQ.fill(j.job),ev:j.ev?HQ.fill(j.ev):'',grp:!!j.grp,sent:!!j.sent,skip:false,owner:'',tick:false,shared:!!j.shared,allc:false,
   cm:(j.cm||[]).map(c=>[HQ.fill(c[0]),c[1],c[2]]),shn:`${j.t} ${j.crew[0][1]}`}));
 
+const TAB=({checkin:'checkin',ts:'ts'})[new URLSearchParams(location.search).get('tab')]||'chat';
+const TABS={
+  chat:{t:'Group Check · Connect Chat',s:'Tomorrow’s jobs: create each job’s chat group and send the check-in. Mark 🚫 for jobs that don’t need a check-in (they show on Home). Click a job to open everything about it.',
+    show:[['','All jobs'],['nogrp','No group yet'],['nosend','Check-in not sent']],rs:'📋 Check-in run sheet',k:'🚫 = no check-in needed (listed on Home)',
+    th:'<th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Check-in</th><th>Check-in list</th>'},
+  checkin:{t:'Group Check · Check-in',s:'Send each job’s check-in to its chat group. Mark 🚫 for jobs that don’t need a check-in (they show on Home).',
+    show:[['','All jobs'],['nosend','Check-in not sent'],['skip','No check-in 🚫']],rs:'📍 Check-in run sheet',k:'🚫 = no check-in needed (listed on Home)',
+    th:'<th style="width:28px"></th><th>Start</th><th>Chat group</th><th>Crew confirmed</th><th>Check-in</th><th>No check-in</th>'},
+  ts:{t:'Group Check · Timesheet',s:'Send each job’s timesheet: to the Team Leader, Supervisor or Project Manager if the job has one, otherwise to the chat group. The message is set by admins.',
+    show:[['','All jobs'],['tsno','Not sent yet'],['tswait','Waiting to come back']],rs:'🧾 Timesheets',k:'goes to the lead if there is one, else the chat group',
+    th:'<th style="width:28px"></th><th>Shift</th><th>Job</th><th>Send to</th><th>Timesheet</th><th>Back?</th>'}}[TAB];
 const F={ts:0,d:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
 const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
 function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||HQST.ok(F.st,j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
-function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nosend'?j.grp&&!j.sent&&!j.skip:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
+function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nofiles'?fpend(j)>0:F.show==='nosend'?(TAB==='chat'?j.grp:true)&&!j.sent&&!j.skip:F.show==='skip'?j.skip:F.show==='tsno'?!j.tsSent:F.show==='tswait'?j.tsSent&&!j.tsBack:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
 const ok=j=>j.crew.filter(c=>c[2]!=='d').length,cf=j=>j.crew.filter(c=>c[2]==='c').length,open=j=>Math.max(0,j.ask-ok(j));
 const STC={NSW:'#2f5bd3',VIC:'#b07d1c',QLD:'#3f9a5e',Other:'#7c3aed'};
 const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -193,7 +205,9 @@ function render(){
   $('dLab').textContent=lab(F.d);
   const B=base();
   $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>{const n=base('st').filter(j=>!v||HQST.is(v,j.st)).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
-  $('fShow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.show));
+  $('pgT').textContent=TABS.t;$('pgS').textContent=TABS.s;$('th').innerHTML='<tr>'+TABS.th+'</tr>';$('rsK').textContent=TABS.k;$('copy').hidden=TAB==='ts';
+  $('fShow').innerHTML=TABS.show.map(([v,l])=>`<button data-v="${v}" class="${F.show===v?'on':''}">${l}</button>`).join('');
+  $('acts').hidden=TAB!=='chat';
   const noG=B.filter(j=>!j.grp),tk=B.filter(j=>j.tick&&!j.grp),toSend=B.filter(j=>j.grp&&!j.sent&&!j.skip);
   $('acts').innerHTML=`<button class="ab blue" data-a="all" ${noG.length?'':'disabled'}>💬 Create chat groups for all jobs <em>${noG.length}</em></button>
     <button class="ab sand" data-a="ticked" ${tk.length?'':'disabled'}>💬 Create the ticked groups <em>${tk.length}</em></button>`;
@@ -205,11 +219,25 @@ function render(){
   $('stc').innerHTML=['NSW','VIC','QLD','Other'].filter(s=>B.some(j=>HQST.is(s,j.st))).map(s=>{const L=B.filter(j=>HQST.is(s,j.st)),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
     return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar" style="margin-bottom:2px"><i style="width:${p?c/p*100:0}%"></i></div></div>`}).join('');
   const L=list();
-  $('rsT').textContent='📋 Check-in run sheet — '+lab(F.d).split(' · ')[0];
-  const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length;
-  $('rsS').textContent=`${L.length} job${L.length===1?'':'s'} · ${g} group${g===1?'':'s'} created · ${sn} check-in${sn===1?'':'s'} sent`;
+  $('rsT').textContent=TABS.rs+' — '+lab(F.d).split(' · ')[0];
+  const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length,tsn=L.filter(j=>j.tsSent).length,tb=L.filter(j=>j.tsBack).length,pl=s=>s===1?'':'s';
+  $('rsS').textContent=`${L.length} job${pl(L.length)} · `+(TAB==='chat'?`${g} group${pl(g)} created · ${sn} check-in${pl(sn)} sent`:TAB==='checkin'?`${sn} check-in${pl(sn)} sent · ${L.filter(j=>j.skip).length} without check-in`:`${tsn} sent · ${tb} back`);
   $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="6" class="empty">No jobs for this day with these filters.</td></tr>'}
-function row(j){
+function row(j){return TAB==='checkin'?rowCI(j):TAB==='ts'?rowTS(j):rowOld(j)}
+const chev=j=>`<td><span class="chev">▶</span></td>`;
+const startTd=j=>`<td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span>${tmis(j)?`<div class="tmw" title="The job request says ${j.req}, Connecteam says ${j.t}">⚠ request says ${j.req}</div>`:''}</td>`;
+const grpTd=j=>`<td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span></td>`;
+const trO=(j,x='')=>`<tr class="jr ${F.open===j.id?'open':''} ${x}" data-j="${j.id}">`;
+function rowCI(j){
+  const ci=j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':!j.grp?`<button class="mb" data-g="${j.id}" title="The job needs its chat group first">💬 create group first</button>`:`<button class="mb" data-s="${j.id}">📍 send check-in</button>`;
+  return trO(j,j.skip?'skip':'')+chev(j)+startTd(j)+grpTd(j)+`<td><span style="font-weight:700;color:${cf(j)===ok(j)&&!open(j)?'#15803d':'#b45309'}">${cf(j)}/${ok(j)+open(j)}</span> <span class="faint" style="font-size:12px">${open(j)?open(j)+' open':''}</span></td><td>${ci}</td>
+    <td><div class="cil"><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job (shows on Home)'}">🚫</button></div></div></td></tr>`}
+function rowTS(j){const l=leadOf(j);
+  return trO(j)+chev(j)+`<td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}–${j.e}</td><td><b style="font-size:13px">${esc(j.client)}</b> <span class="faint" style="font-size:12.5px">· ${esc(j.job)}</span></td>
+    <td style="font-size:12.5px">${l?`👤 <b>${esc(l[0])}</b> <span class="rl2">${esc(l[1])}</span>`:'💬 chat group'}</td>
+    <td>${j.tsSent?`<span class="mb done">✓ sent</span>`:`<button class="mb" data-ts="${j.id}">🧾 send timesheet</button>`}</td>
+    <td>${j.tsBack?'<span class="mb done">✓ back</span>':j.tsSent?`<button class="mb" data-tsb="${j.id}" title="Mark the filled timesheet as received">waiting · mark back</button>`:'<span class="faint" style="font-size:12px">—</span>'}</td></tr>`}
+function rowOld(j){
   const who=j.crew.map(c=>`<span class="${c[2]}">${c[2]==='c'?'✓':c[2]==='u'?'·':'✕'} ${esc(c[0])}</span>`).concat([...Array(open(j))].map(()=>'<span class="o">○ open spot</span>')).join(',<br>');
   const ci=!j.grp?`<button class="mb" data-g="${j.id}">💬 create group</button>`:j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':`<button class="mb" data-s="${j.id}">🚚 send now</button>`;
   return `<tr class="jr ${F.open===j.id?'open':''} ${j.skip?'skip':''}" data-j="${j.id}"><td><span class="chev">▶</span></td>
@@ -278,7 +306,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const fa=t.closest('[data-fall]');if(fa){const j=byId(fa.dataset.fall),n=fpend(j);j.fsent=j.files.map((f,i)=>i);toast(`📎 ${n} item${n===1?'':'s'} sent to the chat group`);render();return}
   const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+(fkind(j.files[+i])==='file'?j.files[+i][0]:'The '+fkind(j.files[+i]))+' sent to the chat group');render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
-  const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;render();return}
+  const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;F.open=F.ts;render();return}
+  const tsb=t.closest('[data-tsb]');if(tsb){const j=byId(tsb.dataset.tsb);j.tsBack=true;toast('🧾 Timesheet back · '+j.client);render();return}
   const tsc=t.closest('[data-tsc]');if(tsc){F.ts=0;render();return}
   const tss=t.closest('[data-tss]');if(tss){const j=byId(tss.dataset.tss),l=leadOf(j);if(!l)j.grp=true;j.tsSent=l?l[0]+' ('+l[1]+')':'chat group';F.ts=0;toast('🧾 Timesheet sent to '+j.tsSent);render();return}
   const cma=t.closest('[data-cma]');if(cma){const j=byId(cma.dataset.cma),i=document.querySelector(`[data-cmi="${j.id}"]`);if(i.value.trim()){j.cm.push([ME,i.value.trim(),'just now']);render()}return}

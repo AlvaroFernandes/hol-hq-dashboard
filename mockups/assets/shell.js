@@ -41,7 +41,9 @@
     { id: 'booking', label: 'Booking Team', icon: 'target', href: 'board.html', pages: [
       { id: 'board', label: 'Board', href: 'board.html', count: 13, group: 'Board' },
       { id: 'btchecks', label: 'Calendar check', href: 'bt-checks.html', group: 'Calendar check' },
-      { id: 'today', label: 'Group Check', href: 'today.html', count: 5, group: 'Group Check' },
+      { id: 'today', label: 'Connect Chat', href: 'today.html', count: 5, group: 'Group Check' },
+      { id: 'gccheckin', label: 'Check-in', href: 'today.html?tab=checkin', count: 6, group: 'Group Check' },
+      { id: 'gcts', label: 'Timesheet', href: 'today.html?tab=ts', count: 7, group: 'Group Check' },
       { id: 'jobdetail', label: 'Job Detail', href: 'jobdetail.html', group: 'Crew & roster' },
       { id: 'allocation', label: 'Allocation', href: 'allocation.html', group: 'Crew & roster' },
       { id: 'btcapacity', label: 'Crew capacity', href: 'bt-capacity.html', group: 'Crew & roster' },
