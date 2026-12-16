@@ -85,6 +85,12 @@ tr.skip td{opacity:.55}
 .cs{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px} .cs.c{background:#e6f4ea;color:#15803d} .cs.u{background:#ffedd5;color:#b45309} .cs.d{background:#fde2e2;color:#b91c1c} .cs.o{background:var(--line-2);color:var(--ink-3)}
 .ph{border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:32px;cursor:pointer}
 .lk{display:flex;gap:8px}
+.rsall{display:flex;gap:6px} .rs-h .k:empty{display:none} .rsall{margin-left:auto}
+.tst{width:100%;border-collapse:collapse;font-size:12.5px}
+.tst th{text-align:left;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;background:#f7f8fa;border-bottom:1px solid var(--line);white-space:nowrap}
+.tst td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle} .tst td small{display:block;font-size:11px;color:var(--ink-3)}
+.tst tr.dn td{background:#f3faf5}
+.cks{display:flex;gap:4px} .ck{font-size:11px;font-weight:700;border-radius:99px;padding:2px 7px;background:#f1f3f7;color:var(--ink-3);white-space:nowrap} .ck.ok{background:#e8f6ee;color:#15803d} .ck.no{background:#fdecec;color:#b91c1c}
 .tools .tb[disabled]{opacity:.45;cursor:not-allowed}
 .cil2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--ink-3)}
 .clk{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:#f1f3f7;color:var(--ink-2)} .clk.no{background:#fdecec;color:#b91c1c} .clk.ok{background:#e8f6ee;color:#15803d}
@@ -147,7 +153,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   </details>
 
   <div class="card" style="overflow:hidden">
-    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy" hidden>📋 Copy check-in list</button><span class="k" id="rsK"></span></div>
+    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy" hidden>📋 Copy check-in list</button><span class="k" id="rsK"></span><span id="rsAll" class="rsall"><button class="btn sm" data-all="0">▸ Minimise all jobs</button><button class="btn sm" data-all="1">▾ Open all</button></span></div>
     <div style="overflow:auto"><table class="rs"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
@@ -218,7 +224,7 @@ function render(){
   $('dLab').textContent=lab(F.d);
   const B=base();
   $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>{const n=base('st').filter(j=>!v||HQST.is(v,j.st)).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
-  $('pgT').textContent=TABS.t;$('pgS').textContent=TABS.s;$('th').innerHTML='<tr>'+TABS.th+'</tr>';$('rsK').textContent=TABS.k;$('copy').hidden=TAB==='ts';
+  $('pgT').textContent=TABS.t;$('pgS').textContent=TABS.s;$('th').innerHTML='<tr>'+TABS.th+'</tr>';$('rsK').textContent=TABS.k;$('copy').hidden=TAB==='ts';$('rsAll').hidden=TAB!=='ts';
   $('fShow').innerHTML=TABS.show.map(([v,l])=>`<button data-v="${v}" class="${F.show===v?'on':''}">${l}</button>`).join('');
   $('acts').hidden=TAB!=='chat';
   const noG=B.filter(j=>!j.grp),tk=B.filter(j=>j.tick&&!j.grp),toSend=B.filter(j=>j.grp&&!j.sent&&!j.skip);
@@ -237,12 +243,12 @@ function render(){
   $('rsT').textContent=TABS.rs+' — '+lab(F.d).split(' · ')[0];
   const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length,tsn=L.filter(j=>j.tsSent).length,tb=L.filter(j=>j.tsBack).length,pl=s=>s===1?'':'s';
   $('rsS').textContent=`${L.length} job${pl(L.length)} · `+(TAB==='chat'?`${g} group${pl(g)} created · ${sn} check-in${pl(sn)} sent`:TAB==='checkin'?`${sn} check-in${pl(sn)} sent · ${L.filter(j=>j.skip).length} without check-in`:`${tb} in the Drive · ${L.filter(j=>j.tsRead).length} checked`);
-  $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="6" class="empty">No jobs for this day with these filters.</td></tr>'}
+  $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id||(F.all&&TAB==='ts')?acc(j):'')).join(''):'<tr><td colspan="6" class="empty">No jobs for this day with these filters.</td></tr>'}
 function row(j){return TAB==='checkin'?rowCI(j):TAB==='ts'?rowTS(j):rowOld(j)}
 const chev=j=>`<td><span class="chev">▶</span></td>`;
 const startTd=j=>`<td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span>${tmis(j)?`<div class="tmw" title="The job request says ${j.req}, Connecteam says ${j.t}">⚠ request says ${j.req}</div>`:''}</td>`;
 const grpTd=j=>`<td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span></td>`;
-const trO=(j,x='')=>`<tr class="jr ${F.open===j.id?'open':''} ${x}" data-j="${j.id}">`;
+const trO=(j,x='')=>`<tr class="jr ${F.open===j.id||(F.all&&TAB==='ts')?'open':''} ${x}" data-j="${j.id}">`;
 function rowCI(j){
   const ci=j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':!j.grp?`<button class="mb" data-g="${j.id}" title="The job needs its chat group first">💬 create group first</button>`:`<button class="mb" data-s="${j.id}">📍 send check-in</button>`;
   return trO(j,j.skip?'skip':'')+chev(j)+startTd(j)+grpTd(j)+`<td>${j.skip?'<span class="faint" style="font-size:12px">—</span>':j.t>NOW?`<span class="faint" style="font-size:12px">starts ${j.t} · 0/${cf(j)}</span>`:`<span style="font-weight:700;color:${cin(j)>=cf(j)?'#15803d':'#b91c1c'}">${cin(j)}/${cf(j)}</span> <span class="faint" style="font-size:12px">${cin(j)>=cf(j)?'all in':(cf(j)-cin(j))+' not in yet'}</span>`}</td><td>${ci}</td></tr>`}
@@ -294,7 +300,7 @@ const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
   const fm=(c,i)=>{const s=addMin(j.t,i%2?15:0),b=i%3===2?0:30;return {s,e:j.e,b,h:((mins(j.e)-mins(s)-b)/60).toFixed(2)}};
   return `<tr class="acc"><td colspan="6"><div class="ja">
-    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${back?'#15803d':'#b45309'}">${C.length} people · ${back?(j.tsRead?'timesheet checked':'timesheet in the Drive'):'not in the Drive yet'}</span></div>
+    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${back?'#15803d':'#b45309'}">${C.length} ${C.length===1?'person':'people'} · ${back?(j.tsRead?'timesheet checked':'timesheet in the Drive'):'not in the Drive yet'}</span></div>
     <div class="ja-b">
       <div class="tools">
         ${back?`<button class="tb" data-read="${j.id}">🔎 Read the timesheet</button><button class="tb" data-t="Opening the timesheet in the Drive (mockup)">📁 Open in Drive</button>`:'<span class="wr">⚠ the timesheet hasn’t been added to the Drive yet</span>'}
@@ -303,10 +309,16 @@ function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
           ${j.grp?`<button class="tb" data-t="Opening the Connecteam group: ${esc(gname(j))} (mockup)" title="Open the chat group in Connecteam">🔗 CT group</button>`:'<span class="wr">⚠ no chat group</span>'}
         </span>
       </div>
-      <div>${C.map((c,i)=>{const f=fm(c,i);return `<div class="cr ci"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b><div>${esc(c[1])} · rostered ${j.t}–${j.e}</div></div>
-        <span class="rp ${j.tsRead?'ok':''}">${j.tsRead?`📄 ${f.s}–${f.e} · ${f.b?f.b+' min break':'no break'}`:back?'📄 in the Drive · not read yet':'…not in the Drive yet'}</span>
-        ${j.tsRead?`<span class="cs c">${f.h}h</span>`:`<span class="cs u">— h</span>`}
-        <button class="ph" data-msg="${j.id}|${j.crew.indexOf(c)}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`}).join('')}</div>
+      <div style="overflow:auto"><table class="tst"><thead><tr><th>Person</th><th>Position</th><th>📅 Scheduled</th><th>⏱ Time clock</th><th>📝 Timesheet</th><th>Travel / Allowances</th><th>Hours</th><th>Checks</th><th>Actions</th><th>Done</th></tr></thead><tbody>
+      ${C.map((c,i)=>{const f=fm(c,i),k=j.crew.indexOf(c),ci=back?addMin(j.t,i%2?12:-5):'',co=back?j.e:'',clk=!!ci,okc=clk&&mins(ci)<=mins(f.s)+5,tr=i===0&&back?'🚗 $25 travel':'—';
+        const pill=(on,ic,t)=>`<span class="ck ${on===null?'':on?'ok':'no'}" title="${t}">${ic}${on===null?'—':on?'✓':'✗'}</span>`;
+        return `<tr class="${c[8]?'dn':''}"><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${j.t}–${j.e}</td>
+          <td>${clk?`${ci}–${co}`:'<span class="faint">no clock</span>'}</td>
+          <td>${j.tsRead?`📄 HOL timesheet<small>${f.s}–${f.e} · ${f.b?f.b+' min':'No break'}</small>`:back?'<span class="faint">📄 in the Drive · not read</span>':'<span class="faint">—</span>'}</td>
+          <td>${tr}</td><td>${j.tsRead?`<b>${f.h}h</b>`:'<span class="faint">—</span>'}</td>
+          <td><span class="cks">${pill(j.tsRead?true:null,'📝','Timesheet form')}${pill(clk?okc:null,'⏱','Clock matches the timesheet')}${pill(j.tsRead?true:null,'🍽','Break recorded')}</span></td>
+          <td><button class="ph" data-msg="${j.id}|${k}" title="Message ${esc(c[0])} on Connecteam">✉️</button></td>
+          <td><button class="btn sm ${c[8]?'primary':''}" data-dn="${j.id}|${k}">✓ Done</button></td></tr>`}).join('')}</tbody></table></div>
     </div></div></td></tr>`}
 function acc(j){if(TAB==='checkin')return accCI(j);if(TAB==='ts')return accTS(j);const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
   return `<tr class="acc"><td colspan="6"><div class="ja">
@@ -350,6 +362,7 @@ document.addEventListener('click',e=>{const t=e.target;
     if(a.dataset.a==='ticked'){const n=B.filter(j=>j.tick&&!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} ticked groups created`)}
     if(a.dataset.a==='send'){const n=B.filter(j=>j.grp&&!j.sent&&!j.skip);n.forEach(j=>j.sent=true);toast(`🚚 Check-in sent to ${n.length} group${n.length===1?'':'s'}`)}
     render();return}
+  const al0=t.closest('[data-all]');if(al0){F.all=al0.dataset.all==='1';F.open=0;render();return}
   if(!t.closest('#tb'))return;
   const tt=t.closest('[data-t]');if(tt){toast(tt.dataset.t);return}
   const k=t.closest('[data-k]');if(k){const j=byId(k.dataset.k);j.skip=!j.skip;saveSkip(j);toast(j.skip?'🚫 No check-in for this job · added to Home':'Check-in needed again · removed from Home');render();return}
@@ -362,6 +375,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+(fkind(j.files[+i])==='file'?j.files[+i][0]:'The '+fkind(j.files[+i]))+' sent to the chat group');render();return}
   const yn=t.closest('[data-yn]');if(yn){const [jid,i,v]=yn.dataset.yn.split('|'),c=byId(jid).crew[+i];c[5]=c[5]===v?'':v;toast(c[5]?(v==='y'?'✋ '+c[0]+' · on my way done':'✋ '+c[0]+' · on my way not done'):'Cleared');render();return}
   const ask=t.closest('[data-ask]');if(ask){const j=byId(ask.dataset.ask),L=j.crew.filter(c=>c[2]==='c'&&!c[4]);L.forEach(c=>c[7]=NOW);toast(`⏱ Asked ${L.length} to clock in on Connecteam`);render();return}
+  const al=t.closest('[data-all]');if(al){F.all=al.dataset.all==='1';F.open=0;render();return}
+  const dn=t.closest('[data-dn]');if(dn){const [jid,i]=dn.dataset.dn.split('|'),c=byId(jid).crew[+i];c[8]=!c[8];render();return}
   const rd=t.closest('[data-read]');if(rd){if(rd.disabled)return;const j=byId(rd.dataset.read);j.tsRead=true;toast('🔎 Timesheet read from the Drive · checked');render();return}
   const ch=t.closest('[data-chase]');if(ch){if(ch.disabled)return;const j=byId(ch.dataset.chase);j.chased=NOW;toast('🚚 “Chase timesheet” sent to the Connecteam group');render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
@@ -371,7 +386,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const tss=t.closest('[data-tss]');if(tss){const j=byId(tss.dataset.tss),l=leadOf(j);if(!l)j.grp=true;j.tsSent=l?l[0]+' ('+l[1]+')':'chat group';F.ts=0;toast('🧾 Timesheet sent to '+j.tsSent);render();return}
   const cma=t.closest('[data-cma]');if(cma){const j=byId(cma.dataset.cma),i=document.querySelector(`[data-cmi="${j.id}"]`);if(i.value.trim()){j.cm.push([ME,i.value.trim(),'just now']);render()}return}
   if(t.closest('select,input,label,.acc,summary'))return;
-  const r=t.closest('tr.jr');if(r){F.open=F.open===+r.dataset.j?0:+r.dataset.j;render()}});
+  const r=t.closest('tr.jr');if(r){if(F.all){F.all=false;F.open=0}else F.open=F.open===+r.dataset.j?0:+r.dataset.j;render()}});
 $('tb').addEventListener('change',e=>{const tk=e.target.closest('[data-tk]'),o=e.target.closest('[data-o]'),sn=e.target.closest('[data-shn]');
   if(tk){byId(tk.dataset.tk).tick=tk.checked;render()}
   if(o){const j=byId(o.dataset.o);j.owner=o.value;if(o.value)toast(o.value+' looks after the check-in list')}
