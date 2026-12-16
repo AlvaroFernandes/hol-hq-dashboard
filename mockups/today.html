@@ -13,7 +13,7 @@
 <body data-page="today">
 <main class="page">
   <div class="page-head">
-    <div><div class="crumbs">Tuesday, 15 December · 08:38</div><h1>Group Check</h1><p>Live view of every job running today. The day's automations are on the right.</p></div>
+    <div><div class="crumbs">Tuesday, 15 December · 08:38</div><h1>Group Check</h1><p>Live view of every job running today: who has checked in, who is late, and what HQ sent. Automations are set by admins in Admin › Automations.</p></div>
     <div class="actions"><div class="seg"><button class="on">Today</button><button>Tomorrow</button></div><button class="btn">◀ ▶</button></div>
   </div>
 
@@ -56,16 +56,7 @@
 
     <div class="stack">
       <div class="card">
-        <div class="card-h"><h2>Automations</h2><span class="right faint" style="font-size:12px">for the booking team</span></div>
-        <div class="list" style="font-size:13px">
-          <div><input type="checkbox"><div class="grow">Create tomorrow's chat groups at <b>15:00</b></div></div>
-          <div><input type="checkbox"><div class="grow">Send check-in <b>70 min</b> before each start</div></div>
-          <div><input type="checkbox"><div class="grow">Ask for the timesheet <b>20 min</b> after each finish</div></div>
-          <div><input type="checkbox" checked><div class="grow">Chase if there's no timesheet <b>60 min</b> after the job ends</div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Recent actions</h2></div>
+        <div class="card-h"><h2>Recent actions</h2><span class="right faint" style="font-size:12px">sent automatically</span></div>
         <div class="card-b tl" style="font-size:12.5px">
           <div class="r"><time>10:38</time>Kai T. hasn't checked in. SMS sent</div>
           <div class="g"><time>10:29</time>Pedro M. checked in · {{event_tennis}}</div>
@@ -76,5 +67,5 @@
     </div>
   </div>
 </main>
-<script src="assets/shell.js?v=33"></script>
+<script src="assets/shell.js?v=34"></script>
 </body></html>

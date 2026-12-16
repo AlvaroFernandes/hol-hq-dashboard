@@ -19,7 +19,7 @@ The mockups follow the layout guide (navy sidebar, team areas): the sidebar keep
 | Booking Team | Board · **Calendar check** (`bt-checks.html`, same as the AM one) · Group Check · Crew & roster (Job Detail · Allocation · Crew capacity · **Crew list** `crew-list.html`, everyone in Connecteam + Update crew list button) |
 | Accounts | Timesheets & pay · Invoicing |
 | Insights | Insights |
-| Admin | Settings |
+| Admin | Settings · **Automations** (`automations.html`, moved from Group Check; admin only) |
 
 Which old tabs each page replaces:
 

@@ -52,7 +52,8 @@
     { id: 'insights', label: 'Insights', icon: 'chart', pages: [
       { id: 'insights', label: 'Insights', href: 'insights.html' } ]},
     { id: 'admin', label: 'Admin', icon: 'key', pages: [
-      { id: 'settings', label: 'Settings', href: 'settings.html' } ]},
+      { id: 'settings', label: 'Settings', href: 'settings.html' },
+      { id: 'automations', label: 'Automations', href: 'automations.html' } ]},
   ];
 
   const page = document.body.dataset.page;

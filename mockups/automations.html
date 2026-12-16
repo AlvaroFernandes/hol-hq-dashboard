@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Automations</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=8">
+<style>
+[hidden]{display:none !important}
+.tg{display:inline-block;position:relative;width:36px;height:20px;cursor:pointer;vertical-align:middle;flex:none}
+.tg input{opacity:0;width:0;height:0;position:absolute}
+.tg i{position:absolute;inset:0;background:#d5d9e0;border-radius:99px;transition:background .15s}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.tg input:checked+i{background:#3fa66b} .tg input:checked+i::after{transform:translateX(16px)}
+.au{display:grid;grid-template-columns:44px minmax(0,1fr) 170px 150px 150px;gap:14px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line-2)}
+.au:last-child{border-bottom:0}
+.au.hd{padding:9px 18px;background:#f7f8fa;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.au .t{font-weight:650;font-size:13.5px}
+.au .d{font-size:12px;color:var(--ink-2);margin-top:2px}
+.au.off .t,.au.off .d{color:var(--ink-3)}
+.au .v{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.au .v input{width:52px;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;text-align:right}
+.au .v input[type=time]{width:92px;text-align:left}
+.au .lr{font-size:12px;color:var(--ink-3)}
+.au .lr b{color:var(--ink-2);font-weight:600}
+.sts{display:flex;gap:4px;flex-wrap:wrap}
+.sts button{border:1px solid var(--line);background:#fff;border-radius:6px;font:inherit;font-size:11px;font-weight:700;padding:2px 7px;cursor:pointer;color:var(--ink-3)}
+.sts button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.who{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--line-2);color:var(--ink-2);margin-left:6px;vertical-align:1px}
+.anote{display:flex;gap:10px;align-items:center;background:#eef3ff;border:1px solid #c9d8fb;color:#1d4ed8;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:50}
+</style></head>
+<body data-page="automations">
+<main class="page">
+  <div class="page-head"><div><h1>Automations</h1><p>Admin only. What HQ does by itself each day for the crew and the Booking Team: chat groups, check-ins and timesheets. Changes here apply to every state you pick.</p></div>
+    <div class="actions"><span class="faint" style="font-size:12px" id="saved">All changes saved</span></div></div>
+
+  <div class="anote">🔒 Moved here from the Booking Team’s Group Check page. The Booking Team can see what ran in Group Check, but only admins can turn automations on or off or change their timing.</div>
+
+  <div class="card" style="overflow:hidden;margin-bottom:16px">
+    <div class="card-h"><h2>Daily automations</h2><span class="right faint" style="font-size:12px" id="onCnt"></span></div>
+    <div class="au hd"><span>On</span><span>Automation</span><span>When</span><span>States</span><span>Last run</span></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+    <div class="card">
+      <div class="card-h"><h2>Recent runs</h2><span class="right faint" style="font-size:12px">today</span></div>
+      <div class="card-b tl" style="font-size:12.5px">
+        <div class="r"><time>10:38</time>No check-in from 1 crew member · SMS sent</div>
+        <div class="b"><time>09:20</time>Check-in reminder sent to 6 crew · VIC</div>
+        <div class="b"><time>05:50</time>Check-in reminder sent to 3 crew · NSW</div>
+        <div class="g"><time>Yesterday 15:00</time>12 chat groups created for today’s jobs</div>
+        <div class="g"><time>Yesterday 23:20</time>Timesheet chase sent to 2 crew</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Who changed what</h2></div>
+      <div class="card-b tl" style="font-size:12.5px" id="log">
+        <div><time>12 Dec · 16:02</time><b>{{me_first}}</b> turned on “Chase if there’s no timesheet” (60 min)</div>
+        <div><time>3 Dec · 09:11</time><b>{{me_first}}</b> changed check-in from 60 to 70 min before start</div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/shell.js?v=34"></script>
+<script type="text/hq">
+const $=id=>document.getElementById(id);
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const A=[
+ {id:'groups',t:'Create tomorrow’s chat groups',d:'One Connecteam chat per job with the crew, the team leader and the AM.',who:'Crew',on:false,kind:'time',v:'15:00',st:['NSW','VIC','QLD','WA'],last:'Yesterday 15:00 · 12 groups'},
+ {id:'checkin',t:'Send the check-in reminder',d:'Asks each crew member to check in before their shift starts.',who:'Crew',on:false,kind:'before',v:70,st:['NSW','VIC','QLD','WA'],last:'Today 09:20 · 6 crew'},
+ {id:'nocheck',t:'Alert if someone hasn’t checked in',d:'SMS to the crew member and a note in Group Check for the Booking Team.',who:'Crew + BT',on:true,kind:'after-start',v:5,st:['NSW','VIC','QLD','WA'],last:'Today 10:38 · 1 crew'},
+ {id:'ts',t:'Ask for the timesheet',d:'Message to each crew member after their shift ends.',who:'Crew',on:false,kind:'after',v:20,st:['NSW','VIC','QLD','WA'],last:'Yesterday 23:20 · 9 crew'},
+ {id:'tschase',t:'Chase if there’s no timesheet',d:'Second message, and the job is flagged in Calendar check.',who:'Crew + BT',on:true,kind:'after',v:60,st:['NSW','VIC','QLD','WA'],last:'Yesterday 23:20 · 2 crew'},
+ {id:'change',t:'Tell the crew group about a job change',d:'When an update is applied to a job, the job’s chat gets the new details.',who:'Crew',on:true,kind:'instant',st:['NSW','VIC','QLD','WA'],last:'Today 08:12 · 1 group'}
+];
+const when=a=>a.kind==='time'?`<span>at</span><input type="time" value="${a.v}" data-v="${a.id}">`:a.kind==='instant'?'<span>as soon as it happens</span>':`<input type="number" min="0" value="${a.v}" data-v="${a.id}"><span>min ${a.kind==='before'?'before start':a.kind==='after-start'?'after start':'after finish'}</span>`;
+function render(){
+  $('list').innerHTML=A.map(a=>`<div class="au ${a.on?'':'off'}"><label class="tg"><input type="checkbox" data-on="${a.id}" ${a.on?'checked':''}><i></i></label>
+    <div><div class="t">${a.t}<span class="who">${a.who}</span></div><div class="d">${a.d}</div></div>
+    <div class="v">${when(a)}</div>
+    <div class="sts">${['NSW','VIC','QLD','WA'].map(s=>`<button data-st="${a.id}" data-s="${s}" class="${a.st.includes(s)?'on':''}">${s}</button>`).join('')}</div>
+    <div class="lr">${a.on?`<b>${a.last}</b>`:'Off'}</div></div>`).join('');
+  $('onCnt').textContent=A.filter(a=>a.on).length+' of '+A.length+' on'}
+const me=HQ.fill('{{me_first}}');
+function logIt(txt){const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  $('log').insertAdjacentHTML('afterbegin',`<div class="b"><time>Today · ${t}</time><b>${me}</b> ${txt}</div>`);$('saved').textContent='Saved just now';toast('✓ Saved')}
+$('list').addEventListener('change',e=>{const o=e.target.closest('[data-on]'),v=e.target.closest('[data-v]');
+  if(o){const a=A.find(x=>x.id===o.dataset.on);a.on=o.checked;logIt(`turned ${a.on?'on':'off'} “${a.t}”`);render()}
+  if(v){const a=A.find(x=>x.id===v.dataset.v);const old=a.v;a.v=a.kind==='time'?v.value:+v.value;logIt(`changed “${a.t}” from ${old} to ${a.v}${a.kind==='time'?'':' min'}`)}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const a=A.find(x=>x.id===b.dataset.st),s=b.dataset.s;
+  a.st=a.st.includes(s)?a.st.filter(x=>x!==s):[...a.st,s];logIt(`${a.st.includes(s)?'turned on':'turned off'} “${a.t}” for ${s}`);render()});
+render();
+</script>
+</body></html>
