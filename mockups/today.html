@@ -241,9 +241,7 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         <button class="tb" data-t="Message the group (mockup)">✍️ Message the group</button>
         ${j.tsSent?`<span class="tb on">✓ Timesheet sent · ${esc(j.tsSent)}</span>`:`<button class="tb" data-ts="${j.id}" title="Sends to the Team Leader, Supervisor or PM if the job has one; otherwise to the chat group">🧾 Send timesheet</button>`}
         <button class="tb" data-t="Crew list copied (mockup)">📋 Copy crew</button>
-        <button class="tb dash ${j.shared?'on':''}" data-shared="${j.id}">✋ 📋 Job info shared</button>
-        <button class="tb dash ${j.allc?'on':''}" data-allc="${j.id}">✋ ✅ All crew confirmed</button>
-        <span class="chk">${j.req?`<span class="${tmis(j)?'no':'ok'}" title="Start time matches the job request">${tmis(j)?'✗':'✓'} time</span>`:''}${(j.files||[]).length?`<span class="${fpend(j)?'no':'ok'}">${fpend(j)?'✗':'✓'} files/links sent</span>`:''}<span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?'ok':'no'}" title="Job created in Connecteam">${j.ct?'✓':'✗'} job in CT</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
+        <span class="chk"><span class="${jshared(j)?'ok':'no'}" title="Automatic · from Connecteam: job info posted in the chat group">${jshared(j)?'✓':'✗'} job info shared</span><span class="${allconf(j)?'ok':'no'}" title="Automatic · from Connecteam: every spot filled and confirmed">${allconf(j)?'✓':'✗'} all crew confirmed</span>${(j.files||[]).length?`<span class="${fpend(j)?'no':'ok'}">${fpend(j)?'✗':'✓'} files/links sent</span>`:''}<span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
       </div>
       ${F.ts===j.id?tsPanel(j):''}
       <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
@@ -254,6 +252,8 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
     </div></div></td></tr>`}
 const byId=id=>J.find(j=>j.id===+id);
 const tmis=j=>j.req&&j.req!==j.t;                                   /* start time in the job request ≠ Connecteam */
+const jshared=j=>!!(j.grp&&j.sent);                                      /* automatic, from Connecteam */
+const allconf=j=>j.crew.length>0&&j.crew.every(c=>c[2]==='c');
 const fkind=f=>f[1]==='link'?'link':f[1]==='note'?'note':'file';
 const fsum=j=>{const c={file:0,link:0,note:0};(j.files||[]).forEach((f,i)=>{if(!(j.fsent||[]).includes(i))c[fkind(f)]++});return Object.entries(c).filter(x=>x[1]).map(([k,n])=>n+' '+k+(n>1?'s':'')).join(', ')};
 const fpend=j=>(j.files||[]).filter((f,i)=>!(j.fsent||[]).includes(i)).length;  /* files not sent to the chat yet */
@@ -282,8 +282,6 @@ document.addEventListener('click',e=>{const t=e.target;
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;render();return}
   const tsc=t.closest('[data-tsc]');if(tsc){F.ts=0;render();return}
   const tss=t.closest('[data-tss]');if(tss){const j=byId(tss.dataset.tss),l=leadOf(j);if(!l)j.grp=true;j.tsSent=l?l[0]+' ('+l[1]+')':'chat group';F.ts=0;toast('🧾 Timesheet sent to '+j.tsSent);render();return}
-  const sh=t.closest('[data-shared]');if(sh){const j=byId(sh.dataset.shared);j.shared=!j.shared;render();return}
-  const al=t.closest('[data-allc]');if(al){const j=byId(al.dataset.allc);j.allc=!j.allc;render();return}
   const cma=t.closest('[data-cma]');if(cma){const j=byId(cma.dataset.cma),i=document.querySelector(`[data-cmi="${j.id}"]`);if(i.value.trim()){j.cm.push([ME,i.value.trim(),'just now']);render()}return}
   if(t.closest('select,input,label,.acc,summary'))return;
   const r=t.closest('tr.jr');if(r){F.open=F.open===+r.dataset.j?0:+r.dataset.j;render()}});
