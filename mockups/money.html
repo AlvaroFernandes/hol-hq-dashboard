@@ -17,15 +17,6 @@
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:16px"><div class="card-b">
-    <div class="steps">
-      <div class="step done"><span class="b">✓</span>Timesheets in · 61/65</div>
-      <div class="step now"><span class="b">2</span>Review 7 differences</div>
-      <div class="step"><span class="b">3</span>Approve</div>
-      <div class="step"><span class="b">4</span>Payroll export</div>
-    </div>
-  </div></div>
-
   <div class="grid g4" style="margin-bottom:16px">
     <div class="card kpi"><div class="k-label">Hours to pay</div><div class="k-val num">1,284h</div><div class="k-sub">48 contractors</div></div>
     <div class="card kpi"><div class="k-label">Pay total</div><div class="k-val num">$46,210</div><div class="k-sub"><span class="delta-up">▲ 6%</span> vs last week</div></div>
@@ -64,7 +55,7 @@
     const wh=Math.round(sum('sh')*sum('clk')/Math.max(1,sum('sl')));
     $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${sum('jd')} job-days</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
-      <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Scheduled hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
+      <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Actual hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
       <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Worked hours</div><div class="k-val num">${wh}h</div><div class="k-sub">${sum('clk')} of ${sum('sl')} clocked on</div></div>`}
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
