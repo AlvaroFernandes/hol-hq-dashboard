@@ -207,13 +207,12 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
         <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
       <div class="tools">
-        ${j.grp?'':`<label class="tb"><input type="checkbox" data-tk="${j.id}" ${j.tick?'checked':''}> pick</label>`}
-        ${j.grp?`<span class="tb on">💬 Chat group created</span>`:`<button class="tb" data-g="${j.id}">💬 Create chat group</button>`}
-        <span class="shn">✎ edit: <input value="${esc(j.shn)}" data-shn="${j.id}" title="Shift name in Connecteam"></span>
-        <button class="tb" data-t="Add a meal or travel allowance (mockup)">＋ Allowance</button>
-        <button class="tb" data-t="Shift invites sent in Connecteam (mockup)">📨 Send invites</button>
-        <button class="tb" data-t="Timesheet copied (mockup)">🧾 Copy timesheet</button>
+        ${j.grp?'':`<button class="tb" data-t="Pick an existing Connecteam group (mockup)">🔗 Use a Connecteam group</button>`}
+        <button class="tb" data-t="Message the group (mockup)">✍️ Message the group</button>
         ${j.tsSent?`<span class="tb on">✓ Timesheet sent · ${esc(j.tsSent)}</span>`:`<button class="tb" data-ts="${j.id}" title="Sends to the Team Leader, Supervisor or PM if the job has one; otherwise to the chat group">🧾 Send timesheet</button>`}
+        <button class="tb" data-t="Crew list copied (mockup)">📋 Copy crew</button>
+        <button class="tb dash ${j.shared?'on':''}" data-shared="${j.id}">✋ 📋 Job info shared</button>
+        <button class="tb dash ${j.allc?'on':''}" data-allc="${j.id}">✋ ✅ All crew confirmed</button>
         <span class="chk"><span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?'ok':'no'}" title="Job created in Connecteam">${j.ct?'✓':'✗'} job in CT</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
       </div>
       ${F.ts===j.id?tsPanel(j):''}
