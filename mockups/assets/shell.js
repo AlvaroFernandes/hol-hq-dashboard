@@ -49,8 +49,8 @@
       { id: 'gccheckin', label: 'Check-in', href: 'today.html?tab=checkin', count: 6, group: 'Group Check' },
       { id: 'gcts', label: 'Timesheet', href: 'today.html?tab=ts', count: 7, group: 'Group Check' } ]},
     { id: 'accounts', label: 'Accounts', icon: 'dollar', pages: [
-      { id: 'money', label: 'Timesheets & pay', href: 'money.html', count: 7 },
-      { id: 'invoices', label: 'Invoicing', href: 'invoices.html', count: 9 } ]},
+      { id: 'money', label: 'Payroll', href: 'money.html', count: 7, group: 'Payroll' },
+      { id: 'invoices', label: 'Email', href: 'invoices.html', count: 4, group: 'Email' } ]},
     { id: 'insights', label: 'Insights', icon: 'chart', pages: [
       { id: 'insights', label: 'Insights', href: 'insights.html' } ]},
     { id: 'admin', label: 'Admin', icon: 'key', pages: [
