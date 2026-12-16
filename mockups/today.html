@@ -102,8 +102,6 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   <div class="card"><div class="fh">
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
     <span class="sep"></span>
-    <span class="lab">Type</span><div class="seg2" id="fTy"></div>
-    <span class="sep"></span>
     <span class="lab">Show</span><div class="seg2" id="fShow"><button data-v="" class="on">All jobs</button><button data-v="nogrp">No group yet</button><button data-v="nosend">Check-in not sent</button></div>
   </div></div>
 
@@ -162,7 +160,6 @@ function render(){
   $('dLab').textContent=lab(F.d);
   const B=base();
   $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(v=>{const n=base('st').filter(j=>!v||j.st===v).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
-  $('fTy').innerHTML=['','Expo','Shopfitting'].map(v=>`<button data-v="${v}" class="${F.ty===v?'on':''}">${v||'All'}<em>${base('ty').filter(j=>!v||j.ty===v).length}</em></button>`).join('');
   $('fShow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.show));
   const noG=B.filter(j=>!j.grp),tk=B.filter(j=>j.tick&&!j.grp),toSend=B.filter(j=>j.grp&&!j.sent&&!j.skip);
   $('acts').innerHTML=`<button class="ab blue" data-a="all" ${noG.length?'':'disabled'}>💬 Create chat groups for all jobs <em>${noG.length}</em></button>
@@ -242,7 +239,6 @@ $('tb').addEventListener('change',e=>{const tk=e.target.closest('[data-tk]'),o=e
   if(sn){byId(sn.dataset.shn).shn=sn.value;toast('Shift name updated in Connecteam (mockup)')}});
 $('tb').addEventListener('keydown',e=>{const i=e.target.closest('[data-cmi]');if(i&&e.key==='Enter'){document.querySelector(`[data-cma="${i.dataset.cmi}"]`).click()}});
 $('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){F.st=HQST.toggle(b.dataset.v);render()}});
-$('fTy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.ty=b.dataset.v;render()}});
 $('fShow').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.show=b.dataset.v;render()}});
 document.querySelector('.dnav').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){F.d=addD(F.d,+b.dataset.d);F.open=0;render()}});
 $('tmr').onclick=()=>{F.d=addD(TODAY,1);F.open=0;render()};
