@@ -23,7 +23,7 @@
   // Team areas (sidebar) → pages inside each area (sub-tabs)
   const AREAS = [
     { id: 'home', label: 'Home', icon: 'home', pages: [
-      { id: 'home', label: 'Overview', href: 'home.html' } ]},
+      { id: 'home', label: 'Overview', href: 'index.html' } ]},
     { id: 'am', label: 'Account Manager', icon: 'mail', href: 'checks.html', pages: [
       { id: 'checks', label: 'Calendar check', href: 'checks.html', group: 'Calendar check' },
       { id: 'audit', label: 'Audit', href: 'audit.html', group: 'Audit' },
@@ -79,7 +79,7 @@
         <nav class="nav">
           <a href="#">${ICON.clock}My hours</a>
           <a href="#">${ICON.help}Help</a>
-          <a href="index.html" class="${page === 'map' ? 'active' : ''}">${ICON.map}Mockup map</a>
+          <a href="map.html" class="${page === 'map' ? 'active' : ''}">${ICON.map}Mockup map</a>
         </nav>
         <div class="me"><div class="avatar">A</div>My account</div>
       </div>

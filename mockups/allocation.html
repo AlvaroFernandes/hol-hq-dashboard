@@ -51,6 +51,14 @@ main.page{max-width:none}
 .pp em{font-style:normal;font-size:10.5px;background:#e8f5ec;color:#15803d;border-radius:99px;padding:0 6px;font-weight:700}
 .pp small{font-size:11px;color:var(--ink-3);font-weight:500}
 .rk{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.need{align-items:center}
+.locked{margin-top:4px;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;font-size:12.5px;color:#15803d;background:#f6fbf7}
+.jb.short{border-left-color:#e0533d} .jb.wait{border-left-color:#f59e0b} .jb.ok{border-left-color:#16a34a}
+.jb.ok .jb-h{background:#f6fbf7} .jb.wait .jb-h{background:#fffaf0} .jb.short .jb-h{background:#fff7f6}
+.jb-h{flex-wrap:wrap} .jb-h b{flex:1;min-width:200px}
+.jb .crew{padding:9px 12px 0;margin:0}
+.jb .sh{padding:0 12px 10px}
+.jb .slot{border-top:1px solid var(--line-2);border-bottom:0;margin-top:9px}
 /* teams */
 .tm{border-bottom:1px solid var(--line);padding:11px 14px}
 .tm:last-child{border-bottom:0}
@@ -83,7 +91,7 @@ main.page{max-width:none}
 <body data-page="allocation">
 <main class="page">
   <div class="page-head" style="align-items:center">
-    <div><h1>Allocation Attention</h1><p>What still needs a name and the teams already put together on the left, who is free on the right. Pick an open spot, then book someone from the suggestions or the available list.</p></div>
+    <div><h1>Allocation Attention</h1><p>Only the jobs that need attention on the left: spots still to book and people who haven’t confirmed. Who is free on the right. Pick an open spot, then book someone from the suggestions or the available list.</p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <input class="srch" id="q" placeholder="Search worker">
       <div class="dnav"><button class="btn" id="dPrev">◀</button><input type="date" id="dPick" value="2026-12-17"><button class="btn" id="dNext">▶</button><button class="btn" id="dToday">Today</button></div>
@@ -92,21 +100,20 @@ main.page{max-width:none}
 
   <div class="fh">
     <span class="lab">Day</span><div class="seg2" id="fDay"></div>
-    <button class="tgl" id="fAct">⚠ Needs action only</button>
     <span class="sep"></span>
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
   </div>
 
   <div class="al">
     <div>
-      <div class="pane"><div class="pane-h"><h3><i style="background:#e0533d"></i><span id="tbT">Still to book</span></h3></div><div class="pane-b" id="toBook"></div></div>
-      <div class="pane"><div class="pane-h"><h3><i style="background:#2563eb"></i><span id="tmT">Teams</span></h3><div class="r"><button class="tgl" id="fAtt">⚠ Needs attention <span id="attN"></span></button></div></div><div id="teams"></div></div>
+      <div class="pane"><div class="pane-h"><h3><i style="background:#e0533d"></i><span id="tbT">Jobs</span></h3></div>
+        <div class="pane-b"><div class="need" id="need"></div><div id="toBook"></div></div></div>
     </div>
     <div class="pane"><div class="pane-h"><h3><i style="background:#16a34a"></i><span id="avT">Available</span></h3><div class="r"><button class="tgl" id="fHrs">⚖ Needs hours first</button></div></div><div class="avs" id="avail"></div></div>
   </div>
 </main>
-<template id="note"><b>Allocation Attention (Booking Team · Crew &amp; roster)</b>Based on the dash’s Allocations (to book · who’s free · who’s where), laid out with the work on the left (still to book, then the teams already booked) and the people who are free on the right. Pick a day and a state; click an open spot to select it, then book a suggested person or anyone from the available list. Best fit / Balanced / Spread the hours change the suggestions. All names are samples.</template>
-<script src="assets/shell.js?v=23"></script>
+<template id="note"><b>Allocation Attention (Booking Team · Crew &amp; roster)</b>Based on the dash’s Allocations (to book · who’s free · who’s where), laid out with the work on the left (only the jobs that need attention: spots still to book or people who haven’t confirmed; open spots first, then waiting for confirmation. Locked teams are left out) and the people who are free on the right. Pick a day and a state; click an open spot to select it, then book a suggested person or anyone from the available list. Best fit / Balanced / Spread the hours change the suggestions. All names are samples.</template>
+<script src="assets/shell.js?v=24"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -162,28 +169,26 @@ function render(){
   $('fDay').innerHTML=weekDays().map(d=>{const js=dayJobs(d),o=js.reduce((a,j)=>a+open(j).length,0),u=js.reduce((a,j)=>a+unconf(j).length,0);
     return `<button data-d="${d}" class="${d===F.d?'on':''}">${DM(d)}${o?`<em class="r">${o}</em>`:''}${u?`<em class="a">${u}</em>`:''}</button>`}).join('');
   $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(s=>{const n=dayJobs(F.d,1).filter(j=>!s||j.st===s).length;return `<button data-s="${s}" class="${F.st===s?'on':''}" ${n||!s?'':'disabled'}>${s||'All'}<em>${n}</em></button>`}).join('');
-  $('fAct').classList.toggle('on',F.act);$('fAtt').classList.toggle('on',F.att);$('fHrs').classList.toggle('on',F.hrs);$('dPick').value=F.d;
+  $('fHrs').classList.toggle('on',F.hrs);$('dPick').value=F.d;
   const js=dayJobs(F.d),stl=F.st||'all states';
-  /* still to book */
-  const tb=js.filter(j=>open(j).length);
-  $('tbT').textContent=`Still to book · ${tb.reduce((a,j)=>a+open(j).length,0)} · ${stl}`;
-  const needs={};tb.forEach(j=>open(j).forEach(s=>{const k=s.role+' '+j.st;needs[k]=(needs[k]||0)+1}));
-  $('toBook').innerHTML=tb.length?`<div class="need">Positions needed ${Object.entries(needs).map(([k,n])=>`<span>${n}× ${k}</span>`).join('')}</div>`+tb.map(j=>{const sg=suggest(j,6);
-    return `<div class="jb"><div class="jb-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="cnt">${open(j).length} to book</span></div>
+  /* jobs: still to book + teams in one list */
+  const att=js.filter(j=>open(j).length||unconf(j).length),rankOf=j=>open(j).length?0:unconf(j).length?1:2;
+  const show=att.slice().sort((a,b)=>rankOf(a)-rankOf(b)||a.slots[0].t.localeCompare(b.slots[0].t));
+  const nOpen=js.reduce((a,j)=>a+open(j).length,0),nBk=js.reduce((a,j)=>a+j.slots.filter(s=>s.p!==null).length,0);
+  const nLock=js.length-att.length;$('tbT').textContent=`Needs attention · ${att.length} job${att.length===1?'':'s'} · ${nOpen} to book · ${att.reduce((a,j)=>a+unconf(j).length,0)} to confirm · ${stl}`;
+  const needs={};js.forEach(j=>open(j).forEach(s=>{const k=s.role+' '+j.st;needs[k]=(needs[k]||0)+1}));
+  $('need').innerHTML=nOpen?`Positions needed ${Object.entries(needs).map(([k,n])=>`<span>${n}× ${k}</span>`).join('')}<span class="rk" style="margin:0 0 0 auto;background:none;padding:0"><button class="b2 ${F.rank==='best'?'on':''}" data-rank="best">🎯 Best fit</button><button class="b2 ${F.rank==='bal'?'on':''}" data-rank="bal">⚖ Balanced</button><button class="b2 ${F.rank==='spread'?'on':''}" data-rank="spread">🤝 Spread the hours</button></span>`:'<span style="background:#dcfce7;color:#15803d">✓ Nothing left to book</span>';
+  $('toBook').innerHTML=show.length?show.map(j=>{const b=j.slots.filter(s=>s.p!==null),o=open(j).length,u=unconf(j).length,sg=o?suggest(j,6):[],times=[...new Set(j.slots.map(s=>s.role+' · '+s.t))];
+    const k=o?'short':u?'wait':'ok';
+    const stt=o?`<span class="st short">○ ${o} to book · need ${o} more</span>`:u?`<span class="st wait">⏳ ${b.length-u}/${b.length} confirmed</span>`:`<span class="st ok">✓ team locked · ${b.length}/${j.slots.length}</span>`;
+    return `<div class="jb ${k}"><div class="jb-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="st ask">👥 asked ${j.slots.length}</span>${stt}<button class="b2" data-copy="${j.id}">⧉ Copy</button></div>
+      ${b.length?`<div class="crew">${j.slots.map((s,i)=>s.p!==null?`<span class="cp ${s.ok?'ok':'wait'}">${s.ok?'✓':'—'} ${pName(s.p)} <small>· ${s.role}</small><span class="x" title="Take off this job" data-off="${j.id}:${i}">✕</span></span>`:'').join('')}</div>`:''}
       ${j.slots.map((s,i)=>s.p!==null?'':`<div class="slot ${F.sel&&F.sel[0]===j.id&&F.sel[1]===i?'sel':''}" data-slot="${j.id}:${i}">
         <div class="sl-r"><span class="ro">○ ${s.role} · ${s.t}</span><input list="pl" placeholder="✎ plan a name…" data-plan="${j.id}:${i}" value="${esc(s.plan)}"><select data-role="${j.id}:${i}">${ROLES.map(r=>`<option ${r===s.role?'selected':''}>${r}</option>`).join('')}</select></div>
         <div class="acts"><button class="b2" data-sel="${j.id}:${i}">👥 Who’s free</button><button class="b2" data-t="Saved as a draft">✎ Draft</button><button class="b2" data-pub="${j.id}:${i}">🚀 Publish</button><button class="b2" data-t="Shift opened for anyone to claim in Connecteam">📣 open to claim</button></div>
         <div class="sug"><span class="lb">💡 Suggested</span>${sg.map((p,k)=>`<span class="pp" data-book="${p.id}" data-to="${j.id}:${i}">${k<5?'⭐ ':''}${p.name}<em>${p.w[j.st]}×</em><small>${p.h}h</small></span>`).join('')}</div></div>`).join('')}
-      <div class="rk" style="padding:0 12px 10px"><button class="b2 ${F.rank==='best'?'on':''}" data-rank="best">🎯 Best fit</button><button class="b2 ${F.rank==='bal'?'on':''}" data-rank="bal">⚖ Balanced</button><button class="b2 ${F.rank==='spread'?'on':''}" data-rank="spread">🤝 Spread the hours</button></div></div>`}).join(''):'<div class="empty">✓ Nothing left to book for this day.</div>';
-  /* teams */
-  const tm=js.filter(j=>j.slots.some(s=>s.p!==null)),att=tm.filter(j=>open(j).length||unconf(j).length);
-  const show=F.att?att:F.act?att:tm;
-  $('tmT').textContent=`Teams · ${tm.length} jobs · ${tm.reduce((a,j)=>a+j.slots.filter(s=>s.p!==null).length,0)} booked · ${stl}`;$('attN').textContent=att.length;
-  $('teams').innerHTML=show.length?show.map(j=>{const b=j.slots.filter(s=>s.p!==null),o=open(j).length,u=unconf(j).length,times=[...new Set(j.slots.map(s=>s.role+' · '+s.t))];
-    const stt=o?`<span class="st short">○ need ${o} more · asked ${j.slots.length}</span>`:u?`<span class="st wait">⏳ ${b.length-u}/${b.length} confirmed</span>`:`<span class="st ok">✓ team locked · ${b.length}/${j.slots.length}</span>`;
-    return `<div class="tm"><div class="tm-h"><span class="s">${j.st}</span><b>${esc(HQ.fill(j.cl))} · ${esc(j.site)}</b><span class="st ask">👥 asked ${j.slots.length}</span>${stt}<button class="b2" data-copy="${j.id}">⧉ Copy</button></div>
-      <div class="crew">${j.slots.map((s,i)=>s.p!==null?`<span class="cp ${s.ok?'ok':'wait'}">${s.ok?'✓':'—'} ${pName(s.p)} <small>· ${s.role}</small><span class="x" title="Take off this job" data-off="${j.id}:${i}">✕</span></span>`:`<span class="cp open" data-sel="${j.id}:${i}">○ ${s.role}</span>`).join('')}</div>
-      <div class="sh">${times.map(t=>`<span>✎ ${t}</span>`).join('')}</div></div>`}).join(''):`<div class="empty">${F.att?'Nothing needs attention ✓':'No teams yet for this day.'}</div>`;
+      <div class="sh">${times.map(t=>`<span>✎ ${t}</span>`).join('')}</div></div>`}).join(''):`<div class="empty">${js.length?'✓ Nothing needs attention · every team is locked':'No jobs for this day.'}</div>`;
+  if(show.length&&nLock)$('toBook').insertAdjacentHTML('beforeend',`<div class="locked">✓ ${nLock} team${nLock===1?'':'s'} locked for this day · not shown</div>`);
   /* available */
   const b=busy(F.d);let av=P.filter(p=>!b.has(p.id)&&(!F.st||p.w[F.st]>0)&&(!F.q||p.name.toLowerCase().includes(F.q)));
   av.sort((x,y)=>F.hrs?x.h-y.h:(y.w[F.st||x.home]||0)-(x.w[F.st||y.home]||0));
@@ -210,7 +215,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-boo
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.role){const [jj,ii]=t.dataset.role.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].role=t.value;render()}
   if(t.dataset.plan){const [jj,ii]=t.dataset.plan.split(':').map(Number);J.find(x=>x.id===jj).slots[ii].plan=t.value}
   if(t.id==='dPick'&&t.value){F.d=t.value;F.sel=null;render()}});
-$('fAct').onclick=()=>{F.act=!F.act;render()};$('fAtt').onclick=()=>{F.att=!F.att;render()};$('fHrs').onclick=()=>{F.hrs=!F.hrs;render()};
+$('fHrs').onclick=()=>{F.hrs=!F.hrs;render()};
 $('dPrev').onclick=()=>{F.d=addD(F.d,-1);F.sel=null;render()};$('dNext').onclick=()=>{F.d=addD(F.d,1);F.sel=null;render()};$('dToday').onclick=()=>{F.d=todayS;F.sel=null;render()};
 $('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
 document.body.insertAdjacentHTML('beforeend','<datalist id="pl"></datalist>');

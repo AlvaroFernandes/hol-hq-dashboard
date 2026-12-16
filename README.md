@@ -6,7 +6,7 @@ Mockups for reorganizing https://dash.handsonlabour.com.au/
 ```
 cd mockups && python3 -m http.server 8765
 ```
-Open http://127.0.0.1:8765 (or just double-click `mockups/index.html`).
+Open http://127.0.0.1:8765 (or just double-click `mockups/index.html`, the Home page; the Mockup map is `mockups/map.html`).
 
 ## Idea
 The current dash groups ~45 tabs by **team** (Account Manager / Booking Team / Accounts / Insights / Admin), then splits them again into sub-menus. Some tabs appear in several groups.
@@ -14,7 +14,7 @@ The mockups follow the layout guide (navy sidebar, team areas): the sidebar keep
 
 | Sidebar area | Sub-pages |
 |---|---|
-| Home | Overview (`home.html`, built from the layout guide) |
+| Home | Overview (`index.html`, built from the layout guide) |
 | Account Manager | **Email:** Inbox · Requests (`jobs.html`, week calendar of new requests + New booking form) · Updates (`updates.html`, same calendar, changes to jobs already created) — **Missing info** (`missing.html`) — **Calendar check** (`checks.html`, every job by day & state with all its checks) — **Audit** (`audit.html`, Claude cloud agent audit at 7am and 12pm + follow-up chat) — **Quotes** (`quotes.html`, build, send and follow up quotes; accepted → booking) · **Documents** (`docs.html`, Subcontractor Statements & SWMS) — **Crew capacity** (`capacity.html`) — **Clients & rates** |
 | Booking Team | Today · Crew & roster |
 | Accounts | Timesheets & pay · Invoicing |
@@ -25,7 +25,7 @@ Which old tabs each page replaces:
 
 | New page | Replaces |
 |---|---|
-| Home · Overview (`home.html`) | Overview, Reminders, Actions, Follow-ups, My hours |
+| Home · Overview (`index.html`) | Overview, Reminders, Actions, Follow-ups, My hours |
 | Inbox (`inbox.html`) | Emails, Requests, Email/Client Requests, Doubts, Pay Doubts, Updates |
 | Jobs (`jobs.html`) + Job page (`job.html`) | Asana, Job Tracker, Job Numbers, Job Detail, New Booking, Email ⇄ Asana, Documents, Quotes, Calendar |
 | Today (`today.html`) | Day Board, Check-in, Actions |

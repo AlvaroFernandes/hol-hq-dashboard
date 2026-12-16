@@ -1,105 +1,89 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Mockup map</title>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Home</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
-<link rel="stylesheet" href="assets/app.css?v=7">
-<style>
-.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.map .card-h a{font-weight:650}
-.map .card-h a:hover{color:var(--brand-ink)}
-.old{display:flex;flex-wrap:wrap;gap:5px}
-.old span{font-size:11.5px;background:var(--line-2);color:var(--ink-2);padding:2px 8px;border-radius:6px}
-.why{font-size:12.5px;color:var(--ink-2);margin:0 0 10px}
-.principles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
-.principles .card-b b{display:block;margin-bottom:4px}
-.principles .card-b{font-size:13px;color:var(--ink-2)}
-</style></head>
-<body data-page="map">
+<link rel="stylesheet" href="assets/app.css?v=7"></head>
+<body data-page="home">
 <main class="page">
-  <div class="page-head">
-    <div>
-      <h1>Company HQ: proposed reorganization</h1>
-      <p>Today the dashboard has 5 team groups, 13 sub-menus and about 45 tabs, and some tabs appear in more than one place. This mockup keeps the <b>6 team areas</b> in the sidebar and gives each one a few clear sub-pages, about 10 pages in all instead of 45 tabs.</p>
+
+  <div class="page-head" style="align-items:center">
+    <div class="hello"><h1>Good morning</h1><p>Tuesday 15 December · Week of Mon 14 – Sun 20 Dec</p></div>
+    <div class="actions" style="align-items:center;gap:12px">
+      <div class="statesel"><button class="on">All</button><button>NSW<em>106</em></button><button>VIC<em>58</em></button><button>QLD<em>6</em></button></div>
+      <div class="weeknav"><span>‹</span>This week<span>›</span></div>
     </div>
   </div>
 
-  <div class="principles">
-    <div class="card"><div class="card-b"><b>1 · Keep the team areas, tidy inside them</b>The sidebar keeps Home, Account Manager, Booking Team, Accounts, Insights and Admin. Each area gets 1–3 sub-tabs instead of dropdowns, and no page appears in two places.</div></div>
-    <div class="card"><div class="card-b"><b>2 · One home for each job</b>Asana, Connecteam, crew, timesheets, invoice, emails and documents all appear on one job page, so nobody has to jump between 8 tabs.</div></div>
-    <div class="card"><div class="card-b"><b>3 · Show what needs you first</b>Each page opens on the items that need action. Full lists and history are one click away.</div></div>
-    <div class="card"><div class="card-b"><b>4 · Calm filters</b>Show 3–4 dropdowns and saved views instead of a row of 20 chips. State, date and client work the same way on every page.</div></div>
+  <!-- Today's jobs + Needs attention -->
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start;margin-bottom:22px">
+    <div class="card">
+      <div class="card-h" style="border:0;padding-bottom:6px;align-items:flex-start">
+        <div><h2 style="font-size:16px">Today's jobs</h2><div class="muted" style="font-size:12.5px;margin-top:2px">Tuesday 15 Dec · 5 jobs · sorted by start time · all states</div></div>
+        <a class="right link" href="today.html">Open in Booking Team →</a></div>
+      <table class="jt-table">
+        <thead><tr><th>Start</th><th>State</th><th>Client</th><th>Job name</th><th>Connecteam group</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="time num">04:45</td><td><span class="state vic">VIC</span></td><td><b>{{client_valuemart}}</b><div class="who">{{staff_grace}}</div></td><td>Racking Packup</td><td>{{client_valuemart}} – Frankston Racking Packup<div class="code">HO-TRS-VIC-1001</div></td><td><span class="pill blue">+3 over</span><div class="who" style="margin-top:6px">Crew 6/3</div></td></tr>
+          <tr><td class="time num">06:15</td><td><span class="state vic">VIC</span></td><td><b>{{client_ridgeway}}</b><div class="who">{{staff_grace}}</div></td><td>{{site_pharmacy}} – Metal Fixture Install<div class="flag">⚑ Asana 07:00 vs Connecteam 06:15</div></td><td>{{client_ridgeway}} Pty Ltd</td><td><span class="pill green">Ready</span><div class="who" style="margin-top:6px">Crew 2/2</div></td></tr>
+          <tr><td class="time num">06:45</td><td><span class="state nsw">NSW</span></td><td><b>{{client_brightside}}</b><div class="who">{{staff_ella}}</div></td><td>{{site_bathline}}</td><td>{{client_brightside_short}} · Warehouse</td><td><span class="pill green">Ready</span><div class="who" style="margin-top:6px">Crew 2/2</div></td></tr>
+          <tr><td class="time num">08:30</td><td><span class="state qld">QLD</span></td><td><b>{{client_valuemart}}</b><div class="who">{{staff_ruby}}</div></td><td>Pimpama · Bin Removal<div class="flag">⚑ No address · Asana 08:00 vs Connecteam 08:30</div></td><td>{{client_valuemart}} – Pimpama</td><td><span class="pill amber">0/1 confirmed</span><div class="who" style="margin-top:6px">Crew 1/1</div></td></tr>
+          <tr><td class="time">—</td><td><span class="state nsw">NSW</span></td><td><b>(client TBC)</b><div class="who">{{staff_ella}}</div></td><td>Férias {{staff_ella_first}}<div class="flag">⚑ Location, start time and crew missing</div></td><td style="color:var(--red);font-weight:600">No Connecteam group</td><td><span class="pill red">Not in Connecteam</span><div class="who" style="margin-top:6px">Crew —</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card card-b">
+      <div class="row" style="justify-content:space-between"><h2 style="font-size:16px">Needs attention</h2><span class="pill red">8 jobs</span></div>
+      <div class="muted" style="font-size:12.5px;margin:2px 0 10px">This week's jobs with an issue, soonest first</div>
+      <div class="attn">
+        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">(client TBC)</span><b>Férias {{staff_ella_first}}</b><small class="red">Not in Connecteam · location, start time &amp; crew missing</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">{{client_valuemart}}</span><b>Pimpama · Bin Removal</b><small class="red">No address · start time Asana 08:00 vs Connecteam 08:30 · 0/1 confirmed</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d amber"><em>Today</em>15</span><div class="grow"><span class="cl">{{client_ridgeway}}</span><b>{{site_pharmacy}} – Metal Fixture Install</b><small class="amber">Start time Asana 07:00 vs Connecteam 06:15 · shift notes missing</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>{{client_brightside_short}} Warehouse – General Labour</b><small class="red">Short 1 crew · 1× Labour, 07:30</small></div><span class="chev">›</span></a>
+        <a href="job.html"><span class="d red"><em>Thu</em>17</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>J31185 – {{brand_aurora}} 8x3 stage 2</b><small class="red">Short 2 crew · no meeting point</small></div><span class="chev">›</span></a>
+      </div>
+      <a class="link" href="jobs.html" style="display:block;margin-top:10px;font-size:13px">See all 8 in Jobs →</a>
+    </div>
   </div>
 
-  <div class="map">
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Home</span><a href="home.html">⌂ My day</a></div><div class="card-b">
-      <p class="why">A personal to-do list across the whole app, plus a snapshot of the week.</p>
-      <div class="old"><span>Overview</span><span>Reminders</span><span>Actions</span><span>Follow-ups</span><span>My hours</span><span>Morning check</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="inbox.html">✉ Inbox</a></div><div class="card-b">
-      <p class="why">Every incoming request in one queue, with a tab for each kind.</p>
-      <div class="old"><span>Emails</span><span>Email Requests</span><span>Client Requests</span><span>Requests</span><span>Raise a request</span><span>Doubts · Teams</span><span>Pay Doubts · Accounts</span><span>Updates</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="jobs.html">▦ Jobs</a> · <a href="job.html">Job page</a></div><div class="card-b">
-      <p class="why">A pipeline from request to booked, crewed, on site, done and invoiced. Click a job to open its page.</p>
-      <div class="old"><span>Asana</span><span>Job Tracker</span><span>Job Numbers</span><span>Job Detail</span><span>New Booking</span><span>Email ⇄ Asana</span><span>Documents</span><span>Quotes</span><span>Calendar</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager · Email</span><a href="updates.html">⟳ Updates</a></div><div class="card-b">
-      <p class="why">Client emails that change a job already booked (extra crew, new time or date, cancellation, missing info), matched to the job with old → new and one click to apply.</p>
-      <div class="old"><span>Email ⇄ Asana</span><span>Job Detail</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="capacity.html">▥ Crew capacity</a></div><div class="card-b">
-      <p class="why">Crew asked vs each state’s pool, day by day, with only the weeks filter. Information only.</p>
-      <div class="old"><span>Crew › Capacity</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="docs.html">▤ Documents</a></div><div class="card-b">
-      <p class="why">Subcontractor Statements and SWMS in one list with a single filter header (search, view, period, type, client, status). By job shows what is missing; generate it from the template in one click.</p>
-      <div class="old"><span>Quotes &amp; docs › Documents</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="quotes.html">$ Quotes</a></div><div class="card-b">
-      <p class="why">Build quotes item by item (description and value, GST added), preview the PDF and email, follow up, and turn an accepted quote into a booking.</p>
-      <div class="old"><span>Email</span><span>Excel</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="missing.html">⚑ Missing info</a></div><div class="card-b">
-      <p class="why">Jobs already created that still miss plans, PO, address, contacts or times, soonest first. One-click email to the client and a quick form to fill what arrives.</p>
-      <div class="old"><span>Job Detail</span><span>Asana</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="checks.html">✓ Calendar check</a></div><div class="card-b">
-      <p class="why">Every job by day and state with all its checks: Asana, Connecteam, crew asked vs booked, confirmations, start times, missing client info, address, shift notes, geofence.</p>
-      <div class="old"><span>Asana — Tasks by day &amp; state</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="audit.html">✳ Audit</a></div><div class="card-b">
-      <p class="why">A Claude cloud agent audits jobs, shifts, emails and rate cards twice a day (7am and 12pm) and writes a report; ask follow-up questions in the chat.</p>
-      <div class="old"><span>new</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Booking Team</span><a href="board.html">▦ Board</a></div><div class="card-b">
-      <p class="why">One board for every request sent to the Booking Team, by day received, filtered by state and Expo / Shopfitting. Cards show the task name, HON, priority, missing info, assignee and job date; click one for the job and its activity log.</p>
-      <div class="old"><span>Asana · NSW – Expo Requests (and the other boards)</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Booking Team</span><a href="jobdetail.html">📋 Job Detail</a></div><div class="card-b">
-      <p class="why">Every booked job from Connecteam, by client, by event or by day. Click a job for each day’s crew, confirmations, times, hours and pay.</p>
-      <div class="old"><span>Crew · Connecteam</span><span>Job Detail</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Booking Team</span><a href="allocation.html">🧩 Allocation Attention</a></div><div class="card-b">
-      <p class="why">Still to book and the teams on the left, who is free on the right. Pick an open spot and book a suggested or available person.</p>
-      <div class="old"><span>Allocations</span></div></div></div>
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Booking Team</span><a href="today.html">◷ Today</a></div><div class="card-b">
-      <p class="why">Live operations: who's checked in, who's late, and the day's automations.</p>
-      <div class="old"><span>Day Board</span><span>Check-in</span><span>Actions</span><span>Crew groups not told</span></div></div></div>
-
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Accounts</span><a href="money.html">$ Timesheets &amp; pay</a></div><div class="card-b">
-      <p class="why">Clocked hours are checked against the plan, approved, then go to payroll.</p>
-      <div class="old"><span>Timesheets</span><span>Cross-Check</span><span>Payroll</span><span>Pay Rates</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Accounts</span><a href="invoices.html">⎘ Invoicing</a></div><div class="card-b">
-      <p class="why">Jobs that are done but not yet invoiced, invoices sent, and what's overdue.</p>
-      <div class="old"><span>Invoices</span><span>Not invoiced yet</span><span>Emails (accounts)</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Account Manager</span><a href="clients.html">◫ Clients &amp; rates</a></div><div class="card-b">
-      <p class="why">A profile for each client: contacts, rate card, jobs, margin and rules.</p>
-      <div class="old"><span>Clients</span><span>Rate Card</span><span>Rules (client)</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Insights</span><a href="insights.html">↗ Insights</a></div><div class="card-b">
-      <p class="why">KPIs, profit by job and client, and how scheduled hours compare with worked hours.</p>
-      <div class="old"><span>Insights</span><span>Job profit</span><span>Reports</span><span>Check KPIs</span></div></div></div>
-
-    <div class="card"><div class="card-h"><span class="chip" style="margin-right:2px">Admin</span><a href="settings.html">⚙ Settings</a></div><div class="card-b">
-      <p class="why">Admin tools, grouped and kept out of everyone else's way.</p>
-      <div class="old"><span>People &amp; Access</span><span>Rules</span><span>Connecteam</span><span>Security</span><span>Who changed what</span><span>Storage</span><span>Speed</span><span>Dash watch</span></div></div></div>
+  <!-- Day tabs + filters -->
+  <div class="row" style="margin-bottom:12px">
+    <div class="statesel"><button>Mon <em>14</em></button><button class="on">Tue <em>15</em></button><button>Wed <em>16</em></button><button>Thu <em>17</em></button><button>Fri <em>18</em></button><button>Sat <em>19</em></button><button>Sun <em>20</em></button></div>
   </div>
 
-  <p class="faint" style="margin-top:22px">The search box in the top bar finds any job, person, client or HON number. Messages and notifications sit next to it on every page.</p>
+  <!-- Asana calendar -->
+  <div class="card">
+    <div class="card-h"><h2 style="font-size:16px">Asana calendar · Tue, 15 Dec (today)</h2><span class="muted" style="font-size:12.5px">5 tasks · 4 done</span></div>
+    <div class="card-b cal">
+      <div>
+        <div class="cal-h nsw">NSW<em>2 jobs</em></div>
+        <div class="tc"><div class="top">(client TBC)<b>—</b></div><div class="name">Férias {{staff_ella_first}}</div>
+          <div class="am"><span class="avatar xs">AA</span>{{staff_ella}}<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill red">Not in Connecteam</span><span class="pill grey">Crew —</span></div>
+          <div class="flag">⚑ Location, start time and crew missing</div></div>
+        <div class="tc"><div class="top">{{client_brightside}}<b>06:45</b></div><div class="name">{{site_bathline}}</div>
+          <div class="am"><span class="avatar xs">AA</span>{{staff_ella}}<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill green">Ready</span><span class="pill grey">Crew 2/2</span><span class="pill green">✓ Address</span><span class="pill green">✓ Shift notes</span></div></div>
+      </div>
+      <div>
+        <div class="cal-h vic">VIC<em>2 jobs</em></div>
+        <div class="tc"><div class="top">{{client_valuemart}}<b>04:45</b></div><div class="name">Racking Packup</div>
+          <div class="am"><span class="avatar xs">MP</span>{{staff_grace}}<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill blue">+3 over</span><span class="pill grey">Crew 6/3</span><span class="pill green">✓ Address</span><span class="pill green">✓ Shift notes</span></div></div>
+        <div class="tc"><div class="top"><span>{{client_ridgeway}} <span class="pill grey" style="padding:1px 6px;font-size:10px">IN</span></span><b>06:15</b></div><div class="name">{{site_pharmacy}} – Metal Fixture Install</div>
+          <div class="am"><span class="avatar xs">MP</span>{{staff_grace}}<span class="ok">✓ Done in Asana</span></div>
+          <div class="tags"><span class="pill green">Ready</span><span class="pill grey">Crew 2/2</span><span class="pill green">✓ Address</span><span class="pill red">✕ Shift notes</span></div>
+          <div class="flag">⚑ Asana 07:00 vs Connecteam 06:15</div></div>
+      </div>
+      <div>
+        <div class="cal-h qld">QLD<em>1 job</em></div>
+        <div class="tc"><div class="top">{{client_valuemart}}<b>08:30</b></div><div class="name">Pimpama · Bin Removal</div>
+          <div class="am"><span class="avatar xs">SZ</span>{{staff_ruby}}</div>
+          <div class="tags"><span class="pill amber">0/1 confirmed</span><span class="pill grey">Crew 1/1</span><span class="pill red">✕ Address</span><span class="pill red">✕ Shift notes</span></div>
+          <div class="flag">⚑ No address · Asana 08:00 vs Connecteam 08:30</div></div>
+      </div>
+    </div>
+  </div>
 </main>
-<script src="assets/shell.js?v=23"></script>
+<script src="assets/shell.js?v=24"></script>
 </body></html>
