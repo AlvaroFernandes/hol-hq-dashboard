@@ -89,7 +89,8 @@
     .app.nav-mini .nav a{justify-content:center;padding:10px 0;gap:0}
     .app.nav-mini .logo{justify-content:center} .app.nav-mini .me{justify-content:center;padding-left:0;padding-right:0}
     .navbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);font-size:16px;flex:0 0 auto}
-    .navbtn:hover{background:#f3f4f6}`; document.head.appendChild(st); }
+    .navbtn:hover{background:#f3f4f6}
+    .main>.page{margin-left:auto;margin-right:auto}`; document.head.appendChild(st); }
   app.innerHTML = `
     <aside class="sidebar">
       <div class="logo"><div class="badge">HO</div><div><b>HANDS ON</b><small>Company HQ</small></div></div>
