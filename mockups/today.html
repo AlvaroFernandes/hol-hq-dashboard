@@ -123,7 +123,9 @@ tr.skip td{opacity:.55}
 .mf{display:flex;gap:8px;align-items:center}
 .acts2{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .fcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .fcg div{background:#f7f8fa;border-radius:8px;padding:7px 10px} .fcg small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.04em} .fcg b{font-size:13px}
-#fcm{width:640px} .fclk{display:flex;gap:10px;align-items:center;border-radius:9px;padding:8px 12px;font-size:13px;background:#fff7e6;border:1px solid #f3d9a4} .fclk.un{background:#e8f6ee;border-color:#9fd5b4} .fclk .btn{margin-left:auto} .fcadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)} .fcadd .btn:disabled{opacity:.45}
+#fcm{width:640px} .fclk{display:flex;gap:10px;align-items:center;border-radius:9px;padding:8px 12px;font-size:13px;background:#fff7e6;border:1px solid #f3d9a4} .fclk.un{background:#e8f6ee;border-color:#9fd5b4} .fclk .btn{margin-left:auto} #fcm .btn:disabled{opacity:.45;cursor:not-allowed}
+.fcerr{background:#fdecec;border:1px solid #f2b8b8;color:#b91c1c;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:600} .fxr.bad input[type=time],.fcr.bad input[type=time]{border-color:#e0533d;background:#fff5f5}
+.fcadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)} .fcadd .btn:disabled{opacity:.45}
 .fxr{display:flex;gap:10px;align-items:flex-end;padding-top:8px;border-top:1px dashed var(--line)} .fxr .fxl{flex:0 0 150px;font-size:13px;font-weight:650;height:36px;display:flex;align-items:center} .fxr .hrs{font-size:12.5px;color:var(--ink-3);height:36px;display:flex;align-items:center;min-width:52px} .fxr .x{margin-left:auto;border:0;background:none;color:var(--ink-3);cursor:pointer;height:36px} .fxr input[type=number]{width:96px}
 .fcm2{flex-direction:row!important;align-items:center;gap:6px!important;height:36px;font-size:13px!important;color:var(--ink-2)!important}
 #fcm .fcr input:disabled,#fcm .fcr select:disabled{background:#f3f4f6;color:var(--ink-3)} .fcg b{white-space:nowrap}
@@ -175,6 +177,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   <label class="mlab">Fix the time clock on Connecteam</label>
   <div class="fcr"><label>Clock in<input type="time" id="fcIn"></label><label>Clock out<input type="time" id="fcOut"></label><label>Break<select id="fcBr"><option value="0">No break</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label><button class="btn sm" id="fcUse">Use the timesheet times</button></div>
   <div id="fcXs"></div>
+  <div class="fcerr" id="fcErr" hidden></div>
   <div class="fcadd" id="fcAdd"><span>Add:</span><button class="btn sm" data-xa="travel">＋ 🚗 Travel time</button><button class="btn sm" data-xa="meal">＋ 🍽 Meal allowance</button><button class="btn sm" data-xa="ot">＋ ⏰ Overtime</button><button class="btn sm" data-xa="park">＋ 🅿️ Parking</button></div>
   <div class="mf"><span class="faint" style="font-size:12px">Changes the time clock entry and allowances in Connecteam.</span><button class="btn" id="fcCancel">Cancel</button><button class="btn primary" id="fcSave">Save on Connecteam</button></div>
 </div>
@@ -433,20 +436,28 @@ $('mX').onclick=closeMsg;$('mCancel').onclick=closeMsg;$('mScrim').onclick=()=>{
 let FIX=null,FX=[];
 const XK={travel:['🚗','Travel time',1],meal:['🍽','Meal allowance',0],ot:['⏰','Overtime',1],park:['🅿️','Parking',2]};
 const hrs=(a,b)=>a&&b?((mins(b)-mins(a))/60).toFixed(2)+' h':'';
+/* times go to Connecteam: no two sessions may overlap, and each must end after it starts */
+function fxCheck(){const S=[{n:'Work',s:$('fcIn').value,e:$('fcOut').value,el:$('fcIn').closest('.fcr')}];
+  document.querySelectorAll('#fcXs .fxr').forEach((r,i)=>{const x=FX[i];if(XK[x.k][2]!==0)S.push({n:XK[x.k][1],s:x.s,e:x.e,el:r})});
+  S.forEach(x=>x.el.classList.remove('bad'));const err=[];
+  S.forEach(x=>{if(x.s&&x.e&&mins(x.e)<=mins(x.s)){err.push(`${x.n} ends before it starts`);x.el.classList.add('bad')}});
+  for(let a=0;a<S.length;a++)for(let b=a+1;b<S.length;b++){const A=S[a],B=S[b];if(A.s&&A.e&&B.s&&B.e&&mins(A.s)<mins(B.e)&&mins(B.s)<mins(A.e)){err.push(`${A.n} ${A.s}–${A.e} overlaps ${B.n} ${B.s}–${B.e}`);A.el.classList.add('bad');B.el.classList.add('bad')}}
+  $('fcErr').hidden=!err.length;$('fcErr').innerHTML=err.length?'⚠ Hours can’t overlap in Connecteam: '+err.join(' · '):'';
+  if(FIX&&FIX.c[10]===false)$('fcSave').disabled=!!err.length;return !err.length}
 function fxRows(){const L=FIX&&FIX.c[10]!==false;$('fcXs').innerHTML=FX.map((x,i)=>{const [ic,lb,t]=XK[x.k];
   const se=`<label>Start<input type="time" data-xi="${i}" data-xf="s" value="${x.s||''}" ${L?'disabled':''}></label><label>End<input type="time" data-xi="${i}" data-xf="e" value="${x.e||''}" ${L?'disabled':''}></label><span class="hrs">${hrs(x.s,x.e)}</span>`;
   const amt=`<label>Amount $<input type="number" min="0" step="0.01" data-xi="${i}" data-xf="a" value="${x.a||''}" ${L?'disabled':''} placeholder="0.00"></label>`;
   return `<div class="fcr fxr"><span class="fxl">${ic} ${lb}</span>${t===1?se:t===2?se+amt:amt}<button class="x" data-xr="${i}" ${L?'disabled':''} title="Remove">✕</button></div>`}).join('');
-  document.querySelectorAll('#fcAdd [data-xa]').forEach(b=>b.disabled=L)}
+  document.querySelectorAll('#fcAdd [data-xa]').forEach(b=>b.disabled=L);fxCheck()}
 $('fcm').addEventListener('click',e=>{const a=e.target.closest('[data-xa]'),r=e.target.closest('[data-xr]');
   if(a&&!a.disabled){const k=a.dataset.xa,last=FX.filter(x=>x.e).map(x=>x.e).sort().pop()||$('fcOut').value;FX.push(k==='meal'?{k}:{k,s:last,e:last?addMin(last,60):''});fxRows()}
   if(r&&!r.disabled){FX.splice(+r.dataset.xr,1);fxRows()}});
-$('fcm').addEventListener('input',e=>{const t=e.target.closest('[data-xi]');if(t){FX[+t.dataset.xi][t.dataset.xf]=t.value;if(t.dataset.xf!=='a'){const h=t.closest('.fxr').querySelector('.hrs');const x=FX[+t.dataset.xi];h.textContent=hrs(x.s,x.e)}}});
+$('fcm').addEventListener('input',e=>{const t=e.target.closest('[data-xi]');if(t){FX[+t.dataset.xi][t.dataset.xf]=t.value;if(t.dataset.xf!=='a'){const h=t.closest('.fxr').querySelector('.hrs');const x=FX[+t.dataset.xi];h.textContent=hrs(x.s,x.e)}}fxCheck()});
 function openFix(j,k){const c=j.crew[k],tr=[...document.querySelectorAll('.tst tbody tr')].find(r=>r.querySelector(`[data-fix="${j.id}|${k}"]`)),cells=tr?tr.children:null;
   FIX={j,c};$('fcName').textContent=c[0];$('fcSub').textContent=c[1]+' · '+j.client+' · '+j.job;$('fcSch').textContent=j.t+'–'+j.e;
   const tsT=cells?cells[5].querySelector('small'):null,tsp=tsT?tsT.textContent.split(' · '):[],tsr=tsp[0]||'',tsb=/\d/.test(tsp[1]||'')?parseInt(tsp[1]):0;$('fcTs').textContent=tsr?tsr+' · '+(tsb?tsb+' min break':'no break'):'not read yet';
   const now=cells?((cells[4].textContent.match(/\d\d:\d\d–\d\d:\d\d/)||[''])[0]):'';$('fcNow').textContent=now||'no clock';
-  const [a,b]=(/\d/.test(now)?now:j.t+'–'+j.e).split('–');$('fcIn').value=a;$('fcOut').value=b;$('fcBr').value=String(c[9]?c[9][2]:30);FX=(c[11]||[]).map(x=>({...x}));$('fcUse').disabled=!tsr;$('fcUse').onclick=()=>{const [x,y]=tsr.split('–');$('fcIn').value=x;$('fcOut').value=y;$('fcBr').value=String(tsb)};
+  const [a,b]=(/\d/.test(now)?now:j.t+'–'+j.e).split('–');$('fcIn').value=a;$('fcOut').value=b;$('fcBr').value=String(c[9]?c[9][2]:30);FX=(c[11]||[]).map(x=>({...x}));$('fcUse').disabled=!tsr;$('fcUse').onclick=()=>{const [x,y]=tsr.split('–');$('fcIn').value=x;$('fcOut').value=y;$('fcBr').value=String(tsb);fxCheck()};
   lockUI();$('mScrim').hidden=false;$('fcm').hidden=false}
 function lockUI(){const L=FIX.c[10]!==false,b=document.querySelector('.fclk');b.classList.toggle('un',!L);
   $('fcLkS').innerHTML=L?'🔒 <b>Time clock locked on Connecteam</b> · unlock it to change the times':'🔓 <b>Time clock unlocked</b> · the times can be changed';
@@ -454,7 +465,8 @@ function lockUI(){const L=FIX.c[10]!==false,b=document.querySelector('.fclk');b.
 $('fcLk').onclick=()=>{FIX.c[10]=FIX.c[10]===false;toast(FIX.c[10]?'🔒 Time clock locked on Connecteam':'🔓 Time clock unlocked on Connecteam');lockUI();render()};
 const closeFix=()=>{$('fcm').hidden=true;$('mScrim').hidden=true;FIX=null};
 $('fcX').onclick=closeFix;$('fcCancel').onclick=closeFix;
-$('fcSave').onclick=()=>{if(!$('fcIn').value||!$('fcOut').value)return;FIX.c[9]=[$('fcIn').value,$('fcOut').value,+$('fcBr').value];FIX.c[11]=FX.map(x=>({...x}));toast('⏱ Clock fixed on Connecteam · '+FIX.c[0]+' '+FIX.c[9][0]+'–'+FIX.c[9][1]+' · '+(FIX.c[9][2]?FIX.c[9][2]+' min break':'no break')+(FX.length?' · '+FX.map(x=>XK[x.k][1].toLowerCase()).join(', ')+' sent':''));closeFix();render()};
+['fcIn','fcOut'].forEach(id=>$(id).addEventListener('input',fxCheck));
+$('fcSave').onclick=()=>{if(!$('fcIn').value||!$('fcOut').value||!fxCheck())return;FIX.c[9]=[$('fcIn').value,$('fcOut').value,+$('fcBr').value];FIX.c[11]=FX.map(x=>({...x}));toast('⏱ Clock fixed on Connecteam · '+FIX.c[0]+' '+FIX.c[9][0]+'–'+FIX.c[9][1]+' · '+(FIX.c[9][2]?FIX.c[9][2]+' min break':'no break')+(FX.length?' · '+FX.map(x=>XK[x.k][1].toLowerCase()).join(', ')+' sent':''));closeFix();render()};
 function openGrpMsg(j){MSG={j,c:[gname(j)],grp:true};$('mAv').textContent='💬';$('mName').textContent=gname(j);$('mSub').textContent=(n=>'Connecteam chat group · '+n+(n===1?' person':' people'))(j.crew.filter(c=>c[2]==='c').length);
   $('mTxt').value=j.tsBack?'':`Hi team 👋 Chase timesheet: please send the timesheet for ${j.job} (${lab(j.d).replace(/^\w+ · /,'')}) so we can add it to the Drive. Thanks!`;
   document.querySelector('.mf .faint').textContent='Posted in the job’s Connecteam chat group.';$('mScrim').hidden=false;$('mdl').hidden=false;setTimeout(()=>$('mTxt').focus(),30)}
