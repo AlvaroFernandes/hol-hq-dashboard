@@ -13,16 +13,16 @@
   <div class="card wk" style="margin-bottom:16px">
     <div class="card-h"><h2 id="wkT"></h2><span class="right wkn"><button class="btn sm" data-w="-1" title="Previous week">◀</button><button class="btn sm" data-w="1" title="Next week">▶</button><button class="btn sm" data-w="0">This week</button><span class="faint" style="font-size:12.5px">live</span><button class="btn sm" id="wkR" title="Refresh">⟳</button></span></div>
     <div class="card-b">
-      <div class="grid g4" id="wkK"></div>
-    </div>
-  </div>
-
-  <div class="grid g4 flow" style="margin-bottom:16px">
+      <div class="grid wk8" id="wkK"></div>
+      <template id="wkLow">
     <div class="card kpi"><div class="k-label">Invoices received</div><div class="k-val num" style="color:#2f7a4f">30 / 54</div><div class="k-sub">checked against the Time Clock · <span class="gr">✓ 24 match</span> · <span class="gr">≈ 1 rounding</span> · <span class="rd">Δ 5 differ</span></div></div>
     <div class="card kpi" title="Invoice = Time Clock 23 · Same total, days split differently 1 · Charged less than worked 2 · GST on top 1"><div class="k-label">Pay as it is</div><div class="k-val num" style="color:#2f7a4f">27</div></div>
     <div class="card kpi"><div class="k-label">Differences</div><div class="k-val num" style="color:#a16c1d">49</div><div class="k-sub">decided</div></div>
     <div class="card kpi" title="Invoices piled up from earlier weeks — sort these first"><div class="k-label">Fix first</div><div class="k-val num" style="color:#c0392b">3</div></div>
+      </template>
+    </div>
   </div>
+
 
   <div class="card cutb" style="margin-bottom:6px"><span>🔒</span><b>Cut-off: Wed, 16 Dec, 10:54 am</b><span class="muted">· Accounts — invoices received by then are in this pay run; later ones are paid next week.</span><button class="btn sm" data-t="Reading the invoices again (mockup)">▶ Read again now</button></div>
   <div class="cutl">▸ 📨 1 invoice received after the cut-off — paid next week</div>
@@ -40,6 +40,9 @@
 </main>
 <style>
 .wkn{display:flex;gap:6px;align-items:center}
+.wk8{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.wk8 .kpi{padding:14px 12px 12px} .wk8 .kpi .k-label{font-size:12px} .wk8 .kpi .k-val{font-size:clamp(17px,1.35vw,24px);margin:4px 0 6px} .wk8 .kpi .k-sub{font-size:11.5px} .wk8 .btn{font-size:11.5px;padding:4px 8px}
+@media (max-width:1200px){.wk8{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cutb{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13.5px;flex-wrap:wrap} .cutb .muted{color:var(--ink-2)} .cutb .btn{margin-left:6px}
 .ivf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ivf button{border:1.5px solid var(--line);background:#eef0f5;border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--ink-2);cursor:pointer}
@@ -74,7 +77,7 @@
     $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${sum('jd')} job-days</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Actual hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
-      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Xero bills</div><div class="k-val num">${xb.amt}</div><div class="k-sub">${xb.sub}</div>${off===0?'<button class="btn sm" data-t="Downloading the Xero file (mockup)" style="margin-top:10px">🧾 Xero file ▾</button>':''}</div>`}
+      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Xero bills</div><div class="k-val num">${xb.amt}</div><div class="k-sub">${xb.sub}</div>${off===0?'<button class="btn sm" data-t="Downloading the Xero file (mockup)" style="margin-top:10px">🧾 Xero file ▾</button>':''}</div>`+$('wkLow').innerHTML}
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
   /* invoice list: status + company filters (made-up sample) */
@@ -113,5 +116,5 @@
   document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.className='toast';t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
   render()})();
 </script>
-<script src="assets/shell.js?v=40"></script>
+<script src="assets/shell.js?v=41"></script>
 </body></html>
