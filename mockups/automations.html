@@ -26,6 +26,14 @@
 .sts button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .who{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--line-2);color:var(--ink-2);margin-left:6px;vertical-align:1px}
 .anote{display:flex;gap:10px;align-items:center;background:#eef3ff;border:1px solid #c9d8fb;color:#1d4ed8;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.tpl{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.tpl:last-child{margin-bottom:0}
+.tpl-h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px;font-size:13px} .tpl-h .faint{font-size:12px}
+.lnk2{margin-left:auto;border:0;background:none;color:var(--blue);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.tpl textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.tpl-f{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--ink-3);margin-top:6px}
+.tpl-f button{border:1px solid var(--line);background:#f7f8fa;border-radius:6px;font:inherit;font-size:11.5px;padding:1px 7px;cursor:pointer;color:var(--ink-2)}
+.tpl-p{margin-top:8px;font-size:12.5px;background:#f5f8ff;border-radius:8px;padding:8px 10px} .tpl-p span{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:50}
 </style></head>
 <body data-page="automations">
@@ -39,6 +47,11 @@
     <div class="card-h"><h2>Daily automations</h2><span class="right faint" style="font-size:12px" id="onCnt"></span></div>
     <div class="au hd"><span>On</span><span>Automation</span><span>When</span><span>States</span><span>Last run</span></div>
     <div id="list"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>Message templates</h2><span class="right faint" style="font-size:12px">used by the Booking Team’s Group Check · they can send but not change them</span></div>
+    <div class="card-b" id="tpls"></div>
   </div>
 
   <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
@@ -61,7 +74,7 @@
     </div>
   </div>
 </main>
-<script src="assets/shell.js?v=35"></script>
+<script src="assets/shell.js?v=36"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
@@ -90,5 +103,18 @@ $('list').addEventListener('change',e=>{const o=e.target.closest('[data-on]'),v=
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const a=A.find(x=>x.id===b.dataset.st),s=b.dataset.s;
   a.st=a.st.includes(s)?a.st.filter(x=>x!==s):[...a.st,s];logIt(`${a.st.includes(s)?'turned on':'turned off'} “${a.t}” for ${s}`);render()});
 render();
+/* message templates */
+const TPL=[['tsLead','🧾 Send timesheet → Team Leader / Supervisor / PM','Sent only to the lead when the job has one.'],['tsGroup','🧾 Send timesheet → chat group','Sent to the job’s chat group when there is no lead.']];
+const FIELDS=['{first_name}','{name}','{job}','{client}','{date}','{start}','{finish}','{venue}'];
+const SAMPLE={first_name:'Rafael',name:'Rafael Rocha',job:'Stand build – Hall 4',client:'Sample Client',date:'Wed, 16 Dec',start:'08:00',finish:'16:00',venue:'ICC Sydney'};
+function tpls(){$('tpls').innerHTML=TPL.map(([k,t,d])=>`<div class="tpl"><div class="tpl-h"><b>${t}</b><span class="faint">${d}</span>${HQTPL.get(k)!==HQTPL.DEF[k]?`<button class="lnk2" data-rs="${k}">↺ Reset to default</button>`:''}</div>
+  <textarea data-tpl="${k}" rows="3">${HQTPL.get(k).replace(/</g,'&lt;')}</textarea>
+  <div class="tpl-f">Insert: ${FIELDS.map(f=>`<button data-ins="${k}" data-f="${f}">${f}</button>`).join('')}</div>
+  <div class="tpl-p"><span>Preview</span>${HQTPL.fill(HQTPL.get(k),SAMPLE).replace(/</g,'&lt;')}</div></div>`).join('')}
+$('tpls').addEventListener('change',e=>{const t=e.target.closest('[data-tpl]');if(!t)return;HQTPL.set(t.dataset.tpl,t.value);logIt(`changed the template “${TPL.find(x=>x[0]===t.dataset.tpl)[1].replace(/^\S+ /,'')}”`);tpls()});
+$('tpls').addEventListener('click',e=>{const i=e.target.closest('[data-ins]'),r=e.target.closest('[data-rs]');
+  if(i){const ta=document.querySelector(`[data-tpl="${i.dataset.ins}"]`),p=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,p)+i.dataset.f+ta.value.slice(ta.selectionEnd??p);ta.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(r){HQTPL.reset(r.dataset.rs);logIt('reset a message template to the default');tpls()}});
+tpls();
 </script>
 </body></html>

@@ -169,3 +169,14 @@ window.HQST=(function(){const K='hq-states';
     LIST:['','NSW','VIC','QLD','Other'],
     is(v,st){return v==='Other'?!MAIN.includes(st):st===v},          /* does a job in state st belong to button v */
     ok(a,st){return !a.length||a.some(v=>v==='Other'?!MAIN.includes(st):st===v)}}})();
+
+/* ---- message templates set by admins (Admin › Automations), used by Group Check ---- */
+window.HQTPL=(function(){const K='hq-templates';
+  const DEF={
+    tsLead:'Hi {first_name}, here is the timesheet for {job} ({date}, {start}–{finish}). Please fill in everyone’s start, finish and break times and send it back when the job finishes. Thanks!',
+    tsGroup:'Hi team 👋 Please send your timesheet for {job} ({date}): your start time, finish time and breaks. Reply here with a photo of the signed timesheet when you finish. Thanks!'};
+  const all=()=>{try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){return Object.assign({},DEF)}};
+  return {DEF,all,get:k=>all()[k],
+    set(k,v){try{const o=JSON.parse(localStorage.getItem(K)||'{}');o[k]=v;localStorage.setItem(K,JSON.stringify(o))}catch(e){}},
+    reset(k){try{const o=JSON.parse(localStorage.getItem(K)||'{}');delete o[k];localStorage.setItem(K,JSON.stringify(o))}catch(e){}},
+    fill(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>v[k]!=null?v[k]:m)}}})();

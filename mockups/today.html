@@ -87,6 +87,7 @@ tr.skip td{opacity:.55}
 .lk{display:flex;gap:8px}
 .tsp{border:1px solid #c9d8fb;background:#f5f8ff;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .tsh{font-size:13px} .rl2{font-size:11px;font-weight:700;background:#e8eefc;color:#1d4ed8;border-radius:5px;padding:1px 6px}
+.tsm{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
 .tsp textarea{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:#fff}
 .tsa{display:flex;gap:8px;align-items:center}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:50}
@@ -121,7 +122,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
     <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Who’s in it</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
-<script src="assets/shell.js?v=35"></script>
+<script src="assets/shell.js?v=36"></script>
 <script type="text/hq">
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -193,11 +194,11 @@ function row(j){
 /* Send timesheet: to the job's Team Leader / Supervisor / PM if there is one, otherwise to the chat group with a ready-made message */
 const LEAD=['Team Leader','Supervisor','Project Manager'];
 const leadOf=j=>j.crew.find(c=>c[2]!=='d'&&LEAD.some(r=>c[1].startsWith(r)));
-const tsText=(j,l)=>l?`Hi ${l[0].split(' ')[0]}, here is the timesheet for ${j.job} (${lab(j.d).replace(/^\w+ · /,'')}, ${j.t}–${j.e}). Please fill in everyone’s start, finish and break times and send it back when the job finishes. Thanks!`
-  :`Hi team 👋 Please send your timesheet for ${j.job} (${lab(j.d).replace(/^\w+ · /,'')}): your start time, finish time and breaks. Reply here with a photo of the signed timesheet when you finish. Thanks!`;
+const tsText=(j,l)=>HQTPL.fill(HQTPL.get(l?'tsLead':'tsGroup'),{first_name:l?l[0].split(' ')[0]:'',name:l?l[0]:'',job:j.job,client:j.client,date:lab(j.d).replace(/^\w+ · /,''),start:j.t,finish:j.e,venue:j.venue});
 function tsPanel(j){const l=leadOf(j);
   return `<div class="tsp"><div class="tsh">🧾 Send timesheet → ${l?`<b>${esc(l[0])}</b> <span class="rl2">${esc(l[1])}</span> only <span class="faint">· the job has a ${l[1].split(' ').slice(0,2).join(' ')}</span>`:`<b>the chat group</b> <span class="faint">· no Team Leader, Supervisor or PM on this job</span>`}</div>
-    <textarea data-tst="${j.id}" rows="3">${esc(tsText(j,l))}</textarea>
+    <div class="tsm">${esc(tsText(j,l))}</div>
+    <div class="faint" style="font-size:11.5px">🔒 Message set by admins in Admin › Automations › Message templates</div>
     <div class="tsa"><button class="btn sm primary" data-tss="${j.id}">${l?'Send to '+esc(l[0].split(' ')[0]):'Send to the group'}</button><button class="btn sm" data-tsc="${j.id}">Cancel</button>${!l&&!j.grp?'<span class="faint" style="font-size:12px">⚠ the chat group will be created first</span>':''}</div></div>`}
 function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
   return `<tr class="acc"><td colspan="7"><div class="ja">
