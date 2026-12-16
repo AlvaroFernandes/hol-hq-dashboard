@@ -18,9 +18,14 @@
   </div>
 
   <div class="grid flow" style="margin-bottom:16px;grid-template-columns:repeat(3,minmax(0,1fr))">
-    <div class="card kpi"><div class="k-label">① Checked against the Time Clock</div><div class="k-val num" style="color:#2f7a4f">24 <small>match</small></div><div class="k-sub"><span class="gr">≈ 1 rounding</span> · <span class="rd">Δ 5 differ</span></div></div>
-    <div class="card kpi"><div class="k-label">② Decided</div><div class="k-val num">49</div><div class="k-sub">decided</div></div>
-    <div class="card kpi"><div class="k-label">③ Xero bills</div><div class="k-val num">$31,991.15</div><div class="k-sub">32 ticked · ex GST · 49 in Xero</div><button class="btn sm" data-t="Downloading the Xero file (mockup)">🧾 Xero file ▾</button></div>
+    <div class="card kpi pai"><div class="pai-h">✓ Pay as it is <b>27</b></div>
+      <div class="pai-i" title="Same hours and rate as the Time Clock"><div>✓ Invoice = Time Clock <b>23</b></div><small>Pay the invoice.</small></div>
+      <div class="pai-i" title="Same hours and rate as the Time Clock — only the days are split differently"><div>= Same total, days split differently <b>1</b></div><small>Pay the invoice.</small></div>
+      <div class="pai-i" title="The invoice is for fewer hours than the Time Clock"><div>↓ Charged less than worked <b>2</b></div><small>Pay the invoice, and ✉ tell them what they missed (they can invoice it).</small></div>
+      <div class="pai-i" title="The invoice adds GST on top of the Time Clock amount"><div>+ GST on top <b>1</b></div><small>GST-registered: pay with GST. Not registered: pay without, and tell them.</small></div>
+    </div>
+    <div class="card kpi"><div class="k-label">Decided</div><div class="k-val num">49</div><div class="k-sub">decided</div></div>
+    <div class="card kpi"><div class="k-label">Xero bills</div><div class="k-val num">$31,991.15</div><div class="k-sub">32 ticked · ex GST · 49 in Xero</div><button class="btn sm" data-t="Downloading the Xero file (mockup)">🧾 Xero file ▾</button></div>
   </div>
 
   <div class="card cutb" style="margin-bottom:6px"><span>🔒</span><b>Cut-off: Wed, 16 Dec, 10:54 am</b><span class="muted">· Accounts — invoices received by then are in this pay run; later ones are paid next week.</span><button class="btn sm" data-t="Reading the invoices again (mockup)">▶ Read again now</button></div>
@@ -44,6 +49,8 @@
 .wkn{display:flex;gap:6px;align-items:center}
 .cutb{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13.5px;flex-wrap:wrap} .cutb .muted{color:var(--ink-2)} .cutb .btn{margin-left:6px}
 .cutl{font-size:12.5px;color:var(--ink-3);margin:0 0 16px 4px}
+.pai{border-top:4px solid #2f7a4f} .pai-h{font-size:16px;font-weight:700;color:#2f7a4f;margin-bottom:6px} .pai-h b{color:var(--ink)}
+.pai-i{padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:default} .pai-h+.pai-i{border-top:0} .pai-i small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:1px}
 .flow .k-val small{font-size:15px;font-weight:600} .flow .am{color:#a16c1d} .flow .gr{color:#2f7a4f} .flow .rd{color:#c0392b} .flow .btn{margin-top:10px}
 .wkc{border-left:4px solid var(--c)} .wkc .k-val{color:var(--c)}
 </style>
