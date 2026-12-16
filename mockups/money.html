@@ -52,11 +52,11 @@
   function render(){const a=new Date(MON);a.setDate(a.getDate()+off*7);const b=new Date(a);b.setDate(b.getDate()+6);
     $('wkT').textContent=`📅 The week — ${fmt(a)} to ${fmt(b)}`;
     const S=['NSW','VIC','QLD','Other'],on=S.filter(x=>HQST.ok(st,x)),V=on.map(x=>vals(x,off)),sum=k=>V.reduce((t,v)=>t+v[k],0);
-    const it=Math.round(sum('sl')*54/70),inv=off<0?{r:it,t:it,ns:0,tp:0}:off>0?{r:0,t:it,ns:it,tp:it}:{r:Math.round(it*30/54),t:it,ns:it-Math.round(it*30/54),tp:Math.round(it*26/54)};
+    const it=Math.round(sum('sl')*54/70),inv=off<0?{m:it,t:it,ok:it-3,rd:1,df:2}:off>0?{m:0,t:it,ok:0,rd:0,df:0}:{m:30,t:it,ok:24,rd:1,df:5};
     $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${sum('jd')} job-days</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Actual hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
-      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Invoices received</div><div class="k-val num">${inv.r} / ${inv.t}</div><div class="k-sub">${inv.ns?`<span style="color:#a16c1d">${inv.ns} not sent</span> · 1 on payroll · <span style="color:#a16c1d">${inv.tp} to place</span>`:'all in'}</div>${off===0?'<button class="btn sm" data-t="Opening the invoice emails (mockup)" style="margin-top:10px">📨 Emails</button>':''}</div>`}
+      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Invoices matched</div><div class="k-val num">${inv.m} / ${inv.t}</div><div class="k-sub">checked against the Time Clock · <span style="color:#2f7a4f">✓ ${inv.ok} match</span> · <span style="color:#2f7a4f">≈ ${inv.rd} rounding</span> · <span style="color:#c0392b">Δ ${inv.df} differ</span></div></div>`}
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
   document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.className='toast';t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
