@@ -123,7 +123,9 @@ tr.skip td{opacity:.55}
 .mf{display:flex;gap:8px;align-items:center}
 .acts2{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .fcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .fcg div{background:#f7f8fa;border-radius:8px;padding:7px 10px} .fcg small{display:block;font-size:10.5px;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.04em} .fcg b{font-size:13px}
-#fcm{width:640px} .fclk{display:flex;gap:10px;align-items:center;border-radius:9px;padding:8px 12px;font-size:13px;background:#fff7e6;border:1px solid #f3d9a4} .fclk.un{background:#e8f6ee;border-color:#9fd5b4} .fclk .btn{margin-left:auto} .fcm2{flex-direction:row!important;align-items:center;gap:6px!important;height:36px;font-size:13px!important;color:var(--ink-2)!important}
+#fcm{width:640px} .fclk{display:flex;gap:10px;align-items:center;border-radius:9px;padding:8px 12px;font-size:13px;background:#fff7e6;border:1px solid #f3d9a4} .fclk.un{background:#e8f6ee;border-color:#9fd5b4} .fclk .btn{margin-left:auto} .fcadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)} .fcadd .btn:disabled{opacity:.45}
+.fxr{display:flex;gap:10px;align-items:flex-end;padding-top:8px;border-top:1px dashed var(--line)} .fxr .fxl{flex:0 0 150px;font-size:13px;font-weight:650;height:36px;display:flex;align-items:center} .fxr .hrs{font-size:12.5px;color:var(--ink-3);height:36px;display:flex;align-items:center;min-width:52px} .fxr .x{margin-left:auto;border:0;background:none;color:var(--ink-3);cursor:pointer;height:36px} .fxr input[type=number]{width:96px}
+.fcm2{flex-direction:row!important;align-items:center;gap:6px!important;height:36px;font-size:13px!important;color:var(--ink-2)!important}
 #fcm .fcr input:disabled,#fcm .fcr select:disabled{background:#f3f4f6;color:var(--ink-3)} .fcg b{white-space:nowrap}
 .fcr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end} .fcr input,.fcr select{height:36px;box-sizing:border-box} .fcr .btn{height:36px;margin-left:auto} .fcr label{display:flex;flex-direction:column;font-size:12px;color:var(--ink-3);gap:3px} .fcr select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
 .fcr input{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:6px 8px} .mf .faint{margin-right:auto}
@@ -172,9 +174,8 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   <div class="fclk"><span id="fcLkS"></span><button class="btn sm" id="fcLk"></button></div>
   <label class="mlab">Fix the time clock on Connecteam</label>
   <div class="fcr"><label>Clock in<input type="time" id="fcIn"></label><label>Clock out<input type="time" id="fcOut"></label><label>Break<select id="fcBr"><option value="0">No break</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label><button class="btn sm" id="fcUse">Use the timesheet times</button></div>
-  <label class="mlab">Allowances to send to Connecteam</label>
-  <div class="fcr"><label>Travel time<select id="fcTr"><option value="0">None</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
-    <label class="fcm2"><input type="checkbox" id="fcMeal"> Meal allowance</label></div>
+  <div id="fcXs"></div>
+  <div class="fcadd" id="fcAdd"><span>Add:</span><button class="btn sm" data-xa="travel">＋ 🚗 Travel time</button><button class="btn sm" data-xa="meal">＋ 🍽 Meal allowance</button><button class="btn sm" data-xa="ot">＋ ⏰ Overtime</button><button class="btn sm" data-xa="park">＋ 🅿️ Parking</button></div>
   <div class="mf"><span class="faint" style="font-size:12px">Changes the time clock entry and allowances in Connecteam.</span><button class="btn" id="fcCancel">Cancel</button><button class="btn primary" id="fcSave">Save on Connecteam</button></div>
 </div>
 <div class="mdl" id="mdl" hidden role="dialog" aria-modal="true">
@@ -333,13 +334,13 @@ function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
         </span>
       </div>
       <div style="overflow:auto"><table class="tst"><thead><tr><th style="width:34px"></th><th>Person</th><th>Position</th><th>📅 Scheduled</th><th>⏱ Time clock</th><th>📝 Timesheet</th><th>Travel / Allowances</th><th>Hours</th><th>Checks</th><th>Actions</th><th>Done</th></tr></thead><tbody>
-      ${C.map((c,i)=>{const f=fm(c,i),k=j.crew.indexOf(c),ci=c[9]?c[9][0]:back?addMin(j.t,i%2?12:-5):'',co=c[9]?c[9][1]:back?j.e:'',clk=!!ci,okc=clk&&(!!c[9]||mins(ci)<=mins(f.s)+5),tr=c[11]?[c[11][0]?'🚗 '+c[11][0]+' min travel':'',c[11][1]?'🍽 meal allowance':''].filter(Boolean).join('<br>')+'<small style="color:#15803d">✓ sent to CT</small>'||'—':i===0&&back?'🚗 $25 travel':'—';
+      ${C.map((c,i)=>{const f=fm(c,i),k=j.crew.indexOf(c),ci=c[9]?c[9][0]:back?addMin(j.t,i%2?12:-5):'',co=c[9]?c[9][1]:back?j.e:'',clk=!!ci,okc=clk&&(!!c[9]||mins(ci)<=mins(f.s)+5),tr=(c[11]||[]).length?c[11].map(x=>XK[x.k][0]+' '+XK[x.k][1]+(x.s&&x.e?' · '+hrs(x.s,x.e):'')+(x.a?' · $'+(+x.a).toFixed(2):'')).join('<br>')+'<small style="color:#15803d">✓ sent to CT</small>':i===0&&back?'🚗 $25 travel':'—';
         const pill=(on,ic,t)=>`<span class="ck ${on===null?'':on?'ok':'no'}" title="${t}">${ic}${on===null?'—':on?'✓':'✗'}</span>`;
         return `<tr class="${c[8]?'dn':''}"><td><button class="ph" data-msg="${j.id}|${k}" title="Message ${esc(c[0])} on Connecteam">✉️</button></td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${j.t}–${j.e}</td>
           <td>${clk?`<span style="white-space:nowrap">${ci}–${co}</span> <span title="${c[10]===false?'Unlocked':'Locked'} on Connecteam" style="font-size:11px">${c[10]===false?'🔓':'🔒'}</span>`:'<span class="faint">no clock</span>'}${c[9]?`<small style="color:#15803d">${c[9][2]?c[9][2]+' min break':'no break'} · ✓ fixed on CT</small>`:''}</td>
           <td>${j.tsRead?`📄 HOL timesheet<small>${f.s}–${f.e} · ${f.b?f.b+' min':'No break'}</small>`:back?'<span class="faint">📄 in the Drive · not read</span>':'<span class="faint">—</span>'}</td>
           <td>${tr}</td><td>${j.tsRead?`<b>${f.h}h</b>`:'<span class="faint">—</span>'}</td>
-          <td><span class="cks">${pill(j.tsRead?true:null,'📝','Timesheet form')}${pill(clk?okc:null,'⏱','Clock matches the timesheet')}${pill(j.tsRead?true:null,'☕','Break recorded')}${pill(j.tsRead?(i===0?true:true):null,'🚗','Travel time checked')}${pill(j.tsRead?(i%2===0||!!(c[11]&&c[11][1])):null,'🍽','Meal allowance checked')}</span></td>
+          <td><span class="cks">${pill(j.tsRead?true:null,'📝','Timesheet form')}${pill(clk?okc:null,'⏱','Clock matches the timesheet')}${pill(j.tsRead?true:null,'☕','Break recorded')}${pill(j.tsRead?(i===0?true:true):null,'🚗','Travel time checked')}${pill(j.tsRead?(i%2===0||(c[11]||[]).some(x=>x.k==='meal')):null,'🍽','Meal allowance checked')}</span></td>
           <td><span class="acts2"><button class="btn sm" data-fix="${j.id}|${k}" title="Adjust this person’s time clock on Connecteam">✍️ Fix the clock</button></span></td>
           <td><button class="btn sm ${c[8]?'primary':''}" data-dn="${j.id}|${k}">✓ Done</button></td></tr>`}).join('')}
       ${j.tsRead?(j.tsExtra||[]).map(x=>`<tr class="xtra"><td></td><td><b>${esc(x[0])}</b><small>⚠ on the timesheet · not booked</small></td><td>${esc(x[1])}</td><td><span class="faint">not booked</span></td><td><span class="faint">no clock</span></td><td>📄 HOL timesheet<small>${j.t}–${j.e} · 30 min</small></td><td>—</td><td><b>${((mins(j.e)-mins(j.t)-30)/60).toFixed(2)}h</b></td><td><span class="cks"><span class="ck ok" title="Timesheet form">📝✓</span><span class="ck no" title="No clock on Connecteam · not on the job">⏱✗</span><span class="ck ok" title="Break recorded">☕✓</span><span class="ck no" title="Travel time · can’t check, not booked">🚗✗</span><span class="ck no" title="Meal allowance · can’t check, not booked">🍽✗</span></span></td><td></td><td></td></tr>`).join(''):''}</tbody></table></div>
@@ -429,20 +430,31 @@ function openMsg(j,i){const c=j.crew[i];MSG={j,c};document.querySelector('.mf .f
   $('mTxt').value='';$('mScrim').hidden=false;$('mdl').hidden=false;setTimeout(()=>$('mTxt').focus(),30)}
 function closeMsg(){$('mScrim').hidden=true;$('mdl').hidden=true;MSG=null}
 $('mX').onclick=closeMsg;$('mCancel').onclick=closeMsg;$('mScrim').onclick=()=>{closeMsg();closeFix()};
-let FIX=null;
+let FIX=null,FX=[];
+const XK={travel:['🚗','Travel time',1],meal:['🍽','Meal allowance',0],ot:['⏰','Overtime',1],park:['🅿️','Parking',2]};
+const hrs=(a,b)=>a&&b?((mins(b)-mins(a))/60).toFixed(2)+' h':'';
+function fxRows(){const L=FIX&&FIX.c[10]!==false;$('fcXs').innerHTML=FX.map((x,i)=>{const [ic,lb,t]=XK[x.k];
+  const se=`<label>Start<input type="time" data-xi="${i}" data-xf="s" value="${x.s||''}" ${L?'disabled':''}></label><label>End<input type="time" data-xi="${i}" data-xf="e" value="${x.e||''}" ${L?'disabled':''}></label><span class="hrs">${hrs(x.s,x.e)}</span>`;
+  const amt=`<label>Amount $<input type="number" min="0" step="0.01" data-xi="${i}" data-xf="a" value="${x.a||''}" ${L?'disabled':''} placeholder="0.00"></label>`;
+  return `<div class="fcr fxr"><span class="fxl">${ic} ${lb}</span>${t===1?se:t===2?se+amt:amt}<button class="x" data-xr="${i}" ${L?'disabled':''} title="Remove">✕</button></div>`}).join('');
+  document.querySelectorAll('#fcAdd [data-xa]').forEach(b=>b.disabled=L)}
+$('fcm').addEventListener('click',e=>{const a=e.target.closest('[data-xa]'),r=e.target.closest('[data-xr]');
+  if(a&&!a.disabled){const k=a.dataset.xa,last=FX.filter(x=>x.e).map(x=>x.e).sort().pop()||$('fcOut').value;FX.push(k==='meal'?{k}:{k,s:last,e:last?addMin(last,60):''});fxRows()}
+  if(r&&!r.disabled){FX.splice(+r.dataset.xr,1);fxRows()}});
+$('fcm').addEventListener('input',e=>{const t=e.target.closest('[data-xi]');if(t){FX[+t.dataset.xi][t.dataset.xf]=t.value;if(t.dataset.xf!=='a'){const h=t.closest('.fxr').querySelector('.hrs');const x=FX[+t.dataset.xi];h.textContent=hrs(x.s,x.e)}}});
 function openFix(j,k){const c=j.crew[k],tr=[...document.querySelectorAll('.tst tbody tr')].find(r=>r.querySelector(`[data-fix="${j.id}|${k}"]`)),cells=tr?tr.children:null;
   FIX={j,c};$('fcName').textContent=c[0];$('fcSub').textContent=c[1]+' · '+j.client+' · '+j.job;$('fcSch').textContent=j.t+'–'+j.e;
   const tsT=cells?cells[5].querySelector('small'):null,tsp=tsT?tsT.textContent.split(' · '):[],tsr=tsp[0]||'',tsb=/\d/.test(tsp[1]||'')?parseInt(tsp[1]):0;$('fcTs').textContent=tsr?tsr+' · '+(tsb?tsb+' min break':'no break'):'not read yet';
   const now=cells?((cells[4].textContent.match(/\d\d:\d\d–\d\d:\d\d/)||[''])[0]):'';$('fcNow').textContent=now||'no clock';
-  const [a,b]=(/\d/.test(now)?now:j.t+'–'+j.e).split('–');$('fcIn').value=a;$('fcOut').value=b;$('fcBr').value=String(c[9]?c[9][2]:30);$('fcTr').value=String(c[11]?c[11][0]:0);$('fcMeal').checked=!!(c[11]&&c[11][1]);$('fcUse').disabled=!tsr;$('fcUse').onclick=()=>{const [x,y]=tsr.split('–');$('fcIn').value=x;$('fcOut').value=y;$('fcBr').value=String(tsb)};
+  const [a,b]=(/\d/.test(now)?now:j.t+'–'+j.e).split('–');$('fcIn').value=a;$('fcOut').value=b;$('fcBr').value=String(c[9]?c[9][2]:30);FX=(c[11]||[]).map(x=>({...x}));$('fcUse').disabled=!tsr;$('fcUse').onclick=()=>{const [x,y]=tsr.split('–');$('fcIn').value=x;$('fcOut').value=y;$('fcBr').value=String(tsb)};
   lockUI();$('mScrim').hidden=false;$('fcm').hidden=false}
 function lockUI(){const L=FIX.c[10]!==false,b=document.querySelector('.fclk');b.classList.toggle('un',!L);
   $('fcLkS').innerHTML=L?'🔒 <b>Time clock locked on Connecteam</b> · unlock it to change the times':'🔓 <b>Time clock unlocked</b> · the times can be changed';
-  $('fcLk').textContent=L?'🔓 Unlock':'🔒 Lock';['fcIn','fcOut','fcBr','fcUse','fcSave','fcTr','fcMeal'].forEach(id=>$(id).disabled=L||(id==='fcUse'&&!$('fcTs').textContent.match(/\d/)))}
+  $('fcLk').textContent=L?'🔓 Unlock':'🔒 Lock';['fcIn','fcOut','fcBr','fcUse','fcSave'].forEach(id=>$(id).disabled=L||(id==='fcUse'&&!$('fcTs').textContent.match(/\d/)));fxRows()}
 $('fcLk').onclick=()=>{FIX.c[10]=FIX.c[10]===false;toast(FIX.c[10]?'🔒 Time clock locked on Connecteam':'🔓 Time clock unlocked on Connecteam');lockUI();render()};
 const closeFix=()=>{$('fcm').hidden=true;$('mScrim').hidden=true;FIX=null};
 $('fcX').onclick=closeFix;$('fcCancel').onclick=closeFix;
-$('fcSave').onclick=()=>{if(!$('fcIn').value||!$('fcOut').value)return;FIX.c[9]=[$('fcIn').value,$('fcOut').value,+$('fcBr').value];if(+$('fcTr').value||$('fcMeal').checked||FIX.c[11])FIX.c[11]=[+$('fcTr').value,$('fcMeal').checked];toast('⏱ Clock fixed on Connecteam · '+FIX.c[0]+' '+FIX.c[9][0]+'–'+FIX.c[9][1]+' · '+(FIX.c[9][2]?FIX.c[9][2]+' min break':'no break')+(FIX.c[11]&&(FIX.c[11][0]||FIX.c[11][1])?' · allowances sent':''));closeFix();render()};
+$('fcSave').onclick=()=>{if(!$('fcIn').value||!$('fcOut').value)return;FIX.c[9]=[$('fcIn').value,$('fcOut').value,+$('fcBr').value];FIX.c[11]=FX.map(x=>({...x}));toast('⏱ Clock fixed on Connecteam · '+FIX.c[0]+' '+FIX.c[9][0]+'–'+FIX.c[9][1]+' · '+(FIX.c[9][2]?FIX.c[9][2]+' min break':'no break')+(FX.length?' · '+FX.map(x=>XK[x.k][1].toLowerCase()).join(', ')+' sent':''));closeFix();render()};
 function openGrpMsg(j){MSG={j,c:[gname(j)],grp:true};$('mAv').textContent='💬';$('mName').textContent=gname(j);$('mSub').textContent=(n=>'Connecteam chat group · '+n+(n===1?' person':' people'))(j.crew.filter(c=>c[2]==='c').length);
   $('mTxt').value=j.tsBack?'':`Hi team 👋 Chase timesheet: please send the timesheet for ${j.job} (${lab(j.d).replace(/^\w+ · /,'')}) so we can add it to the Drive. Thanks!`;
   document.querySelector('.mf .faint').textContent='Posted in the job’s Connecteam chat group.';$('mScrim').hidden=false;$('mdl').hidden=false;setTimeout(()=>$('mTxt').focus(),30)}
