@@ -10,10 +10,6 @@
 .k-info{background:#e8f5ec;color:var(--green)}
 .k-cancel{background:var(--red-bg);color:var(--red)}
 .k-less{background:#f1ebfd;color:var(--violet)}
-.rq{cursor:pointer}
-.rq:hover{box-shadow:0 2px 8px rgba(17,24,39,.08)}
-.rq .hon{font-size:10px;color:var(--ink-3)}
-.rq.cancel .jn{text-decoration:line-through;text-decoration-color:var(--red)}
 
 /* detail side panel */
 .scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -62,17 +58,51 @@ body.lg-open .lg{transform:none}
 .lg-l .chev{margin-left:auto;color:var(--ink-3)}
 .lg iframe{border:0;width:100%;flex:1}
 .lg .dr-h{padding:10px 24px}
+/* board cards: same look as AM Requests */
+.rb-c{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px;cursor:pointer}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.rb-c.manual{border:1.5px dashed #f5a35c;background:#fffaf5}
+.rb-flag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.03em;background:#fff1e0;color:#c2410c;margin:0 0 6px 30px}
+.rcal .rb-c{padding:9px 10px}
+.rcal .rb-t{font-size:12px} .rcal .rb-from,.rcal .rb-meta,.rcal .rb-ft{margin-left:0} .rcal .rb-flag{margin-left:0}
+.rcal .rb-top{gap:6px} .rcal .rb-n{min-width:20px;height:18px;font-size:10.5px}
+.rcal .rb-ft{margin-top:8px;flex-wrap:wrap;row-gap:2px}
+.rcal .dh.today{background:#eef3ff} .rcal .dh.today .w,.rcal .dh.today .n{color:var(--blue)}
+.rb-cap{margin-top:9px;font-size:11px;color:var(--ink-2)}
+.rb-cap .l{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;white-space:nowrap} .rb-cap .l span{overflow:hidden;text-overflow:ellipsis} .rb-cap .l b{font-weight:700}
+.rb-capb{display:flex;height:6px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.rb-capb i{display:block;height:100%;background:#3fa66b}
+.rb-capb i.me{background:repeating-linear-gradient(45deg,#3fa66b 0 3px,#a6dcb9 3px 6px)}
+.rb-cap.amb .rb-capb i{background:var(--amber)} .rb-cap.amb .rb-capb i.me{background:repeating-linear-gradient(45deg,#d97706 0 3px,#f8d29a 3px 6px)}
+.rb-cap.red .rb-capb i{background:var(--red)} .rb-cap.red .rb-capb i.me{background:repeating-linear-gradient(45deg,#dc2626 0 3px,#f5b0b0 3px 6px)}
+.rb-cap.amb .l b{color:var(--amber)} .rb-cap.red .l b{color:var(--red)}
+.rb-c:hover{border-color:#8aa0c4;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.rb-top{display:flex;gap:8px;align-items:flex-start}
+.rb-n{flex:none;min-width:22px;height:20px;border-radius:6px;background:var(--line-2);color:var(--ink-2);font-size:11px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.rb-t{font-size:13px;line-height:1.38;font-weight:500} .rb-t b{font-weight:750}
+.rb-from{font-size:11.5px;color:var(--ink-3);margin:6px 0 0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-meta{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0 30px;align-items:center}
+.rb-mt{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--line-2);color:var(--ink-2)}
+.rb-pr{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px}
+.rb-pr.High{background:#fde2e2;color:#b91c1c} .rb-pr.Medium{background:#ffedd5;color:#b45309} .rb-pr.Low{background:#dcfce7;color:#15803d}
+.rb-miss{font-size:10.5px;font-weight:600;border-radius:99px;padding:1px 7px;border:1px solid #f5c2c2;color:var(--red);background:#fff7f7}
+.rb-ft{display:flex;align-items:center;gap:8px;margin:10px 0 0 30px;font-size:11.5px}
+.rb-jd{color:var(--ink-3);font-weight:600} .rb-jd.soon{color:var(--red);font-weight:700} .rb-jd.week{color:var(--amber)}
+.rb-rcv{margin-left:auto;color:var(--ink-3);white-space:nowrap} .rb-jd{white-space:nowrap}
+.rb-empty{font-size:12px;color:var(--ink-3);text-align:center;padding:16px 0}
+.rb-c.cancel .rb-t{text-decoration:line-through;text-decoration-color:var(--red)}
+.rb-c .kind{font-size:10.5px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40}
 </style>
 <script src="assets/created-jobs.js?v=1"></script></head>
 <body data-page="updates">
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
-    <div><h1>Updates</h1><p>Changes to jobs that are <b>already created</b>, placed on the job's date. Inside each day they're numbered in the order the emails arrived. New requests go to <a class="link" href="jobs.html">Requests</a>.</p></div>
+    <div><h1>Updates</h1></div>
     <div class="actions" style="align-items:center;gap:12px">
       <div class="statesel"><button class="on">My jobs</button><button>All AMs</button></div>
       <div class="statesel" id="stFilter"><button class="on" data-st="">All<em></em></button><button data-st="NSW">NSW<em></em></button><button data-st="VIC">VIC<em></em></button><button data-st="QLD">QLD<em></em></button></div>
-      <div class="weeknav"><span>‹</span>14 – 20 Dec<span>›</span></div>
+      <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
       <button class="btn primary" id="logBtn" style="padding:10px 16px">✎ Log an update by hand</button>
     </div>
   </div>
@@ -80,8 +110,8 @@ body.lg-open .lg{transform:none}
   <div>
     <div class="card" style="overflow:hidden">
       <div class="card-h">
-        <div class="legend"><b style="color:var(--ink)">Priority by job date:</b><span><i style="background:var(--red)"></i>Urgent · today &amp; tomorrow</span><span><i style="background:var(--orange)"></i>High · this week</span><span><i style="background:#a9bdf0"></i>Normal · later</span><span style="margin-left:8px"><i class="dash"></i>Not applied to the job yet</span></div>
-        <div class="right"><span class="faint" style="font-size:12px">Order in day:</span><div class="seg" id="orderSeg"><button class="on" data-o="rcv">Email received</button><button data-o="start">Start time</button></div></div>
+        <div class="legend"><b style="color:var(--ink)">By the day the email arrived</b></div>
+        <div class="right"><span class="faint" style="font-size:12px">Order in day:</span><div class="seg" id="orderSeg"><button class="on" data-o="rcv">Email received</button><button data-o="job">Job day &amp; start</button></div></div>
       </div>
       <div class="rcal" id="cal"></div>
     </div>
@@ -89,70 +119,108 @@ body.lg-open .lg{transform:none}
   </div>
 </main>
 
-<template id="note"><b>Updates (Account Manager · Email)</b>Same calendar as Requests, but only changes to jobs that are already created: cancellations, crew changes, new times or dates, missing info. Dashed cards are not applied yet. Click a card to see the email and what changes, old → new; Apply updates the job and alerts the Booking Team.</template>
 
 <div class="scrim" onclick="closeUD();closeLG()"></div>
 <aside class="drawer lg" aria-label="Log an update by hand"><div class="dr-h" id="lgH"></div><div class="dr-b" id="lgB"></div></aside>
 <aside class="drawer" aria-label="Update"><div class="dr-h" id="udH"></div><div class="dr-b" id="udB"></div></aside>
 
-<script src="assets/rcal.js?v=4"></script>
-<script src="assets/shell.js?v=24"></script>
+<script src="assets/shell.js?v=25"></script>
 <script type="text/hq">
-// The week shown: Mon 14 – Sun 20 Dec, today is Tue 15
-const DAYS=[{w:'Mon',n:14,c:'past normal',p:'Past',e:'Mon'},{w:'Tue · today',n:15,c:'urgent',p:'Urgent',e:'Today'},{w:'Wed · tomorrow',n:16,c:'urgent',p:'Urgent',e:'Wed'},
-  {w:'Thu',n:17,c:'high',p:'High',e:'Thu'},{w:'Fri',n:18,c:'high',p:'High',e:'Fri'},{w:'Sat',n:19,c:'high',p:'High',e:'Sat'},{w:'Sun',n:20,c:'high',p:'High',e:'Sun'}];
-// d = column (job date), rk = when the email arrived (sort key)
 const U=[
- {id:1,d:1,rk:'15 07:48',client:'{{client_valuemart}}',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',kind:'cancel',kl:'Cancelled',ask:'Cancel · 1× Labour · 08:30',rcv:'Today · 07:48',
+ {id:1,at:'2026-12-15T07:48',d1:'2026-12-15',s1:'08:30',client:'{{client_valuemart}}',state:'QLD',job:'Pimpama · Bin Removal',hon:'HON-24811',kind:'cancel',kl:'Cancelled',ask:'Cancel · 1× Labour · 08:30',rcv:'Today · 07:48',
   why:'job starts 08:30 today',
   from:'store.manager@client.example',subj:'RE: Bin removal today',
   body:'Hi team,\nSorry for the late notice, <mark>we need to cancel today’s bin removal</mark>. The skip company has rescheduled to next week, so we will send a new request.\nThanks',
   rows:[['Status','Booked','Cancelled','rem'],['Crew','1× Labour · 08:30','—','rem']],
   impact:['bad','Starts in under an hour (08:30). 0 of 1 crew confirmed, so nobody needs to be stood down.','Check the cancellation fee in the client’s rate card before you reply.']},
- {id:2,d:3,rk:'15 08:21',client:'{{client_brightside}}',state:'NSW',job:'J31185 – {{brand_aurora}} 8x3 stage 2',hon:'HON-24790',kind:'crew',kl:'Extra crew',ask:'+2× Labour · 21:00',rcv:'Today · 08:21',
+ {id:2,at:'2026-12-15T08:21',d1:'2026-12-17',s1:'21:00',client:'{{client_brightside}}',state:'NSW',job:'J31185 – {{brand_aurora}} 8x3 stage 2',hon:'HON-24790',need:2,kind:'crew',kl:'Extra crew',ask:'+2× Labour · 21:00',rcv:'Today · 08:21',
   why:'+2 labour · already 2 crew short',
   from:'jason.lee@client.example',subj:'J31185 extra hands',
   body:'Hi,\nFor Thursday night at ICC, <mark>can we add 2 labourers from 9pm</mark> to help unload? Same meeting point.\nCheers, Jason',
   rows:[['Crew','2× Custom Builder · 1× Project Manager','2× Custom Builder · 1× Project Manager · + 2× Labour','add'],['Start','21:00','21:00 (same)','']],
   impact:['warn','Thursday is already 2 crew short on this job: the Booking Team will see 4 open spots after this.']},
- {id:3,d:1,rk:'14 18:40',client:'{{client_ridgeway}}',state:'VIC',job:'{{site_pharmacy}} – Fixture Install',hon:'HON-24806',kind:'time',kl:'Time change',ask:'Start 06:15 → 07:00',rcv:'Mon 14 · 18:40',
+ {id:3,at:'2026-12-14T18:40',d1:'2026-12-15',s1:'06:15',client:'{{client_ridgeway}}',state:'VIC',job:'{{site_pharmacy}} – Fixture Install',hon:'HON-24806',kind:'time',kl:'Time change',ask:'Start 06:15 → 07:00',rcv:'Mon 14 · 18:40',
   why:'06:15 → 07:00 · crew must re-confirm',
   from:'site.lead@client.example',subj:'Tomorrow start time – {{site_pharmacy}}',
   body:'Hi team,\n<mark>Could the crew start at 07:00 instead of 6:15</mark> tomorrow? Centre access opens later than we thought.\nThanks',
   rows:[['Start','06:15','07:00','add'],['Finish','14:15','15:00 (same 8 h)','add']],
   impact:['warn','2 crew are confirmed for 06:15: they will get a message with the new time and must confirm again.']},
- {id:4,d:3,rk:'14 15:02',client:'{{client_pxg}}',state:'NSW',job:'NeurIPS – ICC Sydney',hon:'HON-24755',kind:'info',kl:'Info added',ask:'Meeting point · contact · plans · 06:00',rcv:'Mon 14 · 15:02',
+ {id:4,at:'2026-12-14T15:02',d1:'2026-12-17',s1:'06:00',client:'{{client_pxg}}',state:'NSW',job:'NeurIPS – ICC Sydney',hon:'HON-24755',kind:'info',kl:'Info added',ask:'Meeting point · contact · plans · 06:00',rcv:'Mon 14 · 15:02',
   why:'meeting point, contact and plans',
   from:'ops@client.example',subj:'NeurIPS – site details',
   body:'Hello,\nFor Thursday: <mark>meeting point is Hall 5 loading dock</mark>, and the <mark>on-site contact is 0400 000 330</mark>. Plans attached.\nRegards',
   rows:[['Meeting point','— (missing)','Hall 5 loading dock','add'],['On-site contact phone','— (missing)','0400 000 330','add'],['Plans','Not answered','Yes · 1 file','add']],
   impact:['warn','This fills 3 of the things missing from this job, so it drops off <a href="missing.html">Missing info</a>.']},
- {id:5,d:6,rk:'14 11:15',client:'{{client_expoworks}}',state:'VIC',job:'Pokémon – State Library Pop-up OUT',hon:'HON-24768',kind:'date',kl:'Date moved',ask:'Move to Mon 21 · 18:00',rcv:'Mon 14 · 11:15',
+ {id:5,at:'2026-12-14T11:15',d1:'2026-12-20',s1:'18:00',client:'{{client_expoworks}}',state:'VIC',job:'Pokémon – State Library Pop-up OUT',hon:'HON-24768',kind:'date',kl:'Date moved',ask:'Move to Mon 21 · 18:00',rcv:'Mon 14 · 11:15',
   why:'to Mon 21 · ask the crew',
   from:'events@client.example',subj:'Pop-up bump out moved',
   body:'Hi,\nThe pop-up is staying one extra day, so <mark>bump out moves to Monday 21st, 6pm</mark>. Same crew please.\nThanks',
   rows:[['Date','Sun 20 Dec','Mon 21 Dec','add'],['Start','18:00','18:00 (same)','']],
   impact:['warn','Induction not sent yet for this job. The crew for Sunday will be asked if they can do Monday.']},
- {id:6,d:4,rk:'14 09:30',client:'{{client_expolink}}',state:'VIC',job:'{{event_tennis}}',hon:'HON-24780',kind:'less',kl:'Less crew',ask:'4 → 3× Custom · 10:30',rcv:'Mon 14 · 09:30',
+ {id:6,at:'2026-12-14T09:30',d1:'2026-12-18',s1:'10:30',client:'{{client_expolink}}',state:'VIC',job:'{{event_tennis}}',hon:'HON-24780',need:-1,kind:'less',kl:'Less crew',ask:'4 → 3× Custom · 10:30',rcv:'Mon 14 · 09:30',
   why:'1 builder less · stand someone down',
   from:'site.team@client.example',subj:'{{event_tennis}} – Friday crew',
   body:'Hi,\nFor Friday <mark>we only need 3 custom builders, not 4</mark>. The painter is still needed.\nThanks',
   rows:[['Crew','4× Custom Builder · 1× Painter','3× Custom Builder · 1× Painter','rem']],
   impact:['warn','All 4 custom builders are confirmed: choose who is stood down, and the Booking Team will tell them.']},
- {id:7,d:0,rk:'11 15:30',done:true,client:'{{client_inkwell}}',state:'NSW',job:'PJ – {{site_grandstore}} Runway Room OUT',hon:'HON-24741',kind:'info',kl:'Info added',ask:'On-site contact · 07:00',rcv:'Fri 11 · 15:30',
+ {id:7,at:'2026-12-11T15:30',d1:'2026-12-14',s1:'07:00',done:true,client:'{{client_inkwell}}',state:'NSW',job:'PJ – {{site_grandstore}} Runway Room OUT',hon:'HON-24741',kind:'info',kl:'Info added',ask:'On-site contact · 07:00',rcv:'Fri 11 · 15:30',
   why:'',from:'projects@client.example',subj:'Monday contact',
   body:'Hi,\nFor Monday’s bump out <mark>the on-site contact is 0400 000 412</mark>.\nThanks',
   rows:[['On-site contact phone','— (missing)','0400 000 412','add']],
   impact:['warn','This was the last missing field on the job.']},
+{id:8,at:'2026-12-10T10:05',d1:'2026-12-12',s1:'07:00',done:true,client:'{{client_pxg}}',state:'NSW',job:'Carriageworks – stand build',hon:'HON-24702',kind:'time',kl:'Time change',ask:'Start 07:30 → 07:00',rcv:'Thu 10 · 10:05',
+  why:'',from:'ops@client.example',subj:'Saturday start',body:'Hi,\n<mark>Can the crew start at 7am</mark> on Saturday?\nThanks',rows:[['Start','07:30','07:00','add']],impact:['warn','Crew re-confirmed the new time.']},
+ {id:9,at:'2026-12-12T13:40',d1:'2026-12-16',s1:'09:00',done:true,need:1,client:'{{client_northwind}}',state:'NSW',job:'Westfield Parramatta – fit-out',hon:'HON-24760',kind:'crew',kl:'Extra crew',ask:'+1× Installer · 09:00',rcv:'Sat 12 · 13:40',
+  why:'',from:'pm@client.example',subj:'One more installer',body:'Hi,\n<mark>Please add one more installer</mark> for Wednesday.\nCheers',rows:[['Crew','1× Installer','2× Installer','add']],impact:['warn','The Booking Team was told: 1 open spot.']},
 ];
-function card(u,i){return `<div class="rq ${DAYS[u.d].c.replace('past ','')}${u.done?'':' unsent'}${u.kind==='cancel'?' cancel':''}" data-id="${u.id}"><div class="rcv"><span class="ord">#${i+1}</span>${u.rcv}</div><div class="cl">${u.client} <span class="state ${u.state.toLowerCase()}">${u.state}</span></div><div class="jn">${u.job}</div><div class="ask">${u.ask}</div><div class="ft"><span class="kind k-${u.kind}">${u.kl}</span>${u.done?'<span class="pill green">✓ Applied</span>':`<span class="hon">${u.hon}</span>`}</div></div>`}
-function calendar(){
-  document.getElementById('cal').innerHTML=DAYS.map((D,di)=>{const L=U.filter(u=>u.d===di).sort((a,b)=>a.rk<b.rk?-1:1);
-    return `<div class="col2"><div class="dh ${D.c}"><div class="w">${D.w}</div><div class="n">${D.n}</div><span class="p">${D.p}${D.p==='Past'?'':' · '+L.length}</span></div><div class="body">${L.map(card).join('')}</div></div>`}).join('');
-}
-function openUD(id){const u=U.find(x=>x.id===id);if(!u)return;const D=DAYS[u.d];
+/* ---- updates board: same as AM Requests, by the day the email arrived ---- */
+const RB={st:'',o:'rcv',w:'2026-12-09'};try{RB.o=localStorage.getItem('upOrder')==='job'?'job':'rcv'}catch(e){}
+const rbToday='2026-12-15';
+const rbD=s=>new Date(s.slice(0,10)+'T00:00');
+const rbDays=(a,b)=>Math.round((rbD(b)-rbD(a))/864e5);
+const rbIso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const rbEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const DD=s=>{const d=rbD(s);return d.toLocaleDateString('en-AU',{weekday:'short'})+' '+d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'})};
+function rbRel(s){const n=rbDays(rbToday,s);if(n===0)return 'Today';if(n===1)return 'Tomorrow';if(n===-1)return 'Yesterday';return DD(s)}
+/* crew capacity on the job day, per state (same pools as Crew capacity) */
+const CAP_POOL={NSW:117,VIC:126,QLD:37,WA:8};
+function rbCap(state,iso,need){const pool=CAP_POOL[state]||CAP_POOL.NSW;let h=0;for(const ch of state+iso)h=(h*31+ch.charCodeAt(0))%9973;
+  const d=rbD(iso),w=d.getDay(),xmas=d.getMonth()===11&&d.getDate()>=18&&d.getDate()<=23;
+  const base=(w===5||w===6?.6:w===0?.3:.38)+(xmas?.3:0)+((h%15)-7)/100;
+  const avail=pool-Math.round(pool*(.08+(h%7)/100)),booked=Math.max(0,Math.min(avail,Math.round(avail*base)));
+  const after=booked+need,used=after/avail;return{avail,booked,need,after,used,cls:after>avail||used>=.9?'red':used>=.6?'amb':'ok'}}
+function capHtml(u){const need=Math.max(0,u.need||0),c=rbCap(u.state,u.d1,need);
+  const pb=Math.min(100,Math.round(100*c.booked/c.avail)),pm=Math.max(0,Math.min(100-pb,Math.round(100*need/c.avail)));
+  const word=c.after>c.avail?'short '+(c.after-c.avail):c.avail-c.after+' spare';
+  return `<div class="rb-cap ${c.cls}" title="${u.state} on ${DD(u.d1)}: ${c.avail} crew available, ${c.booked} already booked.${need?' This update adds '+need+'.':''}">
+    <div class="l"><span>Capacity ${u.state}</span><b>${word}</b></div><div class="rb-capb"><i style="width:${pb}%"></i>${pm?`<i class="me" style="width:${pm}%"></i>`:''}</div>
+    <div class="l" style="margin:3px 0 0;color:var(--ink-3)"><span>${c.booked} booked${need?' + '+need+' this update':u.need<0?' · '+(-u.need)+' less':''}</span><span>of ${c.avail}</span></div></div>`}
+function card(u,i){const hand=u.kind==='hand';
+  const title=`${rbEsc(u.s1)} – <b>${rbEsc((HQ.fill(u.client)+' '+u.state).toUpperCase())}</b> – ${rbEsc(HQ.fill(u.job))} – IN`;
+  return `<div class="rb-c ${u.kind==='cancel'?'cancel':''}" data-id="${u.id}">
+    <div class="rb-top"><span class="rb-n">#${i+1}</span><div class="rb-t">${title}</div></div>
+    <div class="rb-from">${hand?'✎ Logged by hand':'✉ '+rbEsc(u.from)}</div>
+    <div class="rb-meta"><span class="kind k-${u.kind}">${u.kl}</span><span class="rb-mt">${rbEsc(u.ask)}</span>${u.done?'<span class="pill green">✓ Applied</span>':`<span class="rb-mt" style="background:none;border:1px solid var(--line)">${u.hon}</span>`}</div>
+    ${u.kind==='cancel'?'':capHtml(u)}
+    <div class="rb-ft"><span class="rb-jd">Job ${rbRel(u.d1)} ▶ ${u.s1}</span><span class="rb-rcv" title="${hand?'Logged':'Email received'}">${hand?'✎':'✉'} ${u.at.slice(11,16)}</span></div></div>`}
+function calendar(){const all=U,L=all.filter(u=>!RB.st||u.state===RB.st);
+  document.querySelectorAll('#stFilter button').forEach(b=>{b.classList.toggle('on',b.dataset.st===RB.st);b.querySelector('em').textContent=b.dataset.st?all.filter(u=>u.state===b.dataset.st).length:all.length});
+  document.querySelectorAll('#orderSeg button').forEach(b=>b.classList.toggle('on',b.dataset.o===RB.o));
+  const wk=[...Array(7)].map((_,i)=>{const d=rbD(RB.w);d.setDate(d.getDate()+i);return d});
+  const M=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
+  const nx=document.querySelector('#wkNav [data-w="1"]'),atEnd=rbIso(wk[6])>=rbToday;nx.style.opacity=atEnd?.3:1;nx.style.cursor=atEnd?'default':'pointer';nx.title=atEnd?'No emails in the future':'Next week';
+  document.getElementById('wkLab').textContent=wk[0].getDate()+' – '+M(wk[6]);
+  const sort=a=>a.sort((x,y)=>RB.o==='rcv'?x.at.localeCompare(y.at):(x.d1+x.s1).localeCompare(y.d1+y.s1)||x.at.localeCompare(y.at));
+  document.getElementById('cal').innerHTML=wk.map(d=>{const iso=rbIso(d),n=rbDays(rbToday,iso),c=sort(L.filter(u=>u.at.startsWith(iso)));
+    const w=d.toLocaleDateString('en-AU',{weekday:'short'})+(n===0?' · today':n===-1?' · yesterday':'');
+    return `<div class="col2"><div class="dh ${n===0?'normal today':'normal'}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${c.length} update${c.length===1?'':'s'}</span></div>
+      <div class="body">${c.map(card).join('')||'<div class="empty-day">No updates</div>'}</div></div>`}).join('')}
+document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=rbD(RB.w);d.setDate(d.getDate()+7*b.dataset.w);if(rbDays(rbToday,rbIso(d))>-6)return;RB.w=rbIso(d);calendar()});
+document.getElementById('orderSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.o=b.dataset.o;try{localStorage.setItem('upOrder',RB.o)}catch(x){}calendar()});
+document.getElementById('stFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.st=b.dataset.st;calendar()});
+function openUD(id){const u=U.find(x=>x.id===id);if(!u)return;
   document.getElementById('udH').innerHTML=`<div style="flex:1;min-width:0"><div class="row" style="gap:8px;margin-bottom:6px"><span class="kind k-${u.kind}" style="font-size:11.5px">${u.kl}</span>${u.done?'<span class="pill green">✓ Applied</span>':'<span class="pill">Not applied yet</span>'}</div><h2>${u.client} · ${u.job}</h2>
-    <div class="jobline"><span class="state ${u.state.toLowerCase()}">${u.state}</span><span>${u.hon}</span><span>·</span><span>Job on ${D.e==='Today'?'today':D.e} ${D.n} Dec</span><a class="link" href="job.html">Open job →</a></div></div><button class="x" onclick="closeUD()" title="Close">✕</button>`;
+    <div class="jobline"><span class="state ${u.state.toLowerCase()}">${u.state}</span><span>${u.hon}</span><span>·</span><span>Job ${rbDays(rbToday,u.d1)===0?'today':'on '+DD(u.d1)} ▶ ${u.s1}</span><a class="link" href="job.html">Open job →</a></div></div><button class="x" onclick="closeUD()" title="Close">✕</button>`;
   document.getElementById('udB').innerHTML=`<div class="sec-h" style="margin-top:0">${u.kind==='hand'?'How it was logged':'The email'}</div><div class="email"><div class="from">From ${u.from} · ${u.rcv} · <b>${u.subj}</b></div>${u.body}</div>
   <div class="sec-h">What changes on the job</div>
   <table class="diff"><tr><th style="width:26px"></th><th>Field</th><th>Now</th><th>Requested</th></tr>
@@ -163,10 +231,9 @@ function openUD(id){const u=U.find(x=>x.id===id);if(!u)return;const D=DAYS[u.d];
   document.body.classList.add('ud-open')}
 function closeUD(){document.body.classList.remove('ud-open')}
 function apply(id){const u=U.find(x=>x.id===id);u.done=true;
-  const c=document.querySelector(`.rq[data-id="${id}"]`);c.classList.remove('unsent');c.querySelector('.hon').outerHTML='<span class="pill green">✓ Applied</span>';
-  openUD(id)}
+  calendar();openUD(id)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(b){apply(+b.dataset.apply);return}
-  const r=e.target.closest('.rq[data-id]');if(r)openUD(+r.dataset.id)});
+  const r=e.target.closest('.rb-c[data-id]');if(r)openUD(+r.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeUD();closeLG()}});
 /* log an update by hand: step 1 find the job, step 2 the booking form prefilled with it */
 const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -189,17 +256,10 @@ window.addEventListener('message',e=>{const m=e.data||{};
   if(m.type==='hq-close'){closeLG();return}
   if(m.type!=='hq-update')return;closeLG();
   const sd=m.diffs.find(x=>x[0]==='Start');if(sd)m.s=sd[2];
-  const day=+m.d.slice(8),d=day-14;
-  const u={id:Math.max(...U.map(x=>x.id))+1,d,rk:'15 09:45',done:true,client:m.client,state:m.state,job:m.ref,hon:m.hon,kind:'hand',kl:'By hand',
-    ask:m.diffs.slice(0,2).map(x=>x[0]+' → '+x[2]).join(' · ')+(m.diffs.length>2?' +'+(m.diffs.length-2):'')+(sd?'':' · '+m.s),rcv:'Today · just now',why:'',
+  const u={id:Math.max(...U.map(x=>x.id))+1,at:'2026-12-15T09:45',d1:m.d,s1:m.s||'TBC',done:true,client:m.client,state:m.state,job:m.ref,hon:m.hon,kind:'hand',kl:'By hand',
+    ask:m.diffs.slice(0,2).map(x=>x[0]+' → '+x[2]).join(' · ')+(m.diffs.length>2?' +'+(m.diffs.length-2):''),rcv:'Today · just now',why:'',
     from:'{{me_first}} (logged by hand)',subj:'Update logged by hand',body:'Logged by hand in the booking form.',rows:m.diffs.map(x=>[x[0],x[1],x[2],'add']),impact:['warn','Saved to Asana and the Booking Team was told.']};
-  U.push(u);
-  if(d>=0&&d<DAYS.length){const body=document.querySelectorAll('.col2 .body')[d];const n=body.querySelectorAll('.rq').length;
-    const ed=body.querySelector('.empty-day');if(ed)ed.insertAdjacentHTML('beforebegin',card(u,n));else body.insertAdjacentHTML('beforeend',card(u,n));
-    const nc=body.querySelector('.rq[data-id="'+u.id+'"]');if(nc){nc.dataset.start=m.s;nc.dataset.rcvIdx=999;const sp=document.createElement('span');sp.className='stt';sp.textContent='▶ '+m.s;nc.querySelector('.rcv').after(sp)}
-    if(window.rcalRefresh)rcalRefresh();toast('✓ Update saved to '+m.hon+' · Booking Team told')}
-  else toast('✓ Update saved to '+m.hon+' (job is on '+m.d.slice(8)+' Dec, outside this week)')});
+  U.push(u);RB.w='2026-12-09';calendar();toast('✓ Update saved to '+m.hon+' · Booking Team told')});
 calendar();
-initRcal({key:'up',empty:'No updates'});
 </script>
 </body></html>

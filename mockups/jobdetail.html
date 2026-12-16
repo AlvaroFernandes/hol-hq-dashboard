@@ -168,8 +168,7 @@ tr.open td{color:var(--ink-3);font-style:italic}
 <datalist id="crewList"></datalist>
 <aside class="drawer" aria-label="Job detail"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div></aside>
 
-<template id="note"><b>Job Detail (Booking Team · Crew &amp; roster)</b>Joins the Connecteam scheduler with the dash’s Job Detail. A week calendar like Connecteam: one row per event (grouped under each client, or a flat list by event), one column per day, and a shift block on each day the job runs, coloured by its state, with the crew as circles coloured by their Connecteam answer. Clicking a shift opens the job: every day, the crew on each shift, scheduled and actual times, hours, rate and pay. All names and numbers are samples.</template>
-<script src="assets/shell.js?v=24"></script>
+<script src="assets/shell.js?v=25"></script>
 <script type="text/hq">
 const todayS='2026-12-15';
 const $=id=>document.getElementById(id);
@@ -302,7 +301,7 @@ function dayHtml(ev,d,pre){const ds=dayState(d),ok=d.crew.filter(x=>x.st!=='dec'
         </tbody></table>${pay?`<div class="dy-f"><span>Hours <b>${wk.toFixed(1)} h</b></span>${al?`<span>Meal &amp; travel <b>${money(al)}</b></span>`:''}<span>To be paid <b>${money(pay)}</b></span></div>`:''}</div>`}
 let CUR=null;
 function openJob(id,focusDay){CUR=()=>openJob(id);const ev=EV.find(e=>e.id===id),c=counts(ev),f=ev.days[0].d,l=ev.days[ev.days.length-1].d;
-  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">${esc(HQ.fill(ev.client))} · ${ev.state} · ${ev.hon}</div><h2>${esc(HQ.fill(ev.name))}</h2></div><button class="x" onclick="closeDr()">✕</button>`;
+  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">${esc(HQ.fill(ev.client))} · ${ev.state} · ${ev.hon}</div><h2>${esc(HQ.fill(ev.name))}</h2></div><a class="btn sm" href="job.html?hon=${ev.hon}" title="Open the full job page" style="flex:none;align-self:center">Job page ↗</a><button class="x" onclick="closeDr()">✕</button>`;
   const total=ev.days.reduce((a,d)=>a+d.crew.reduce((b,x)=>b+xPay(x),0),0);
   $('drB').innerHTML=`<div class="chips"><span class="chip2"><b>${ev.days.length}</b> day${ev.days.length>1?'s':''} · ${DM(f)}${f!==l?' → '+DM(l):''}</span><span class="chip2">${ev.state}</span><span class="chip2">asked <b>${c.ask}</b></span><span class="chip2">booked <b>${c.bk}</b></span><span class="chip2">confirmed <b>${c.cf}</b></span>${c.short?`<span class="chip2 r">short <b>${c.short}</b> across the job</span>`:''}${total?`<span class="chip2">to be paid <b>${money(total)}</b></span>`:''}</div>
     <div class="bk"><b>Booking</b> — ${esc(ev.venue)} · ${esc(ev.addr)}<br><b>PM</b> — ${esc(ev.pm)}<br>${ev.miss.length?`<span class="miss">⚠ <b>Still missing</b> — ${ev.miss.join(', ')}</span>`:'<span style="color:#15803d">✓ Nothing missing</span>'}
@@ -317,7 +316,7 @@ function openClient(c,focus){CUR=()=>openClient(c);const w=wkDays(),es=EV.filter
   $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">Client · week of ${DM(w[0])} – ${DM(w[6])}</div><h2>${esc(HQ.fill(c))} · all jobs</h2></div><button class="x" onclick="closeDr()">✕</button>`;
   $('drB').innerHTML=`<div class="chips"><span class="chip2"><b>${es.length}</b> job${es.length>1?'s':''}</span><span class="chip2"><b>${D.length}</b> shift day${D.length>1?'s':''}</span><span class="chip2">asked <b>${ask}</b></span><span class="chip2">booked <b>${bk}</b></span><span class="chip2">confirmed <b>${cf}</b></span>${ask>bk?`<span class="chip2 r">short <b>${ask-bk}</b></span>`:''}${pay?`<span class="chip2">hours <b>${wk.toFixed(1)} h</b></span><span class="chip2">to be paid <b>${money(pay)}</b></span>`:''}
       <button class="btn sm" style="margin-left:auto" onclick="toast('Excel of this client’s week (mockup)')">⬇ Excel</button></div>
-    ${es.map(e=>`<div class="jb"><div class="jb-h"><div><b>${esc(HQ.fill(e.name))}</b> ${pill(evState(e),e)}<div class="muted" style="font-size:12px;margin-top:2px">${e.hon} · ${e.state} · ${esc(e.venue)} · ${esc(e.addr)} · PM ${esc(e.pm)}${e.miss.length?` · <span style="color:#b45309">⚠ missing ${e.miss.join(', ')}</span>`:''}</div></div><button class="btn sm" data-job="${e.id}">Open job ›</button></div>
+    ${es.map(e=>`<div class="jb"><div class="jb-h"><div><b>${esc(HQ.fill(e.name))}</b> ${pill(evState(e),e)}<div class="muted" style="font-size:12px;margin-top:2px">${e.hon} · ${e.state} · ${esc(e.venue)} · ${esc(e.addr)} · PM ${esc(e.pm)}${e.miss.length?` · <span style="color:#b45309">⚠ missing ${e.miss.join(', ')}</span>`:''}</div></div><span style="display:flex;gap:6px;flex:none"><a class="btn sm" href="job.html?hon=${e.hon}" title="Open the full job page">Job page ↗</a><button class="btn sm" data-job="${e.id}">Open job ›</button></span></div>
       ${e.days.filter(d=>d.d>=w[0]&&d.d<=w[6]).map(d=>dayHtml(e,d,'cd'+e.id)).join('')}</div>`).join('')}`;
   $('drB').querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>openJob(+b.dataset.job));
   document.body.classList.add('dr-open');$('drB').scrollTop=0}

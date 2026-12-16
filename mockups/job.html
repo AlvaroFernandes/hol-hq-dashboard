@@ -2,48 +2,91 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Job J31185</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
-<link rel="stylesheet" href="assets/app.css?v=7"></head>
-<body data-page="jobs">
+<link rel="stylesheet" href="assets/app.css?v=7">
+<style>
+.bump-h{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;border-top:1px solid var(--line);background:#fff}
+.card-h + .bump-h{border-top:0}
+.bump-h b{font-size:13.5px} .bump-h .faint{margin-left:auto;font-size:12px}
+.bt{font-size:11px;font-weight:800;letter-spacing:.04em;border-radius:6px;padding:2px 8px}
+.bt.in{background:var(--blue-bg);color:var(--blue)} .bt.out{background:#f1ebfd;color:var(--violet)}
+.acts{display:flex;flex-direction:column;gap:0;padding-top:6px}
+.act{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2)} .act:last-child{border-bottom:0}
+.act .avatar{flex:none;font-size:10px}
+.act .t{display:flex;gap:4px;align-items:baseline;margin-bottom:1px} .act .t time{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.act .chg{margin-top:3px;font-size:11.5px;color:var(--ink-2);background:#f6f7f9;border-radius:6px;padding:3px 7px;display:inline-block}
+.wf-scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.wf{position:fixed;top:0;right:0;height:100vh;width:520px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
+body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform:none}
+.wf-h{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.wf-h .t{display:flex;align-items:center;gap:8px} .wf-h h2{font-size:17px;margin:0;display:flex;align-items:center;gap:8px}
+.wf-h h2 i{width:10px;height:10px;border-radius:50%;background:#16a34a;display:block}
+.wf-h .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink-2)}
+.wf-spot{margin-top:9px;background:#fffdf3;border:1px solid #f0d9a8;border-radius:9px;padding:8px 11px;font-size:12.5px;color:#7a4a06} .wf-spot b{color:var(--ink)}
+.wf-f{display:flex;gap:8px;margin-top:10px} .wf-f input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+.wf-f button{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:12.5px;font-weight:600;padding:6px 10px;cursor:pointer;color:var(--ink-2)} .wf-f button.on{border-color:var(--ink);color:var(--ink)}
+.wf-l{flex:1;overflow:auto}
+.av{display:grid;grid-template-columns:36px 1fr 90px auto;gap:10px;align-items:center;padding:9px 20px;border-bottom:1px solid var(--line-2)}
+.av .i{width:34px;height:34px;border-radius:9px;background:#f1f2f5;display:grid;place-items:center;font-size:12px;font-weight:750;color:var(--ink-2)}
+.av b{font-size:13.5px;display:block} .av small{font-size:11.5px;color:var(--ink-3)} .av small em{font-style:normal;color:var(--blue);font-weight:700}
+.ld{font-size:11px;color:var(--ink-3)} .ld .bar2{height:5px;border-radius:99px;background:var(--line-2);overflow:hidden;margin-bottom:3px} .ld .bar2 i{display:block;height:100%;background:#a16207}
+.ld.hi .bar2 i{background:#dc2626} .ld.lo .bar2 i{background:#16a34a}
+.av .bk{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12px;font-weight:650;padding:5px 10px;cursor:pointer}
+.av .bk.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60}
+[hidden]{display:none !important}
+.bump-h .ct{margin-left:8px} .bump-h .faint{margin-left:auto}
+.bump-h .btn.sm{white-space:nowrap}
+.ro{border:1px solid transparent;background:transparent;font:inherit;font-weight:700;font-size:13px;color:var(--ink);padding:4px 6px;border-radius:7px;cursor:pointer;margin-left:-7px}
+.ro:hover,.ro:focus{border-color:var(--line);background:#fff;outline:none}
+.dsum{display:grid;grid-template-columns:1.4fr 1.4fr 1fr 1fr;gap:1px;background:var(--line-2);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.dsum>div{background:#fafbfc;padding:9px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dsum .lab{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+.dsum b{font-size:17px;line-height:1.2} .dsum b em{font-style:normal;font-size:12px;color:var(--ink-3);font-weight:600}
+.dsum small{font-size:11.5px;color:var(--ink-2)} .dsum .chip{align-self:flex-start;margin-top:3px}
+.pick{display:flex;align-items:center;gap:8px}
+.pick input{flex:1;min-width:140px;max-width:200px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:12.5px}
+.pick input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px #e4ecff}
+.mn{position:relative;display:inline-block}
+.mn-p{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.12);padding:4px;z-index:10;min-width:140px;display:flex;flex-direction:column}
+.mn-p button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.mn-p button:hover{background:#f3f4f7} .mn-p .rm{color:var(--red)}
+body.embed .sidebar,body.embed .topbar,body.embed .crumbs,body.embed .subnav{display:none !important}
+body.embed main.page{margin:0;padding:16px 18px;max-width:none}
+body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-template-columns:1fr !important}
+</style></head>
+<body data-page="allocation">
 <main class="page">
-  <div class="crumbs"><a href="jobs.html">Jobs</a> / Booked / J31185</div>
+  <div class="crumbs"><a href="allocation.html">‹ Allocation Attention</a> / J31185</div>
   <div class="page-head">
     <div>
       <div class="row"><h1>{{brand_aurora}} 8x3 stage 2</h1><span class="state nsw">NSW</span><span class="chip amber">Booked · needs crew</span></div>
-      <p>Everything Everything (via {{client_brightside}}) · <b>J31185</b> · Thu 17 Dec, 21:00 IN · Account manager: {{staff_ella}}</p>
+      <p>Everything Everything (via {{client_brightside}}) · <b>J31185</b> · IN Thu 17 Dec, 21:00 · OUT Sun 20 Dec, 18:00 · Account manager: {{staff_ella}}</p>
     </div>
     <div class="actions">
       <button class="btn">↗ Asana</button><button class="btn">↗ Connecteam</button><button class="btn dark">Find crew</button>
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:16px"><div class="card-b">
-    <div class="steps">
-      <div class="step done"><span class="b">✓</span>Requested</div>
-      <div class="step done"><span class="b">✓</span>Booked</div>
-      <div class="step now"><span class="b">3</span>Crewed</div>
-      <div class="step"><span class="b">4</span>On site</div>
-      <div class="step"><span class="b">5</span>Hours approved</div>
-      <div class="step"><span class="b">6</span>Invoiced</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>Brief for crew</h2><span class="right chip amber">incomplete</span></div>
+    <div class="card-b grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div><span class="label">Address</span><div>ICC Sydney, 14 Darling Dr, Sydney NSW 2000</div></div>
+      <div><span class="label">Meeting point</span><div style="color:var(--red)">Missing: <a href="#" style="text-decoration:underline">add</a></div></div>
+      <div><span class="label">Supervisor on site</span><div>Client PM, mobile on file</div></div>
+      <div><span class="label">Induction / PPE</span><div>Steel caps, hi-vis, white card</div></div>
+      <div style="grid-column:1/-1"><span class="label">Notes</span><div class="muted">Stage 2 build of 8×3 stand. Load in via dock 4. Parking not provided.</div></div>
     </div>
-  </div></div>
-
-  <div class="alert amber">⚠ <span><b>2 things block this job:</b> no meeting point for the crew, and the job isn't in Connecteam yet.</span><button class="btn sm">Fix both</button></div>
-
-  <div class="ptabs">
-    <a class="on" href="#">Overview</a><a href="#">Crew <span class="count">1/3</span></a><a href="#">Hours</a><a href="#">Emails <span class="count">4</span></a><a href="#">Documents <span class="count">2</span></a><a href="#">Quote &amp; invoice</a><a href="#">History</a>
   </div>
 
   <div class="grid g-main">
     <div class="stack">
       <div class="card">
-        <div class="card-h"><h2>Shifts &amp; crew</h2><span class="right"><button class="btn sm">＋ Add shift</button></span></div>
-        <table>
-          <thead><tr><th>Role</th><th>Shift</th><th>Crew</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><b>Project Manager</b></td><td class="num">Thu 17 · 21:00–05:00</td><td><div class="row"><span class="avatar sm" style="background:var(--blue)">RS</span>{{staff_noah}}</div></td><td><span class="chip green">✓ Confirmed</span></td><td class="r"><button class="btn sm ghost">⋯</button></td></tr>
-            <tr><td><b>Custom Builder</b></td><td class="num">Thu 17 · 21:00–05:00</td><td><span class="chip red">Open</span></td><td><span class="faint">asked 3 · 0 replied</span></td><td class="r"><button class="btn sm">Assign</button></td></tr>
-            <tr><td><b>Custom Builder</b></td><td class="num">Thu 17 · 21:00–05:00</td><td><span class="chip red">Open</span></td><td><span class="faint">not asked yet</span></td><td class="r"><button class="btn sm">Assign</button></td></tr>
-          </tbody>
+        <div class="card-h"><h2>Shifts &amp; crew</h2><span class="right faint" style="font-size:12px">bump in + bump out · 2 of 5 confirmed</span></div>
+        <div class="bump-h"><span class="bt in">IN</span><b>Bump in · Thu 17 Dec · 21:00–05:00</b><span class="faint">1 of 3 confirmed</span><span class="ct" id="ct-in"></span><button class="btn sm" data-ct="draft:in">✎ Draft in Connecteam</button><button class="btn sm dark" data-ct="pub:in">🚀 Publish in Connecteam</button></div>
+        <div class="dsum" id="sum-in"></div>
+        <table class="sh-t">
+          <thead><tr><th>Shift</th><th>Role</th><th>Crew</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tb-in"></tbody>
         </table>
         <div class="card-b" style="border-top:1px solid var(--line);background:#fafbfc">
           <div class="label">Suggested crew: free Thursday night, Custom Builder, NSW</div>
@@ -52,50 +95,117 @@
             <button class="btn sm" style="margin-left:auto">Ask all 3 in Connecteam</button>
           </div>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="card-h"><h2>Brief for crew</h2><span class="right chip amber">incomplete</span></div>
-        <div class="card-b grid g2">
-          <div><span class="label">Address</span><div>ICC Sydney, 14 Darling Dr, Sydney NSW 2000</div></div>
-          <div><span class="label">Meeting point</span><div style="color:var(--red)">Missing: <a href="#" style="text-decoration:underline">add</a></div></div>
-          <div><span class="label">Supervisor on site</span><div>Client PM, mobile on file</div></div>
-          <div><span class="label">Induction / PPE</span><div>Steel caps, hi-vis, white card</div></div>
-          <div style="grid-column:1/-1"><span class="label">Notes</span><div class="muted">Stage 2 build of 8×3 stand. Load in via dock 4. Parking not provided.</div></div>
+        <div class="bump-h"><span class="bt out">OUT</span><b>Bump out · Sun 20 Dec · 18:00–23:00</b><span class="faint">1 of 2 confirmed</span><span class="ct" id="ct-out"></span><button class="btn sm" data-ct="draft:out">✎ Draft in Connecteam</button><button class="btn sm dark" data-ct="pub:out">🚀 Publish in Connecteam</button></div>
+        <div class="dsum" id="sum-out"></div>
+        <table class="sh-t">
+          <thead><tr><th>Shift</th><th>Role</th><th>Crew</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tb-out"></tbody>
+        </table>
+        <div class="card-b" style="border-top:1px solid var(--line);background:#fafbfc">
+          <div class="row"><span class="muted" style="font-size:12.5px">Same crew as the bump in? </span><button class="btn sm">Copy bump-in crew</button>
+            <button class="btn sm" style="margin-left:auto">＋ Add shift</button></div>
         </div>
       </div>
+
     </div>
 
     <div class="stack">
       <div class="card">
-        <div class="card-h"><h2>Connected systems</h2></div>
-        <div class="list">
-          <div><div class="grow"><div class="title">Asana</div><div class="sub">Task synced · 2 min ago</div></div><span class="chip green">✓</span></div>
-          <div><div class="grow"><div class="title">Connecteam</div><div class="sub">Shift not created</div></div><button class="btn sm">Push</button></div>
-          <div><div class="grow"><div class="title">Crew chat group</div><div class="sub">Not created yet</div></div><span class="chip">auto · Wed 15:00</span></div>
-          <div><div class="grow"><div class="title">Xero invoice</div><div class="sub">After hours are approved</div></div><span class="chip">—</span></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Money</h2><span class="right faint" style="font-size:12px">estimate</span></div>
-        <div class="card-b">
-          <div class="row" style="justify-content:space-between"><span class="muted">Charge</span><b class="num">$2,184</b></div>
-          <div class="row" style="justify-content:space-between"><span class="muted">Crew cost</span><b class="num">$1,512</b></div>
-          <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><span>Margin</span><b class="num" style="color:var(--green)">$672 · 31%</b></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Activity</h2></div>
-        <div class="card-b tl" style="font-size:12.5px">
-          <div class="r"><time>Today 08:12</time>Asked 3 crew for Custom Builder. No replies yet</div>
-          <div class="g"><time>Mon 14:40</time>{{staff_noah}} confirmed as PM</div>
-          <div class="b"><time>Mon 11:05</time>{{staff_ella_first}} booked the job from client email</div>
-          <div class="b"><time>Mon 10:52</time>Email: “J31185 – stage 2 crew request”</div>
+        <div class="card-h"><h2>Activity</h2><span class="right faint" style="font-size:12px">every change · who did it</span></div>
+        <div class="card-b acts" style="font-size:12.5px">
+          <div class="act"><span class="avatar sm" style="background:#0ea5e9">BR</span><div class="grow"><div class="t"><b>Bianca Reis</b> <span class="faint">· Booking Team</span><time>Today 09:20</time></div><div>Asked 3 crew for the bump-in Custom Builder spots</div><div class="chg">Asked: 0 → 3 · no replies yet</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:var(--orange)">EL</span><div class="grow"><div class="t"><b>{{staff_ella_first}}</b> <span class="faint">· Account Manager</span><time>Today 08:40</time></div><div>Added 2× Labour to the bump in (client email)</div><div class="chg">Crew: 2× Custom Builder · 1× PM → + 2× Labour</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:#94a3b8">⚙</span><div class="grow"><div class="t"><b>System</b> <span class="faint">· Asana sync</span><time>Today 08:12</time></div><div>Task updated in Asana</div><div class="chg">Tags: + needs crew</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:#0ea5e9">BR</span><div class="grow"><div class="t"><b>Bianca Reis</b> <span class="faint">· Booking Team</span><time>Mon 16:05</time></div><div>Bruno T. booked on the bump out</div><div class="chg">Labour (Sun 20): Open → Bruno T. · waiting reply</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:#16a34a">TN</span><div class="grow"><div class="t"><b>Tiago Nunes</b> <span class="faint">· Booking Team</span><time>Mon 15:30</time></div><div>Marina D. confirmed for the bump out</div><div class="chg">Custom Builder (Sun 20): Waiting → Confirmed</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:var(--blue)">RS</span><div class="grow"><div class="t"><b>{{staff_noah}}</b> <span class="faint">· Crew</span><time>Mon 14:40</time></div><div>Confirmed as Project Manager</div><div class="chg">PM (Thu 17): Asked → Confirmed</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:var(--orange)">EL</span><div class="grow"><div class="t"><b>{{staff_ella_first}}</b> <span class="faint">· Account Manager</span><time>Mon 12:10</time></div><div>Bump out added</div><div class="chg">Shift: — → Sun 20 Dec · 18:00–23:00</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:var(--orange)">EL</span><div class="grow"><div class="t"><b>{{staff_ella_first}}</b> <span class="faint">· Account Manager</span><time>Mon 11:20</time></div><div>Changed the start time</div><div class="chg">Start: 20:00 → 21:00</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:var(--orange)">EL</span><div class="grow"><div class="t"><b>{{staff_ella_first}}</b> <span class="faint">· Account Manager</span><time>Mon 11:05</time></div><div>Booked the job from the client email</div><div class="chg">Status: Request → Booked · HON created</div></div></div>
+          <div class="act"><span class="avatar sm" style="background:#94a3b8">✉</span><div class="grow"><div class="t"><b>Client email</b> <span class="faint">· jason.lee@client.example</span><time>Mon 10:52</time></div><div>Email received: “J31185 – stage 2 crew request”</div></div></div>
         </div>
       </div>
     </div>
   </div>
 </main>
-<template id="note"><b>Job page (replaces Job Detail, Documents, Quotes, Email ⇄ Asana)</b>Everything about one job on one page. The progress bar shows the stage, the amber strip says what's blocking it, and the right column shows sync status for Asana, Connecteam and Xero.<ul><li>“Suggested crew” is a feature we could add later</li></ul></template>
-<script src="assets/shell.js?v=24"></script>
+<div class="wf-scrim" id="wfScrim"></div>
+<aside class="wf" aria-label="Who's free">
+  <div class="wf-h"><div class="t"><h2><i></i><span id="avT">Available</span></h2><button class="x" id="wfX" title="Close">✕</button></div>
+    <div class="wf-spot" id="wfSpot"></div>
+    <div class="wf-f"><input id="q" placeholder="Search worker"><button id="fHrs">⚖ Needs hours first</button></div></div>
+  <div class="wf-l" id="avail"></div>
+</aside>
+<script src="assets/shell.js?v=25"></script>
+<script type="text/hq">
+if(new URLSearchParams(location.search).has('embed'))document.body.classList.add('embed');
+/* people free on the shift day (made up): name, jobs worked in the state, hours this month, last worked */
+const P=[['Lucas Moura',92,171,'11 Dec'],['Joana Pereira',88,140,'13 Dec'],['Tom Walsh',85,161,'11 Dec'],['Julia Alves',77,175,'10 Dec'],['Diego Ramos',64,133,'01 Dec'],
+ ['Camila Freitas',61,125,'13 Dec'],['Pedro Santos',58,147,'11 Dec'],['Sofia Lima',57,144,'13 Dec'],['Gabriel Barros',50,90,'06 Dec'],['Laura Mendes',48,203,'11 Dec'],
+ ['Felipe Costa',41,39,'02 Dec'],['Mateus Cardoso',27,48,'05 Dec'],['Carolina Nunes',15,22,'28 Nov']].map((r,i)=>({id:i,name:r[0],n:r[1],h:r[2],last:r[3]}));
+const $=id=>document.getElementById(id);
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+/* the shifts: bump in and bump out */
+const SH={in:[{role:'Project Manager',day:'Thu 17',time:'21:00–05:00',p:'{{staff_noah}}',c:'var(--blue)',st:'ok'},
+               {role:'Custom Builder',day:'Thu 17',time:'21:00–05:00',p:null,note:'asked 3 · 0 replied'},
+               {role:'Custom Builder',day:'Thu 17',time:'21:00–05:00',p:null,note:'not asked yet'}],
+          out:[{role:'Custom Builder',day:'Sun 20',time:'18:00–23:00',p:'Marina D.',c:'var(--violet)',st:'ok'},
+               {role:'Labour',day:'Sun 20',time:'18:00–23:00',p:'Bruno T.',c:'var(--amber)',st:'wait'}]};
+const F={k:null,i:null,mode:'book',q:'',hrs:false,menu:null};
+const ROLES=['Labour','Labour Experienced','Custom Builder','Custom Builder Experienced','Installer','Team Leader','Supervisor','Project Manager','Forklift Driver'];
+/* what the client asked for, per day */
+const REQ={in:{'Project Manager':1,'Custom Builder':2},out:{'Custom Builder':1,'Labour':1}};
+const cnt=L=>{const o={};L.forEach(r=>o[r]=(o[r]||0)+1);return o};
+const fmt=o=>Object.entries(o).map(([r,n])=>`${n}× ${r}`).join(' · ')||'—';
+function sumHtml(k){const L=SH[k],req=REQ[k],nReq=Object.values(req).reduce((a,b)=>a+b,0),bk=L.filter(x=>x.p),ok=bk.filter(x=>x.st==='ok'),wait=bk.length-ok.length,open=L.length-bk.length;
+  const st=open?`<span class="chip red">○ Short ${open}</span>`:wait?`<span class="chip amber">⏳ Waiting ${wait} to confirm</span>`:`<span class="chip green">✓ Ready · all confirmed</span>`;
+  const srt=o=>fmt(Object.fromEntries(Object.entries(o).sort())),diff=srt(cnt(L.map(x=>x.role)))!==srt(req);
+  return `<div><span class="lab">Requested</span><b>${nReq}</b><small>${fmt(req)}</small></div>
+    <div><span class="lab">Booked</span><b>${bk.length}<em> / ${L.length}</em></b><small>${bk.length?fmt(cnt(bk.map(x=>x.role))):'nobody yet'}${diff?' · <span style="color:var(--amber)">positions differ from the request</span>':''}</small></div>
+    <div><span class="lab">Confirmed</span><b>${ok.length}<em> / ${L.length}</em></b><small>${wait?wait+' waiting reply':''}${wait&&open?' · ':''}${open?open+' open':''}${!wait&&!open?'everyone confirmed':''}</small></div>
+    <div><span class="lab">Status</span>${st}</div>`}
+const taken=()=>new Set([...SH.in,...SH.out].map(x=>x.p).filter(Boolean));
+const free=()=>P.filter(p=>!taken().has(p.name));
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function rowHtml(k,x,i){const id=k+':'+i;
+  const crew=x.p?`<div class="row"><span class="avatar sm" style="background:${x.c||'#0d9488'}">${ini(x.p)}</span>${x.p}</div>`
+    :`<div class="pick"><span class="chip red">Open</span><input list="freeList" data-pick="${id}" placeholder="🔍 Type a name…"></div>`;
+  const st=x.p?(x.st==='ok'?'<span class="chip green">✓ Confirmed</span>':'<span class="chip amber">Waiting reply</span>'):`<span class="faint">${x.note||'not asked yet'}</span>`;
+  const act=x.p?`<div class="mn"><button class="btn sm ghost" data-menu="${id}">⋯</button>${F.menu===id?`<div class="mn-p"><button data-rep="${id}">⇄ Replace</button><button data-rem="${id}" class="rm">✕ Remove</button></div>`:''}</div>`
+    :`<button class="btn sm" data-wf="${id}">👥 Who’s free</button>`;
+  return `<tr><td class="num">${x.day} · ${x.time}</td><td><select class="ro" data-ro="${id}" title="Change the position">${ROLES.map(r=>`<option ${r===x.role?'selected':''}>${r}</option>`).join('')}</select></td><td>${crew}</td><td>${st}</td><td class="r">${act}</td></tr>`}
+function renderShifts(){['in','out'].forEach(k=>{$('tb-'+k).innerHTML=SH[k].map((x,i)=>rowHtml(k,x,i)).join('');$('sum-'+k).innerHTML=sumHtml(k);
+    const L=SH[k],okN=L.filter(x=>x.p&&x.st==='ok').length;document.querySelector(`.bt.${k}`).parentNode.querySelector('.faint').textContent=`${okN} of ${L.length} confirmed`});
+  const all=[...SH.in,...SH.out];document.querySelector('.card-h .right.faint').textContent=`bump in + bump out · ${all.filter(x=>x.p&&x.st==='ok').length} of ${all.length} confirmed`;
+  $('freeList').innerHTML=free().map(p=>`<option value="${p.name}">`).join('')}
+function book(k,i,name){const x=SH[k][i],old=x.p;x.p=name;x.st='wait';x.c='#0d9488';F.menu=null;renderShifts();
+  toast(old?`${old} replaced by ${name} · waiting for their OK`:`${name} booked · waiting for their OK in Connecteam`)}
+function list(){const x=SH[F.k][F.i];
+  $('wfSpot').innerHTML=`${F.mode==='rep'?`Replacing <b>${x.p}</b> on `:'For '}<b>${x.role} · ${x.day} · ${x.time}</b> · NSW · free that day and has worked as ${x.role}`;
+  let L=free().filter(p=>!F.q||p.name.toLowerCase().includes(F.q));L.sort((a,b)=>F.hrs?a.h-b.h:b.n-a.n);
+  $('avT').textContent=`Available (${L.length})`;$('fHrs').classList.toggle('on',F.hrs);
+  $('avail').innerHTML=L.map(p=>`<div class="av"><span class="i">${ini(p.name)}</span><div><b>${p.name}</b><small><em>NSW×${p.n}</em> · last ${p.last}</small></div>
+    <div class="ld ${p.h>200?'hi':p.h<60?'lo':''}"><div class="bar2"><i style="width:${Math.min(100,Math.round(p.h/220*100))}%"></i></div>${p.h}h load</div>
+    <div style="display:flex;gap:6px"><button class="bk go" data-book="${p.id}">${F.mode==='rep'?'⇄ Swap in':'＋ Book'}</button></div></div>`).join('')||'<div class="faint" style="padding:24px;text-align:center">Nobody free for this search.</div>'}
+function openWF(id,mode){[F.k,F.i]=id.split(':');F.i=+F.i;F.mode=mode;F.q='';F.menu=null;$('q').value='';renderShifts();list();$('avail').scrollTop=0;document.body.classList.add('wf-open')}
+function closeWF(){document.body.classList.remove('wf-open')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wf],[data-book],[data-menu],[data-rep],[data-rem]');
+  if(!t){if(F.menu&&!e.target.closest('.mn')){F.menu=null;renderShifts()}return}
+  if(t.dataset.wf){openWF(t.dataset.wf,'book');return}
+  if(t.dataset.book){book(F.k,F.i,P[+t.dataset.book].name);closeWF();return}
+  if(t.dataset.menu){F.menu=F.menu===t.dataset.menu?null:t.dataset.menu;renderShifts();return}
+  if(t.dataset.rep){openWF(t.dataset.rep,'rep');return}
+  if(t.dataset.rem){const [k,i]=t.dataset.rem.split(':'),x=SH[k][+i],n=x.p;x.p=null;x.st=null;x.note='removed · spot open again';F.menu=null;renderShifts();toast(n+' removed from '+x.day+' · spot is open again')}});
+document.addEventListener('change',e=>{const r=e.target.closest('[data-ro]');if(r){const [k,i]=r.dataset.ro.split(':'),x=SH[k][+i],old=x.role;x.role=r.value;renderShifts();toast(`${x.day}: ${old} → ${x.role}${x.p?' · '+x.p+' will be asked to confirm':''}`);return}
+  const t=e.target.closest('[data-pick]');if(!t)return;const p=free().find(p=>p.name.toLowerCase()===t.value.trim().toLowerCase());
+  if(!p){toast('No free person called “'+t.value+'”');return}const [k,i]=t.dataset.pick.split(':');book(k,+i,p.name)});
+document.body.insertAdjacentHTML('beforeend','<datalist id="freeList"></datalist>');
+const CT={in:'',out:''};
+function renderCT(){['in','out'].forEach(k=>{$('ct-'+k).innerHTML=CT[k]==='pub'?'<span class="chip green">✓ Published in Connecteam</span>':CT[k]==='draft'?'<span class="chip amber">✎ Draft in Connecteam</span>':'<span class="chip">Not in Connecteam</span>';
+  document.querySelector(`[data-ct="draft:${k}"]`).hidden=CT[k]!=='';document.querySelector(`[data-ct="pub:${k}"]`).hidden=CT[k]==='pub'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;const [a,k]=b.dataset.ct.split(':'),L=SH[k],lbl=k==='in'?'Bump in':'Bump out';
+  CT[k]=a;renderCT();toast(a==='pub'?`${lbl} published in Connecteam · ${L.filter(x=>x.p).length} crew notified, ${L.filter(x=>!x.p).length} open spot${L.filter(x=>!x.p).length===1?'':'s'} shown to crew`:`${lbl} saved as a draft in Connecteam · crew not notified yet`)});
+renderShifts();renderCT();
+$('wfX').onclick=closeWF;$('wfScrim').onclick=closeWF;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWF()});
+$('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();list()});$('fHrs').onclick=()=>{F.hrs=!F.hrs;list()};
+</script>
 </body></html>

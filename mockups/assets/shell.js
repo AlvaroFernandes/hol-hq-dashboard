@@ -109,12 +109,4 @@
     main.prepend(sub);
   }
 
-  const tpl = document.getElementById('note');
-  if (tpl) {
-    const n = document.createElement('div');
-    n.className = 'note';
-    n.innerHTML = `<span class="x" title="Hide">✕</span>` + tpl.innerHTML;
-    n.querySelector('.x').onclick = () => n.remove();
-    document.body.appendChild(n);
-  }
 })();

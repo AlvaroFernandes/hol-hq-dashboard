@@ -320,7 +320,6 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
     <div class="rcal" id="rb"></div>
   </div>
 </main>
-<template id="note"><b>Requests (Account Manager · Email)</b>New requests that came in by email and are not sent to the Booking Team yet, on the day the email arrived (the last column is today). Inside each day, order by when the email arrived or by job day and start time. Bookings typed in by hand and saved with Save draft show as orange drafts. Click a card to open the booking form; once sent it moves to the Booking Team board.</template>
 
 <div class="scrim" onclick="closeNB()"></div>
 <aside class="drawer" aria-label="New booking">
@@ -1043,5 +1042,5 @@ if(location.hash.startsWith('#quote=')){try{const qd=JSON.parse(sessionStorage.g
   document.getElementById('fromReq').textContent='$ Filled from accepted quote '+qd.no+'. Check the fields, add the crew, PM, contact and meeting point, then send to the Booking Team.';}}catch(e){}}
 if(location.hash.startsWith('#edit='))openEdit(decodeURIComponent(location.hash.slice(6)));
 </script>
-<script src="assets/shell.js?v=24"></script>
+<script src="assets/shell.js?v=25"></script>
 </body></html>
