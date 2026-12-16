@@ -75,7 +75,7 @@ tr.skip td{opacity:.55}
 .tb input{width:15px;height:15px;margin:0}
 .shn{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)}
 .shn input{border:1px solid var(--line);background:#f3f4f7;border-radius:99px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:650;width:220px}
-.chk{margin-left:auto;display:flex;gap:6px} .chk span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px} .chk .ok{background:#e6f4ea;color:#15803d} .chk .no{background:#fde2e2;color:#b91c1c} .chk .uk{background:var(--line-2);color:var(--ink-3)}
+.chk{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap} .chk span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px} .chk .ok{background:#e6f4ea;color:#15803d} .chk .no{background:#fde2e2;color:#b91c1c} .chk .uk{background:var(--line-2);color:var(--ink-3)}
 .asn{display:flex;gap:6px;flex-wrap:wrap} .asn span,.asn button{font:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;border:0}
 .asn .w{background:#fbefd5;color:#9a5b0b} .asn .g{background:var(--line-2);color:var(--ink-2)} .asn .ok{background:#e6f4ea;color:#15803d} .asn button{background:#eef1f6;color:var(--ink-2);cursor:pointer;border:1px solid var(--line)}
 .cr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2)}
@@ -150,7 +150,7 @@ const J=[
    crew:[['Julia Alves','Project Manager','c','0400 111 215'],['Carolina Duarte','Custom Builder','c','0400 111 216'],['Leonardo Martins','Custom Builder','c','0400 111 217']]},
  {d:'2026-12-17',st:'NSW',t:'07:00',e:'15:00',client:'{{client_northwind}}',job:'Pop-up install – Martin Place',ty:'Expo',venue:'Martin Place',addr:'Martin Place, Sydney NSW 2000',hon:'HON-24835',ask:4,asana:true,chk:['ok','ok','ok'],
    crew:[['Beatriz Santos','Labour','c','0400 111 218'],['Gustavo Araujo','Labour','u','0400 111 219'],['Natalia Carvalho','Labour','c','0400 111 220']]}
-].map((j,i)=>({...j,id:i+1,client:HQ.fill(j.client),job:HQ.fill(j.job),ev:j.ev?HQ.fill(j.ev):'',grp:!!j.grp,sent:!!j.sent,skip:false,owner:'',tick:false,shared:!!j.shared,allc:false,
+].map((j,i)=>({...j,ct:!!j.hon,early:!!j.hon&&![4,7].includes(i+1),id:i+1,client:HQ.fill(j.client),job:HQ.fill(j.job),ev:j.ev?HQ.fill(j.ev):'',grp:!!j.grp,sent:!!j.sent,skip:false,owner:'',tick:false,shared:!!j.shared,allc:false,
   cm:(j.cm||[]).map(c=>[HQ.fill(c[0]),c[1],c[2]]),shn:`${j.t} ${j.crew[0][1]}`}));
 
 const F={ts:0,d:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
@@ -214,7 +214,7 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         <button class="tb" data-t="Shift invites sent in Connecteam (mockup)">📨 Send invites</button>
         <button class="tb" data-t="Timesheet copied (mockup)">🧾 Copy timesheet</button>
         ${j.tsSent?`<span class="tb on">✓ Timesheet sent · ${esc(j.tsSent)}</span>`:`<button class="tb" data-ts="${j.id}" title="Sends to the Team Leader, Supervisor or PM if the job has one; otherwise to the chat group">🧾 Send timesheet</button>`}
-        <span class="chk">${CK.map((k,i)=>`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
+        <span class="chk"><span class="${j.grp?'ok':'no'}" title="Chat group in Connecteam">${j.grp?'✓':'✗'} chat group</span><span class="${j.ct?'ok':'no'}" title="Job created in Connecteam">${j.ct?'✓':'✗'} job in CT</span><span class="${j.ct?(j.early?'ok':'no'):'uk'}" title="Shift in Connecteam starts 15 minutes before the job">${j.ct?(j.early?'✓':'✗'):'◌'} 15 min early</span>${CK.map((k,i)=>k==='shift notes'?'':`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
       </div>
       ${F.ts===j.id?tsPanel(j):''}
       <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
