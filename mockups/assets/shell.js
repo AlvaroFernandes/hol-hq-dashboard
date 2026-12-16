@@ -44,7 +44,8 @@
       { id: 'today', label: 'Today', href: 'today.html', count: 5, group: 'Today' },
       { id: 'jobdetail', label: 'Job Detail', href: 'jobdetail.html', group: 'Crew & roster' },
       { id: 'allocation', label: 'Allocation', href: 'allocation.html', group: 'Crew & roster' },
-      { id: 'btcapacity', label: 'Crew capacity', href: 'bt-capacity.html', group: 'Crew & roster' } ]},
+      { id: 'btcapacity', label: 'Crew capacity', href: 'bt-capacity.html', group: 'Crew & roster' },
+      { id: 'crewlist', label: 'Crew list', href: 'crew-list.html', group: 'Crew & roster' } ]},
     { id: 'accounts', label: 'Accounts', icon: 'dollar', pages: [
       { id: 'money', label: 'Timesheets & pay', href: 'money.html', count: 7 },
       { id: 'invoices', label: 'Invoicing', href: 'invoices.html', count: 9 } ]},

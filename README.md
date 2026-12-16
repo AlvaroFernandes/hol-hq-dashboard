@@ -16,7 +16,7 @@ The mockups follow the layout guide (navy sidebar, team areas): the sidebar keep
 |---|---|
 | Home | Overview (`index.html`, built from the layout guide) |
 | Account Manager | **Email:** Inbox · Requests (`jobs.html`, week calendar of new requests + New booking form) · Updates (`updates.html`, same calendar, changes to jobs already created) — **Missing info** (`missing.html`) — **Calendar check** (`checks.html`, every job by day & state with all its checks) — **Audit** (`audit.html`, Claude cloud agent audit at 7am and 12pm + follow-up chat) — **Quotes** (`quotes.html`, build, send and follow up quotes; accepted → booking) · **Documents** (`docs.html`, Subcontractor Statements & SWMS) — **Crew capacity** (`capacity.html`) — **Clients & rates** |
-| Booking Team | Board · **Calendar check** (`bt-checks.html`, same as the AM one) · Today · Crew & roster |
+| Booking Team | Board · **Calendar check** (`bt-checks.html`, same as the AM one) · Today · Crew & roster (Job Detail · Allocation · Crew capacity · **Crew list** `crew-list.html`, everyone in Connecteam + Update crew list button) |
 | Accounts | Timesheets & pay · Invoicing |
 | Insights | Insights |
 | Admin | Settings |
