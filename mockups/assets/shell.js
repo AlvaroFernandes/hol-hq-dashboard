@@ -17,6 +17,7 @@
     refresh: I('<path d="M20 12a8 8 0 11-2.3-5.7L20 8"/><path d="M20 3v5h-5"/>'),
     chat: I('<path d="M4 5h16v11H8l-4 4z"/>'),
     audit: I('<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'),
+    cal: I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
     bell: I('<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>'),
   };
 
@@ -24,6 +25,8 @@
   const AREAS = [
     { id: 'home', label: 'Home', icon: 'home', pages: [
       { id: 'home', label: 'Overview', href: 'index.html' } ]},
+    { id: 'hocal', label: 'HO Calendar', icon: 'cal', href: 'calendar.html', pages: [
+      { id: 'hocal', label: 'HO Calendar', href: 'calendar.html' } ]},
     { id: 'am', label: 'Account Manager', icon: 'mail', href: 'checks.html', pages: [
       { id: 'checks', label: 'Calendar check', href: 'checks.html', group: 'Calendar check' },
       { id: 'audit', label: 'Audit', href: 'audit.html', group: 'Audit' },
@@ -90,6 +93,7 @@
         <div class="spacer"></div>
         <span class="live">Live · 09:45 · Tue 15 Dec</span>
         <button class="btn">${ICON.refresh.replace('<svg', '<svg width="15" height="15"')} Refresh</button>
+        <div class="iconbtn" id="themeBtn" title="Dark / light mode"></div>
         <div class="iconbtn" title="Messages">${ICON.chat}<span class="dot blue">7</span></div>
         <div class="iconbtn" title="Notifications">${ICON.bell}<span class="dot">28</span></div>
       </header>
@@ -109,4 +113,43 @@
     main.prepend(sub);
   }
 
+})();
+
+/* ---- dark / light mode: CSS variables + a colour map for the colours written straight into the pages ---- */
+(function(){
+  const KEY='hq-theme';
+  const get=()=>{try{return localStorage.getItem(KEY)||'light'}catch(e){return 'light'}};
+  const ORIG=new Map();            // rule/element style -> original cssText, to switch back
+  const rgb2hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;
+    if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return [h,s,l]};
+  const hsl2rgb=(h,s,l)=>{if(!s)return [l,l,l].map(v=>Math.round(v*255));const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+    const f=t=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return [f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(v*255))};
+  function mapColour(kind,r,g,b){let [h,s,l]=rgb2hsl(r,g,b);
+    if(kind==='bg'){ if(l<.3)return null;                     // already dark (toasts, dark buttons)
+      if(l>.86){ l=.115+(1-l)*.55; s=Math.min(s,.5)*.55; }    // white / pastel surfaces -> dark surfaces, keep a hint of the tint
+      else if(s<.15){ l=.16+(1-l)*.25; } else return null; }   // grey mid tones; keep saturated fills (bars, dots, buttons)
+    else if(kind==='fg'){ if(l>.85)return null;                // white text stays
+      if(s<.25){ l=1-l*.85; } else { l=Math.max(l,.66); s=Math.min(1,s*1.05); } }
+    else { if(l<.5&&s>.25)return null; if(l>.7){ l=.17+(1-l)*.55; s=s*.5; } else if(s<.2) l=.3; else return null; }
+    const [R,G,B]=hsl2rgb(h,s,l);return `rgb(${R}, ${G}, ${B})`}
+  const kindOf=p=>/^background|^box-shadow/.test(p)?'bg':/^border|^outline/.test(p)?'bd':(p==='color'||p==='fill'||p==='stroke'||p==='caret-color'||p==='text-decoration-color')?'fg':null;
+  function darkenStyle(st){if(!st||!st.length)return;if(!ORIG.has(st))ORIG.set(st,st.cssText);
+    if(/background(-color)?:\s*var\(--ink\)/.test(st.cssText)&&/(^|;)\s*color:\s*(rgb\(255, 255, 255\)|rgb\(233, 236, 242\))/.test(st.cssText))st.setProperty('color','var(--bg)');   // dark chips/buttons become light, so their text goes dark
+    for(let i=0;i<st.length;i++){const p=st[i],k=kindOf(p);if(!k||p==='box-shadow')continue;const v=st.getPropertyValue(p);if(!v||v.includes('var('))continue;
+      const nv=v.replace(/rgba?\((\d+),\s*(\d+),\s*(\d+)(,\s*[\d.]+)?\)/g,(m,r,g,b,a)=>{if(a&&parseFloat(a.slice(1))<.5)return m;const c=mapColour(k,+r,+g,+b);return c?(a?c.replace('rgb','rgba').replace(')',a+')'):c):m});
+      if(nv!==v)st.setProperty(p,nv,st.getPropertyPriority(p))}}
+  function walkRules(rules){for(const r of rules){if(r.style)darkenStyle(r.style);if(r.cssRules)walkRules(r.cssRules)}}
+  function applyDark(){for(const sh of document.styleSheets){try{walkRules(sh.cssRules)}catch(e){}}
+    document.querySelectorAll('[style]').forEach(el=>darkenStyle(el.style))}
+  function restore(){ORIG.forEach((t,st)=>{st.cssText=t});ORIG.clear()}
+  let mo=null;
+  function set(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(KEY,t)}catch(e){}
+    const b=document.getElementById('themeBtn');if(b){b.innerHTML=t==='dark'?'☀︎':'☾';b.title=t==='dark'?'Switch to light mode':'Switch to dark mode'}
+    if(t==='dark'){applyDark();if(!mo){mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes'){if(!ORIG.has(m.target.style))darkenStyle(m.target.style)}else m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.hasAttribute('style'))darkenStyle(n.style);n.querySelectorAll&&n.querySelectorAll('[style]').forEach(el=>darkenStyle(el.style));if(n.tagName==='STYLE')applyDark()})}});
+        mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['style']})}}
+    else{if(mo){mo.disconnect();mo=null}restore()}}
+  function boot(){const b=document.getElementById('themeBtn');if(b){b.style.fontSize='17px';b.onclick=()=>set(document.documentElement.dataset.theme==='dark'?'light':'dark')}set(get())}
+  document.documentElement.dataset.theme=get();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,0));else setTimeout(boot,0);
+  window.addEventListener('storage',e=>{if(e.key===KEY)set(get())});   // keep tabs and embedded pages in step
 })();
