@@ -62,7 +62,7 @@
     $('wkT').textContent=`📅 The week — ${fmt(a)} to ${fmt(b)}`;
     const S=['NSW','VIC','QLD','Other'],on=S.filter(x=>HQST.ok(st,x)),V=on.map(x=>vals(x,off)),sum=k=>V.reduce((t,v)=>t+v[k],0);
     const wh=Math.round(sum('sh')*sum('clk')/Math.max(1,sum('sl')));
-    $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · all states · ${sum('jd')} job-days</div></div>
+    $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${sum('jd')} job-days</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Scheduled hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
       <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Worked hours</div><div class="k-val num">${wh}h</div><div class="k-sub">${sum('clk')} of ${sum('sl')} clocked on</div></div>`}
