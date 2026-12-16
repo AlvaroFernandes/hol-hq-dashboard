@@ -172,7 +172,7 @@ function render(){
     <div class="kb"><small>Confirmed</small><b style="color:#b07d1c">${conf}<i> / ${ppl}</i></b><div class="bar"><i style="width:${ppl?conf/ppl*100:0}%"></i></div></div>
     <div class="kb"><small>Open spots</small><b style="color:${op?'#b91c1c':'#15803d'}">${op}</b><span>${op?'to fill before the shift':'none'}</span></div>`;
   $('stc').innerHTML=['NSW','VIC','QLD','WA'].filter(s=>sts.includes(s)).map(s=>{const L=B.filter(j=>j.st===s),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
-    return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar"><i style="width:${p?c/p*100:0}%"></i></div>${Object.entries(R).sort().map(([r,n])=>`<span class="rc">${r}<b>${n}</b></span>`).join('')}</div>`}).join('');
+    return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar" style="margin-bottom:2px"><i style="width:${p?c/p*100:0}%"></i></div></div>`}).join('');
   const L=list();
   $('rsT').textContent='📋 Check-in run sheet — '+lab(F.d).split(' · ')[0];
   const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length;
