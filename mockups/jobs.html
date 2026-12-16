@@ -632,15 +632,19 @@ const LOCS=[
 })();
 
 /* Event Name: search events already in HQ, or add a new one that's created with the job */
-const EVENTS=[
- ['Sydney Build Expo 2027','ICC Sydney','NSW','4–6 May 2027',6],
- ['Food & Hospitality Show 2027','ICC Sydney','NSW','14–16 Feb 2027',4],
- ['Christmas Pop-up 2026','Pitt Street Mall','NSW','Nov–Dec 2026',3],
- ['Summer Sports Festival 2027','Melbourne Park','VIC','Jan 2027',5],
- ['Melbourne Design Week 2027','Melbourne Convention & Exhibition Centre','VIC','Mar 2027',2],
- ['Brisbane Home Show 2027','Brisbane Convention & Exhibition Centre','QLD','Apr 2027',2],
- ['Gold Coast Boat Show 2027','Gold Coast Convention & Exhibition Centre','QLD','Jun 2027',1],
- ['Perth Mining Expo 2027','Perth Convention & Exhibition Centre','WA','Sep 2027',1]
+const EVENTS=[ /* name, venue, state, last job date, jobs booked so far */
+ ['Fine Foods 2026','ICC Sydney','NSW','2026-09-09',9],
+ ['Sydney Christmas Trade Expo 2026','ICC Sydney','NSW','2026-12-18',2],
+ ['Christmas at Westfield 2026','Westfield (several centres)','NSW','2026-12-20',3],
+ ['End of Year Gala 2026','Carriageworks','NSW','2026-12-20',1],
+ ['Sydney Build Expo 2026','ICC Sydney','NSW','2026-05-06',7],
+ ['Home & Lifestyle Show 2026','Sydney Showground','NSW','2026-08-16',4],
+ ['Summer Sports Festival 2027','Melbourne Park','VIC','2027-01-25',5],
+ ['Melbourne Design Week 2026','Melbourne Convention & Exhibition Centre','VIC','2026-03-22',3],
+ ['State Library Summer Pop-up','State Library Victoria','VIC','2026-12-21',1],
+ ['Brisbane Home Show 2026','Brisbane Convention & Exhibition Centre','QLD','2026-04-12',2],
+ ['Gold Coast Boat Show 2026','Gold Coast Convention & Exhibition Centre','QLD','2026-06-07',1],
+ ['Perth Mining Expo 2026','Perth Convention & Exhibition Centre','WA','2026-09-03',1]
 ];
 try{JSON.parse(localStorage.getItem('hq-events')||'[]').forEach(e=>{if(!EVENTS.some(x=>x[0].toLowerCase()===e[0].toLowerCase()))EVENTS.push(e)})}catch(e){}
 (function(){
@@ -648,14 +652,17 @@ try{JSON.parse(localStorage.getItem('hq-events')||'[]').forEach(e=>{if(!EVENTS.s
   const hl=(t,q)=>{const i=t.toLowerCase().indexOf(q);return i<0||!q?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length)};
   const find=v=>EVENTS.find(x=>x[0].toLowerCase()===v.trim().toLowerCase());
   function render(){const q=inp.value.trim().toLowerCase();
-    const items=EVENTS.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q)).sort((a,b)=>q?0:b[4]-a[4]).slice(0,7);idx=0;
-    box.innerHTML=items.map((x,i)=>'<div class="opt loc'+(i===0?' on':'')+'" data-i="'+EVENTS.indexOf(x)+'"><div><b>'+hl(x[0],q)+'</b><small>'+hl(x[1],q)+' · '+x[3]+' · '+x[4]+' job'+(x[4]===1?'':'s')+'</small></div><span class="state '+x[2].toLowerCase()+'">'+x[2]+'</span></div>').join('')
+    const items=EVENTS.filter(x=>x[0].toLowerCase().includes(q)).sort((a,b)=>String(b[3]).localeCompare(String(a[3]))).slice(0,8);idx=0;
+    const when=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):d;
+    box.innerHTML='<div class="foot" style="border:0;margin:0">'+(q?'Previous events matching “'+inp.value.replace(/</g,'&lt;')+'”':'Previous events · most recent first')+'</div>'
+      +items.map((x,i)=>'<div class="opt loc'+(i===0?' on':'')+'" data-i="'+EVENTS.indexOf(x)+'"><span style="font-size:16px">🎪</span><div><b>'+hl(x[0],q)+'</b><small>'+x[4]+' job'+(x[4]===1?'':'s')+' booked · last job '+when(x[3])+'</small></div><span class="state '+x[2].toLowerCase()+'">'+x[2]+'</span></div>').join('')
+      +(q&&!items.length?'<div class="opt" style="cursor:default;color:var(--ink-3)">No previous event with that name</div>':'')
       +(q&&!find(q)?'<div class="opt add" data-new="1">＋ Add “'+inp.value.replace(/</g,'&lt;')+'” as a new event</div>':'')
-      +'<div class="foot">'+(q?items.length+' event'+(items.length===1?'':'s')+' found':'Most jobs · '+EVENTS.length+' events in HQ')+'</div>';
+      +'<div class="foot">'+EVENTS.length+' events in HQ · type a new name to add one</div>';
     box.hidden=false}
   function apply(x){box.hidden=true;inp.classList.remove('auto-filled');
     if(x){inp.value=x[0];inp.dataset.isNew='';hint.textContent='✓ Existing event · this job joins '+x[4]+' other job'+(x[4]===1?'':'s')+' already in it';hint.style.color='var(--green)';
-      if(!F('venue').value.trim()&&window.applyLocation){F('venue').value=x[1];applyLocation(x[1])}
+      if(!F('venue').value.trim()&&window.applyLocation&&!/several/.test(x[1])){F('venue').value=x[1];applyLocation(x[1])}
       if(!getState())setState(x[2])}
     else{const v=inp.value.trim();inp.dataset.isNew=v?'1':'';hint.textContent=v?'＋ New event: it will be created when this job is created':'';hint.style.color='var(--brand-ink)'}
     update()}
