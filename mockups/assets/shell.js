@@ -75,25 +75,37 @@
     }).join('') + `</div>`;
   };
   const nav = AREAS.map(a => `
-    <a href="${a.href || a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}">${ICON[a.icon]}${a.label}${a.pages.some(p => p.group) ? '<span class="caret">▾</span>' : ''}</a>${submenu(a)}`).join('');
+    <a href="${a.href || a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}" title="${a.label}">${ICON[a.icon]}<span class="lbl">${a.label}</span>${a.pages.some(p => p.group) ? '<span class="caret">▾</span>' : ''}</a>${submenu(a)}`).join('');
 
   const app = document.createElement('div');
   app.className = 'app';
+  const MINI = (() => { try { return localStorage.getItem('hq-nav-mini') === '1'; } catch (e) { return false; } })();
+  if (MINI) app.classList.add('nav-mini');
+  if (!document.getElementById('navMiniCss')) { const st = document.createElement('style'); st.id = 'navMiniCss'; st.textContent = `
+    .app{transition:grid-template-columns .18s ease}
+    .app.nav-mini{grid-template-columns:68px 1fr}
+    .app.nav-mini .sidebar{padding-left:10px;padding-right:10px;overflow-x:hidden}
+    .app.nav-mini .lbl,.app.nav-mini .caret,.app.nav-mini .subm,.app.nav-mini .logo>div:not(.badge),.app.nav-mini .me .mel{display:none!important}
+    .app.nav-mini .nav a{justify-content:center;padding:10px 0;gap:0}
+    .app.nav-mini .logo{justify-content:center} .app.nav-mini .me{justify-content:center;padding-left:0;padding-right:0}
+    .navbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);font-size:16px;flex:0 0 auto}
+    .navbtn:hover{background:#f3f4f6}`; document.head.appendChild(st); }
   app.innerHTML = `
     <aside class="sidebar">
       <div class="logo"><div class="badge">HO</div><div><b>HANDS ON</b><small>Company HQ</small></div></div>
       <nav class="nav">${nav}</nav>
       <div class="bottom">
         <nav class="nav">
-          <a href="#">${ICON.clock}My hours</a>
-          <a href="#">${ICON.help}Help</a>
-          <a href="map.html" class="${page === 'map' ? 'active' : ''}">${ICON.map}Mockup map</a>
+          <a href="#" title="My hours">${ICON.clock}<span class="lbl">My hours</span></a>
+          <a href="#" title="Help">${ICON.help}<span class="lbl">Help</span></a>
+          <a href="map.html" class="${page === 'map' ? 'active' : ''}" title="Mockup map">${ICON.map}<span class="lbl">Mockup map</span></a>
         </nav>
-        <div class="me"><div class="avatar">A</div>My account</div>
+        <div class="me" title="My account"><div class="avatar">A</div><span class="mel">My account</span></div>
       </div>
     </aside>
     <div class="main">
       <header class="topbar">
+        <button class="navbtn" id="navBtn" title="${MINI ? 'Show the menu' : 'Hide the menu'}">${MINI ? '»' : '«'}</button>
         <div class="search">${ICON.search.replace('<svg', '<svg width="16" height="16"')} Search jobs, crew or clients</div>
         <div class="spacer"></div>
         <span class="live">Live · 09:45 · Tue 15 Dec</span>
@@ -107,6 +119,8 @@
   app.querySelectorAll('.nav a.has-sub .caret').forEach(c => c.addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation(); c.closest('a').nextElementSibling.classList.toggle('open'); }));
   app.querySelector('.main').appendChild(main);
+  app.querySelector('#navBtn').addEventListener('click', e => { const on = app.classList.toggle('nav-mini'); try { localStorage.setItem('hq-nav-mini', on ? '1' : '0'); } catch (x) {}
+    e.currentTarget.textContent = on ? '»' : '«'; e.currentTarget.title = on ? 'Show the menu' : 'Hide the menu'; });
 
   // Sub-tabs for areas with more than one page
   const tabs = area ? (cur && cur.group ? area.pages.filter(p => p.group === cur.group) : area.pages) : [];
