@@ -18,7 +18,7 @@
   </div>
 
   <div class="grid g4 flow" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">Invoices matched</div><div class="k-val num" style="color:#2f7a4f">30 / 54</div><div class="k-sub">checked against the Time Clock · <span class="gr">✓ 24 match</span> · <span class="gr">≈ 1 rounding</span> · <span class="rd">Δ 5 differ</span></div></div>
+    <div class="card kpi"><div class="k-label">Invoices received</div><div class="k-val num" style="color:#2f7a4f">30 / 54</div><div class="k-sub">checked against the Time Clock · <span class="gr">✓ 24 match</span> · <span class="gr">≈ 1 rounding</span> · <span class="rd">Δ 5 differ</span></div></div>
     <div class="card kpi" title="Invoice = Time Clock 23 · Same total, days split differently 1 · Charged less than worked 2 · GST on top 1"><div class="k-label">Pay as it is</div><div class="k-val num" style="color:#2f7a4f">27</div></div>
     <div class="card kpi"><div class="k-label">Differences</div><div class="k-val num" style="color:#a16c1d">49</div><div class="k-sub">decided</div></div>
     <div class="card kpi" title="Invoices piled up from earlier weeks — sort these first"><div class="k-label">Fix first</div><div class="k-val num" style="color:#c0392b">3</div></div>
@@ -64,7 +64,7 @@
     $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${sum('jd')} job-days</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
       <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Actual hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
-      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Invoices received</div><div class="k-val num">${xb.amt}</div><div class="k-sub">${xb.sub}</div>${off===0?'<button class="btn sm" data-t="Downloading the Xero file (mockup)" style="margin-top:10px">🧾 Xero file ▾</button>':''}</div>`}
+      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Xero bills</div><div class="k-val num">${xb.amt}</div><div class="k-sub">${xb.sub}</div>${off===0?'<button class="btn sm" data-t="Downloading the Xero file (mockup)" style="margin-top:10px">🧾 Xero file ▾</button>':''}</div>`}
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
   document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.className='toast';t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
