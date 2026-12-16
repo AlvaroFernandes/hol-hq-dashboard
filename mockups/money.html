@@ -27,23 +27,24 @@
   <div class="card cutb" style="margin-bottom:6px"><span>🔒</span><b>Cut-off: Wed, 16 Dec, 10:54 am</b><span class="muted">· Accounts — invoices received by then are in this pay run; later ones are paid next week.</span><button class="btn sm" data-t="Reading the invoices again (mockup)">▶ Read again now</button></div>
   <div class="cutl">▸ 📨 1 invoice received after the cut-off — paid next week</div>
 
-  <div class="ptabs"><a class="on" href="#">Needs review <span class="count">7</span></a><a href="#">Missing <span class="count">4</span></a><a href="#">Approved <span class="count">54</span></a><a href="#">Pay rates</a><a href="#">Pay questions <span class="count">2</span></a></div>
+  <div class="ivf" id="ivSt"></div>
+  <div class="ivf" id="ivCo" style="margin-bottom:14px"></div>
 
   <div class="card">
     <table>
-      <thead><tr><th>Crew</th><th>Job</th><th>Day</th><th class="r">Scheduled</th><th class="r">Clocked</th><th class="r">Diff</th><th>Why</th><th class="r"></th></tr></thead>
-      <tbody class="num">
-        <tr><td><b>Marco B.</b></td><td>{{site_auto}}</td><td>Thu 10</td><td class="r">12.0h</td><td class="r">13.5h</td><td class="r" style="color:var(--red);font-weight:600">+1.5h</td><td><span class="chip">client asked to stay</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Use plan</button></td></tr>
-        <tr><td><b>Diego R.</b></td><td>{{event_tennis}}</td><td>Wed 09</td><td class="r">8.0h</td><td class="r">5.0h</td><td class="r" style="color:var(--amber);font-weight:600">−3.0h</td><td><span class="chip amber">left early?</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Ask</button></td></tr>
-        <tr><td><b>Ana L.</b></td><td>NeurIPS ICC</td><td>Mon 07</td><td class="r">8.0h</td><td class="r">9.0h</td><td class="r" style="color:var(--red);font-weight:600">+1.0h</td><td><span class="chip">no note</span></td><td class="r"><button class="btn sm">✓ Approve</button> <button class="btn sm ghost">Ask</button></td></tr>
-        <tr><td><b>Tom W.</b></td><td>{{site_pharmacy}}</td><td>Mon 07</td><td class="r">8.0h</td><td class="r">—</td><td class="r faint">GPS off</td><td><span class="chip red">clocked 45 min early</span></td><td class="r"><button class="btn sm">Fix</button></td></tr>
-      </tbody>
+      <thead><tr><th>Contractor</th><th>Company</th><th>Job</th><th class="r">Time Clock</th><th class="r">Invoice</th><th class="r">Diff</th><th class="r">Amount</th><th>Status</th><th class="r"></th></tr></thead>
+      <tbody class="num" id="ivB"></tbody>
     </table>
+    <div class="side-empty" id="ivE" style="display:none">No invoices for this filter.</div>
   </div>
 </main>
 <style>
 .wkn{display:flex;gap:6px;align-items:center}
 .cutb{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13.5px;flex-wrap:wrap} .cutb .muted{color:var(--ink-2)} .cutb .btn{margin-left:6px}
+.ivf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ivf button{border:1.5px solid var(--line);background:#eef0f5;border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.ivf button b{color:var(--ink)} .ivf button.gr{color:#2f7a4f} .ivf button.rd{color:#c0392b} .ivf button.am{color:#a16c1d}
+.ivf button.on{border-color:#a16c1d;background:#fff;box-shadow:0 0 0 1px #a16c1d} .ivf button.co{font-weight:650;color:var(--ink)}
 .cutl{font-size:12.5px;color:var(--ink-3);margin:0 0 16px 4px}
 .pai{border-top:4px solid #2f7a4f} .pai-h{font-size:16px;font-weight:700;color:#2f7a4f;margin-bottom:6px} .pai-h b{color:var(--ink)}
 .pai-i{padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:default} .pai-h+.pai-i{border-top:0} .pai-i small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:1px}
@@ -67,6 +68,25 @@
       <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Xero bills</div><div class="k-val num">${xb.amt}</div><div class="k-sub">${xb.sub}</div>${off===0?'<button class="btn sm" data-t="Downloading the Xero file (mockup)" style="margin-top:10px">🧾 Xero file ▾</button>':''}</div>`}
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
+  /* invoice list: status + company filters (made-up sample) */
+  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa','Felipe','Sofia','Gabriel','Laura'],LN=['M.','R.','G.','S.','B.','L.','W.','C.','F.','A.'];
+  const CO=['Hands On Labour','Hands On Installation','ExpoPower'],JB=['Stand build – Hall 2','Warehouse – General Labour','Australian Open · BUMP IN','Showroom fit-out','Storage room prep','Expo bump out'];
+  const ST=[['match',24],['round',1],['differ',5],['notsent',24]],IV=[];let k=0;
+  ST.forEach(([st,n])=>{for(let i=0;i<n;i++,k++){const tc=[7.5,8,8.5,15,16,22.5,24][k%7],d=st==='differ'?[1.5,-2,0.5,-1,3][i%5]:st==='round'?0.25:0;IV.push({n:FN[k%FN.length]+' '+LN[(k*7)%LN.length],co:CO[(k*5)%3],job:JB[(k*3)%JB.length],tc,inv:st==='notsent'?null:tc+d,d,st})}});
+  const SL={all:'All',match:'✓ Match',round:'≈ Same total or rounding',differ:'Δ Differ',notsent:'× Not sent'},SC={match:'gr',round:'gr',differ:'rd',notsent:'am'};
+  let fs='all',fc='all';
+  function ivRender(){const inCo=IV.filter(r=>fc==='all'||r.co===fc),cnt=x=>inCo.filter(r=>r.st===x).length;
+    $('ivSt').innerHTML=Object.keys(SL).map(x=>`<button data-s="${x}" class="${x===fs?'on':''} ${SC[x]||''}">${SL[x]} <b>${x==='all'?inCo.length:cnt(x)}</b></button>`).join('');
+    $('ivCo').innerHTML=['all',...CO].map(x=>`<button data-c="${x}" class="co ${x===fc?'on':''}" title="Show only these">${x==='all'?'All':x}</button>`).join('');
+    const rows=inCo.filter(r=>fs==='all'||r.st===fs);
+    $('ivB').innerHTML=rows.map(r=>{const ds=r.inv==null?'<span class="faint">—</span>':r.d?`<span style="color:${r.d>0?'var(--red)':'var(--amber)'};font-weight:600">${r.d>0?'+':'−'}${Math.abs(r.d)}h</span>`:'<span class="faint">0</span>';
+      const chip={match:'<span class="chip green">✓ match</span>',round:'<span class="chip">≈ rounding</span>',differ:'<span class="chip red">Δ differ</span>',notsent:'<span class="chip amber">× not sent</span>'}[r.st];
+      const act=r.st==='notsent'?'<button class="btn sm" data-t="Chasing the invoice (mockup)">✉ Chase</button>':r.st==='differ'?'<button class="btn sm" data-t="Opening the comparison (mockup)">Check</button>':'<button class="btn sm" data-t="Approved (mockup)">✓ Approve</button>';
+      return `<tr><td><b>${r.n}</b></td><td>${r.co}</td><td>${r.job}</td><td class="r">${r.tc}h</td><td class="r">${r.inv==null?'—':r.inv+'h'}</td><td class="r">${ds}</td><td class="r">${r.inv==null?'—':'$'+(r.inv*38.5).toFixed(2)}</td><td>${chip}</td><td class="r">${act}</td></tr>`}).join('');
+    $('ivE').style.display=rows.length?'none':''}
+  $('ivSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs=b.dataset.s;ivRender()}});
+  $('ivCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fc=b.dataset.c;ivRender()}});
+  ivRender();
   document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.className='toast';t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
   render()})();
 </script>
