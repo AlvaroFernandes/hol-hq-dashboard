@@ -63,6 +63,9 @@ main.page{max-width:none}
 .bc .cl-r .hint{padding:12px 14px 4px;margin:0}
 .bc .leg{padding:0 14px}
 .cl.all{border-bottom:1px solid var(--line)}
+.cl .cn2{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.pn{display:flex;align-items:center;gap:8px} .pn i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#e8eefc;color:#1d4ed8;font-size:10px;font-weight:750;display:grid;place-items:center;flex:none}
+.cg .rh .pn b{margin:0}
 .cg{display:grid;grid-template-columns:210px repeat(7,minmax(112px,1fr));min-width:990px;width:100%}
 .cg>div{border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
 .cg .hd{position:sticky;top:0;z-index:2;background:#fafbfc;padding:9px 10px;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
@@ -147,7 +150,7 @@ tr.open td{color:var(--ink-3);font-style:italic}
 <body data-page="jobdetail">
 <main class="page">
   <div class="page-head" style="align-items:center">
-    <div><h1>Job Detail</h1><p>Pick a client on the left to see their week’s shifts from Connecteam as a calendar. Click a shift to see the job: each day, who is on it, their confirmations, hours and pay.</p></div>
+    <div><h1>Job Detail</h1><p>The week’s shifts from Connecteam as a calendar, by client, by event or by crew member. Pick one on the left to narrow it down. Click a shift to see the job: each day, who is on it, their confirmations, hours and pay.</p></div>
     <div class="actions" style="align-items:center;gap:12px">
             <div class="weeknav" id="wkNav"><span data-w="-1">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1">›</span></div>
       <button class="btn" id="thisWk">This week</button>
@@ -155,6 +158,8 @@ tr.open td{color:var(--ink-3);font-style:italic}
   </div>
 
   <div class="fh">
+    <span class="lab">View by</span><div class="seg2" id="fBy"></div>
+    <span class="sep"></span>
     <input class="srch" id="q" placeholder="Search client, event, crew or HON">
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
     <span class="sep"></span>
@@ -246,14 +251,15 @@ function counts(ev,ds){ds=ds||ev.days;const ask=ds.reduce((a,d)=>a+d.ask,0),bk=d
 const pill=(s,ev)=>{const c=ev?counts(ev):null;return `<span class="st ${s}">${s==='short'?'⚠ short '+(c?c.short:''):s==='wait'?'⏳ waiting':s==='ready'?'✓ ready':s==='onsite'?'◉ on site':s==='done'?'✓ done':'—'}</span>`};
 
 /* filters + week */
-const V={view:'client',client:'',q:'',st:HQST.get(),bk:'',wk:'2026-12-14'};
+const V={view:(()=>{try{return localStorage.getItem('jdView')||'client'}catch(e){return 'client'}})(),ev:0,who:'',client:'',q:'',st:HQST.get(),bk:'',wk:'2026-12-14'};
 const wkDays=()=>[...Array(7)].map((_,i)=>addD(V.wk,i));
 function inWeek(ev){const w=wkDays();return ev.days.some(d=>d.d>=w[0]&&d.d<=w[6])}
 function match(ev,skip){if(!inWeek(ev))return false;
   if(V.q){const t=(HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
   if(skip!=='st'&&V.st.length&&!V.st.includes(ev.state))return false;
   if(skip!=='bk'&&V.bk&&evState(ev)!==V.bk)return false;return true}
-function header(){const w=wkDays();$('wkLab').textContent=DM(w[0])+' – '+DM(w[6]);
+function header(){const w=wkDays();
+  $('fBy').innerHTML=[['client','🏢 Client'],['event','🎪 Event'],['crew','👷 Crew member']].map(([v,l])=>`<button data-v="${v}" class="${V.view===v?'on':''}">${l}</button>`).join('');$('wkLab').textContent=DM(w[0])+' – '+DM(w[6]);
   const sc=s=>EV.filter(e=>match(e,'st')&&(!s||e.state===s)).length;
   $('fSt').innerHTML=[['','All'],['NSW','NSW'],['VIC','VIC'],['QLD','QLD'],['WA','WA']].map(([v,l])=>`<button data-v="${v}" class="${(v?V.st.includes(v):!V.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${l}<em>${sc(v)}</em></button>`).join('');
   const bc=s=>EV.filter(e=>match(e,'bk')&&(!s||evState(e)===s)).length;
@@ -277,13 +283,44 @@ function render(){header();const L=EV.filter(e=>match(e));$('tot').textContent=L
   const left=`<div class="cl-l"><div class="cl-h">Client · ${cls.length}</div><div class="cl all ${V.client?'':'on'}" data-cl=""><b>All clients</b><small>${L.length} events${badge(L)}</small></div>`+
     cls.map(c=>{const es=L.filter(e=>e.client===c);return `<div class="cl ${c===V.client?'on':''}" data-cl="${esc(c)}"><b>${esc(HQ.fill(c))}</b><small>${es.length} event${es.length>1?'s':''}${badge(es)}</small><button class="wkb" data-wk="${esc(c)}">📋 All jobs this week</button></div>`}).join('')+'</div>';
   const w=wkDays(),D=x=>dt(x),S={short:0,wait:1,onsite:2,ready:3,done:4};
-  let h=`<div class="hd corner">Event</div>`+w.map(d=>`<div class="hd ${d===todayS?'today':''}">${D(d).toLocaleDateString('en-AU',{weekday:'short'})}${d===todayS?' · today':''}<b>${D(d).getDate()} ${D(d).toLocaleDateString('en-AU',{month:'short'})}</b></div>`).join('');
+  let h=`<div class="hd corner">${V.view==='crew'?'Crew member':'Event'}</div>`+w.map(d=>`<div class="hd ${d===todayS?'today':''}">${D(d).toLocaleDateString('en-AU',{weekday:'short'})}${d===todayS?' · today':''}<b>${D(d).getDate()} ${D(d).toLocaleDateString('en-AU',{month:'short'})}</b></div>`).join('');
+  if(V.view!=='client')return renderAlt(L,badge,h,w);
   if(V.client)L.filter(e=>e.client===V.client).sort((a,b)=>a.days[0].d.localeCompare(b.days[0].d)).forEach(e=>h+=row(e,false));
   else cls.forEach(c=>{const es=L.filter(e=>e.client===c).sort((a,b)=>a.days[0].d.localeCompare(b.days[0].d));h+=`<div class="grp">${esc(HQ.fill(c))}<small>${es.length} event${es.length>1?'s':''}</small></div>`+es.map(e=>row(e,false)).join('')});
   const n=V.client?L.filter(e=>e.client===V.client).length:L.length;
   $('view').innerHTML=`<div class="bc">${left}<div class="cl-r"><div class="hint">${n} event${n>1?'s':''} ${V.client?'for <b>'+esc(HQ.fill(V.client))+'</b>':'for all clients'} this week</div>
     <div class="leg"><span><i style="background:#3fa66b"></i>All confirmed</span><span><i style="background:#f0a23a"></i>Waiting</span><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#8b5cf6"></i>On site</span><span><i style="background:#93b4fb"></i>Completed</span><span>· circles: crew by Connecteam answer, dashed = open spot</span></div>
     <div class="jcal"><div class="cg">${h}</div></div></div></div>`}
+
+/* views by event and by crew member: same left list + week grid as the client view */
+const PST={conf:'ready',unc:'wait',dec:'short',comp:'done',site:'onsite'};
+const byStart=(a,b)=>a.days[0].d.localeCompare(b.days[0].d)||a.days[0].s.localeCompare(b.days[0].s);
+const legend=`<div class="leg"><span><i style="background:#3fa66b"></i>All confirmed</span><span><i style="background:#f0a23a"></i>Waiting</span><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#8b5cf6"></i>On site</span><span><i style="background:#93b4fb"></i>Completed</span><span>· circles: crew by Connecteam answer, dashed = open spot</span></div>`;
+function renderAlt(L,badge,h,w){let left,hint;const cellsOf=f=>w.map(d=>`<div class="cell ${d===todayS?'today':''}">${f(d)}</div>`).join('');
+  if(V.view==='event'){const es=L.slice().sort(byStart);if(V.ev&&!es.some(e=>e.id===V.ev))V.ev=0;
+    left=`<div class="cl-l"><div class="cl-h">Event · ${es.length}</div><div class="cl all ${V.ev?'':'on'}" data-sel=""><b>All events</b><small>${es.length} events${badge(es)}</small></div>`+
+      es.map(e=>`<div class="cl ${e.id===V.ev?'on':''}" data-sel="${e.id}"><span class="cn2">${esc(HQ.fill(e.client))}</span><b>${esc(HQ.fill(e.name))}</b><small>${e.state} · ${e.hon}${badge([e])}</small></div>`).join('')+'</div>';
+    const sh=V.ev?es.filter(e=>e.id===V.ev):es;sh.forEach(e=>h+=row(e,true));
+    hint=V.ev?`<b>${esc(HQ.fill(sh[0].name))}</b> this week`:`${es.length} event${es.length>1?'s':''} this week, by start date`}
+  else{const P={},OP=[];
+    L.forEach(ev=>ev.days.forEach(d=>{if(!w.includes(d.d))return;d.crew.forEach(c=>{(P[c.name]=P[c.name]||{name:c.name,sh:[]}).sh.push({ev,d,c})});
+      const open=d.ask-d.crew.filter(c=>c.st!=='dec').length;if(open>0)OP.push({ev,d,open})}));
+    let ps=Object.values(P).sort((a,b)=>a.name.localeCompare(b.name));
+    if(V.q){const m=ps.filter(p=>p.name.toLowerCase().includes(V.q));if(m.length)ps=m}
+    if(V.who&&V.who!=='__open'&&!ps.some(p=>p.name===V.who))V.who='';
+    const hrs=p=>p.sh.filter(x=>x.c.st!=='dec').reduce((a,x)=>a+x.c.hrs,0);
+    const pb=p=>{const u=p.sh.filter(x=>x.c.st==='unc').length,dc=p.sh.filter(x=>x.c.st==='dec').length,ok=p.sh.length-u-dc;return `${dc?`<span class="r">✕ ${dc}</span>`:''}${u?`<span class="a">⏳ ${u}</span>`:''}${ok?`<span class="g">✓ ${ok}</span>`:''}`};
+    const nOpen=OP.reduce((a,x)=>a+x.open,0);
+    left=`<div class="cl-l"><div class="cl-h">Crew member · ${ps.length}</div><div class="cl all ${V.who?'':'on'}" data-sel=""><b>All crew</b><small>${ps.length} people · ${ps.reduce((a,p)=>a+p.sh.length,0)} shifts</small></div>`+
+      (OP.length?`<div class="cl ${V.who==='__open'?'on':''}" data-sel="__open"><b>○ Open shifts</b><small><span class="r">${nOpen} spot${nOpen>1?'s':''} to fill</span></small></div>`:'')+
+      ps.map(p=>`<div class="cl ${p.name===V.who?'on':''}" data-sel="${esc(p.name)}"><div class="pn"><i>${INI(p.name)}</i><b>${esc(p.name)}</b></div><small>${p.sh.length} shift${p.sh.length>1?'s':''} · ${hrs(p).toFixed(1)} h${pb(p)}</small></div>`).join('')+'</div>';
+    if(OP.length&&(!V.who||V.who==='__open'))h+=`<div class="rh" data-sel="__open"><b>○ Open shifts</b><div class="sub"><span class="r" style="color:#b91c1c;font-weight:700">${nOpen} to fill</span></div></div>`+
+      cellsOf(d=>OP.filter(x=>x.d.d===d).map(x=>`<div class="blk short" data-ev="${x.ev.id}" data-day="${d}"><div class="t">${x.d.s}–${x.d.e}${x.d.k?`<span class="k">${x.d.k}</span>`:''}</div><div class="ro">${esc(HQ.fill(x.ev.name))}</div><div class="s2">${x.open} open · ${x.d.role}</div></div>`).join(''));
+    (V.who==='__open'?[]:V.who?ps.filter(p=>p.name===V.who):ps).forEach(p=>{const roles=[...new Set(p.sh.map(x=>x.c.role))].join(', ');
+      h+=`<div class="rh" data-sel="${esc(p.name)}"><div class="pn"><i>${INI(p.name)}</i><b>${esc(p.name)}</b></div><div class="sub"><span>${esc(roles)}</span><span>${hrs(p).toFixed(1)} h</span></div></div>`+
+        cellsOf(d=>p.sh.filter(x=>x.d.d===d).map(x=>`<div class="blk ${PST[x.c.st]}" data-ev="${x.ev.id}" data-day="${d}" title="${esc(HQ.fill(x.ev.client))} · ${esc(HQ.fill(x.ev.name))}"><div class="t">${x.d.s}–${x.d.e}${x.d.k?`<span class="k">${x.d.k}</span>`:''}</div><div class="ro">${esc(HQ.fill(x.ev.name))}</div><div class="ro" style="color:var(--ink-3)">${esc(x.c.role)} · ${x.ev.state}</div><div class="s2">${CS[x.c.st][1]}</div></div>`).join(''))});
+    hint=V.who==='__open'?'Open shifts this week: click one to book someone':V.who?`<b>${esc(V.who)}</b>’s shifts this week`:`${ps.length} crew member${ps.length>1?'s':''} on shifts this week`}
+  $('view').innerHTML=`<div class="bc">${left}<div class="cl-r"><div class="hint">${hint}</div>${legend}<div class="jcal"><div class="cg">${h}</div></div></div></div>`}
 
 /* the job detail */
 const CS={conf:['conf','✓ Confirmed'],unc:['unc','⏳ Not confirmed'],dec:['dec','✕ Declined · replace'],comp:['comp','✓ Completed'],site:['site','◉ On site']};
@@ -339,12 +376,14 @@ function toast(s){const e=document.createElement('div');e.className='toast';e.te
 
 /* events */
 $('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.st=HQST.toggle(b.dataset.v);render()}});
+$('fBy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.view=b.dataset.v;try{localStorage.setItem('jdView',V.view)}catch(x){}render()}});
 $('fBk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){V.bk=b.dataset.v;render()}});
 $('q').addEventListener('input',e=>{V.q=e.target.value.trim().toLowerCase();render()});
 $('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){V.wk=addD(V.wk,7*b.dataset.w);render()}});
 $('thisWk').onclick=()=>{V.wk='2026-12-14';render()};
 $('view').addEventListener('click',e=>{const wb=e.target.closest('[data-wk]');if(wb){openClient(wb.dataset.wk);return}
   const c=e.target.closest('[data-cl]');if(c){V.client=c.dataset.cl;render();return}
+  const sl=e.target.closest('[data-sel]');if(sl){if(V.view==='event')V.ev=+sl.dataset.sel||0;else V.who=sl.dataset.sel;render();return}
   const j=e.target.closest('[data-ev]');if(j)openJob(+j.dataset.ev,j.dataset.day)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
 render();
