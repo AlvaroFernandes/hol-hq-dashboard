@@ -5,45 +5,101 @@
 <link rel="stylesheet" href="assets/app.css?v=8"></head>
 <body data-page="pemail">
 <main class="page">
-  <div class="page-head">
-    <div><h1>Email</h1></div>
-    <div class="actions"><button class="btn" data-t="Checking the mailboxes (mockup)">⟳ Check mail</button></div>
+  <div class="page-head"><div><h1>Email</h1></div></div>
+
+  <div class="mbx" id="mbx"></div>
+  <div class="mstep"><span class="n">1</span>Tick the week's emails → 📁 Move into the week's folder <span class="n">2</span>▶ Read the folder <span class="n">3</span>Check them on <a href="money.html">🧾 Payroll</a></div>
+
+  <div class="card mtool">
+    <div class="mrow"><input id="mq" placeholder="Search (name, subject, from:…)"><button class="btn" id="mqb" title="Search">🔎</button><button class="btn mblue" id="mread">▶ Read the week's folder</button><button class="btn" id="mcol" title="Hide the folders">⏏</button></div>
+    <div class="mlast" id="mlast"></div>
   </div>
 
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">New this week</div><div class="k-val num" id="emN"></div><div class="k-sub">invoice emails received</div></div>
-    <div class="card kpi"><div class="k-label">To place</div><div class="k-val num" style="color:#a16c1d" id="emP"></div><div class="k-sub">not linked to a contractor yet</div></div>
-    <div class="card kpi"><div class="k-label">After the cut-off</div><div class="k-val num" style="color:#c0392b" id="emL"></div><div class="k-sub">paid next week</div></div>
-    <div class="card kpi"><div class="k-label">Replies to send</div><div class="k-val num" id="emR"></div><div class="k-sub">differences to explain</div></div>
-  </div>
-
-  <div class="ptabs" id="emTabs"></div>
-
-  <div class="card">
-    <table class="emt">
-      <thead><tr><th></th><th>From</th><th>Subject</th><th>Mailbox</th><th>Received</th><th>Attachment</th><th>Status</th><th class="r"></th></tr></thead>
-      <tbody id="emB"></tbody>
-    </table>
+  <div class="card mpanes" id="mpanes">
+    <div class="mfold" id="mfold"></div>
+    <div class="mlist">
+      <div class="mlh"><b id="mfn"></b> <span class="faint" id="mfc"></span><span style="flex:1"></span><select id="mdest"></select><button class="btn sm" id="mmove">📁 Move</button></div>
+      <div id="mitems"></div>
+    </div>
+    <div class="mprev" id="mprev"><div class="faint mempty">Choose an email.</div></div>
   </div>
 </main>
 <style>
-.emt td{vertical-align:middle} .emt tr.unr td{font-weight:650} .emt .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f5bd3}
-.emt .att{background:#eef0f5;border-radius:8px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.mbx{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.mbx button{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font:inherit;cursor:pointer}
+.mbx button.on{border-color:#2f5bd3;box-shadow:0 0 0 1px #2f5bd3} .mbx .ck{width:26px;height:26px;border-radius:50%;background:#e8f4ec;color:#2f7a4f;display:grid;place-items:center;font-size:13px}
+.mbx b{display:block;font-size:14px} .mbx small{color:var(--ink-3);font-size:12px}
+.mstep{font-size:13px;color:var(--ink-2);margin:0 0 12px 2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap} .mstep .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);font-size:11px;font-weight:700;margin-left:8px} .mstep .n:first-child{margin-left:0} .mstep a{color:#2f5bd3;text-decoration:underline}
+.mtool{padding:12px 14px;margin-bottom:12px} .mrow{display:flex;gap:8px} .mrow input{flex:1;border:1px solid var(--line);background:#f3f4f8;border-radius:9px;padding:8px 12px;font:inherit}
+.mblue{background:#2f5bd3!important;color:#fff!important;border-color:#2f5bd3!important;font-weight:650} .mlast{font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.mpanes{display:grid;grid-template-columns:230px minmax(0,1.1fr) minmax(0,1fr);min-height:560px;overflow:hidden} .mpanes.nofold{grid-template-columns:0 minmax(0,1.1fr) minmax(0,1fr)} .mpanes.nofold .mfold{display:none}
+.mfold{border-right:1px solid var(--line);padding:10px 6px;overflow:auto;max-height:640px;font-size:13px}
+.mfold .f{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap} .mfold .f:hover{background:#f3f4f8} .mfold .f.on{background:#e8eefc;color:#2f5bd3;font-weight:650} .mfold .f .c{color:var(--ink-3);font-size:11.5px} .mfold .tw{width:10px;color:var(--ink-3);font-size:10px}
+.mlist{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0} .mlh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)} .mlh select{font:inherit;font-size:12.5px;font-weight:650;border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:220px}
+#mitems{overflow:auto;max-height:600px}
+.mi{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer} .mi:hover{background:#f8f9fb} .mi.on{background:#eef3ff} .mi input{margin-top:3px}
+.mi .t{flex:1;min-width:0} .mi .fr{font-size:14px} .mi.unr .fr,.mi.unr .sb{font-weight:700} .mi .sb{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mi .mt{font-size:12px;color:var(--ink-3);margin-top:2px;display:flex;gap:10px} .mi .dt{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.mprev{padding:18px;overflow:auto;max-height:640px} .mempty{text-align:center;margin-top:40px}
+.mprev h3{margin:0 0 4px;font-size:16px} .mprev .meta{font-size:12.5px;color:var(--ink-3);margin-bottom:14px} .mprev .att{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;margin:0 6px 6px 0;background:#f8f9fb}
+.mprev .bd{font-size:13.5px;line-height:1.55;color:var(--ink-2);margin:12px 0}
 </style>
 <script type="text/hq">
 (function(){const $=id=>document.getElementById(id);
-  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa'],LN=['Moreira Lima','Ribeiro','Gomes Prado','Souza','Barros','Lopes Vieira','Walker','Costa','Ferraz','Alves Nunes'];
-  const CO=['Hands On Labour','Hands On Installation','ExpoPower'],D=['Mon 14 Dec','Tue 15 Dec','Wed 16 Dec'];
-  const SS=[['placed','<span class="chip green">✓ placed · matched</span>'],['place','<span class="chip amber">to place</span>'],['late','<span class="chip red">after cut-off</span>'],['reply','<span class="chip">✉ reply to send</span>']];
-  const E=[];for(let k=0;k<22;k++){const st=k%7===0?'place':k%9===4?'late':k%6===5?'reply':'placed',dd=st==='late'?2:k%2;E.push({n:FN[k%FN.length]+' '+LN[(k*7)%LN.length],co:CO[(k*5)%3],sub:k%4===3?'Timesheet + invoice WE 13/12':'Invoice '+('INV'+String(40+k*3).padStart(4,'0')),d:D[dd]+(st==='late'?' · 11:20 am':' · '+(8+k%4)+':'+String(k*7%60).padStart(2,'0')+' am'),f:k%4===3?'2 files':'1 PDF',st,unr:k%5===0})}
-  $('emN').textContent=E.length;$('emP').textContent=E.filter(e=>e.st==='place').length;$('emL').textContent=E.filter(e=>e.st==='late').length;$('emR').textContent=E.filter(e=>e.st==='reply').length;
-  let fc='all';
-  function render(){$('emTabs').innerHTML=['all',...CO].map(x=>`<a href="#" data-c="${x}" class="${x===fc?'on':''}">${x==='all'?'All mailboxes':x} <span class="count">${E.filter(e=>x==='all'||e.co===x).length}</span></a>`).join('');
-    $('emB').innerHTML=E.filter(e=>fc==='all'||e.co===fc).map(e=>{const S=SS.find(x=>x[0]===e.st)[1],a=e.st==='place'?'<button class="btn sm" data-t="Placing the invoice (mockup)">Place</button>':e.st==='reply'?'<button class="btn sm" data-t="Opening the reply (mockup)">✉ Reply</button>':'<button class="btn sm" data-t="Opening the email (mockup)">Open</button>';
-      return `<tr class="${e.unr?'unr':''}"><td>${e.unr?'<span class="dot"></span>':''}</td><td>${e.n}</td><td>${e.sub}</td><td>📫 ${e.co}</td><td class="faint">${e.d}</td><td><span class="att">📎 ${e.f}</span></td><td>${S}</td><td class="r">${a}</td></tr>`}).join('')}
-  $('emTabs').addEventListener('click',e=>{const b=e.target.closest('a');if(b){e.preventDefault();fc=b.dataset.c;render()}});
-  document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
-  render()})();
+  const toast=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
+  const MB=[{id:'ep',n:'ExpoPower',st:'QLD · VIC',ad:'finance mailbox (ExpoPower)'},{id:'hoi',n:'Hands On Installation',st:'NSW · WA · ACT',ad:'finance mailbox (Installation)'},{id:'hol',n:'Hands On Labour',st:'finance@',ad:'finance mailbox (Labour)'}];
+  const GEN=['Assets','Insurance','Others','Payment Pending','Reconciliations','Suppliers','Bank','Xero'];
+  const MON=['12.Dec.26','11.Nov.26','10.Oct.26','09.Sep.26','08.Aug.26','07.Jul.26','06.Jun.26','05.May.26','04.Apr.26','03.Mar.26','02.Feb.26','01.Jan.26'];
+  const WK='2026/12.Dec.26/We 13/12/2026',WK2='2026/12.Dec.26/We 06/12/2026';
+  const N=['Lucas Moreira','Mateus Ribeiro','Isabela Gomes','Rafael Souza','Bruna Barros','Thiago Lopes','Camila Costa','Diego Ferraz','Julia Alves','Pedro Nunes'];
+  function seed(mb,ix){const L=[],add=(o)=>L.push(Object.assign({id:mb+L.length,f:'Inbox',chk:false,unr:false,att:''},o));
+    const nm=i=>N[(i+ix*3)%N.length];
+    add({fr:nm(0).toLowerCase().replace(' ','')+'@mail.example',sb:'(no subject)',att:'1 PDF',dt:'16 Dec, 05:44 pm',unr:true,inv:true});
+    add({fr:'Your bank',sb:'A message from your bank',dt:'16 Dec, 03:13 pm',unr:true});
+    add({fr:MB[ix].n,sb:'Re: Invoice #2026/40 from '+nm(1),att:'2 photos',dt:'16 Dec, 12:51 pm',tags:['We 29/11/2026','Sent'],inv:true});
+    add({fr:'Cleaning supplier',sb:'Re: Payment reminder – Invoice 00520',att:'1 PDF',dt:'16 Dec, 12:51 pm'});
+    for(let i=2;i<9;i++)add({fr:nm(i),sb:'Invoice WE 13/12 – '+nm(i),att:i%3?'1 PDF':'1 PDF · 1 photo',dt:(15-(i%3))+' Dec, 0'+(8+i%2)+':'+String(i*7%60).padStart(2,'0')+' am',unr:i%2===0,inv:true});
+    add({fr:nm(3),sb:'Re: Payment has been made for AUD 1,540.00',dt:'07 Dec, 05:25 pm'});
+    add({fr:'Airline rewards',sb:'✈️ Your exclusive flight offer is here',dt:'19 Nov, 02:12 pm',unr:true});
+    add({fr:'Airline rewards',sb:'Complete a quick survey',dt:'18 Nov, 04:08 pm',unr:true});
+    add({fr:nm(4),sb:'Re: Invoice #2026/38 from '+nm(4),att:'1 PDF',dt:'22 Oct, 02:16 pm'});
+    for(let i=0;i<5;i++)add({fr:nm(i+5),sb:'Invoice WE 06/12 – '+nm(i+5),att:'1 PDF',dt:'0'+(7+i%2)+' Dec, 09:1'+i+' am',f:WK2,inv:true});
+    for(let i=0;i<3;i++)add({fr:nm(i+1),sb:'Invoice WE 13/12 – '+nm(i+1),att:'1 PDF',dt:'14 Dec, 0'+(8+i)+':05 am',f:WK,inv:true,read:true});
+    return L}
+  const DATA={};MB.forEach((m,i)=>DATA[m.id]=seed(m.id,i));
+  const LAST={ep:'Wed, 16 Dec, 10:55 am',hoi:'Wed, 16 Dec, 10:40 am',hol:'Wed, 16 Dec, 10:31 am'};
+  let mb='ep',fold='Inbox',sel=null,open={'2026':1,'2026/12.Dec.26':1},q='';
+  const fnm=f=>{const m=f.match(/^2026\/[^/]+\/(We .*)$/);return m?m[1]:f.split('/').pop()},items=()=>DATA[mb],inF=f=>items().filter(e=>e.f===f||e.f.startsWith(f+'/'));
+  function rMb(){$('mbx').innerHTML=MB.map(m=>`<button data-m="${m.id}" class="${m.id===mb?'on':''}"><span class="ck">✓</span><span><b>${m.n}</b><small>${m.st} · ${m.ad}</small></span></button>`).join('');
+    const nm=MB.find(m=>m.id===mb).n;$('mq').placeholder=`Search ${nm} (name, subject, from:…)`;
+    const w=inF(WK),ni=w.filter(e=>e.inv&&!e.read).length;
+    $('mlast').innerHTML=`Last read ${LAST[mb]} by Accounts: <b>We 13/12/2026</b> — ${w.length} emails, <b>${ni} new invoice${ni===1?'':'s'}</b>, ${w.length-ni} already in`}
+  function rFold(){const F=[],row=(path,label,depth,tw,c,star)=>F.push(`<div class="f ${fold===path?'on':''}" data-f="${path}" style="padding-left:${8+depth*16}px"><span class="tw" data-t="${tw?path:''}">${tw?(open[path]?'▾':'▸'):''}</span>${star?'⭐':'📁'} ${label}${c?` <span class="c">· ${c}</span>`:''}</div>`);
+    row('Inbox','Inbox',0,0,items().filter(e=>e.f==='Inbox').length);
+    GEN.forEach(g=>row(g,g,0,0,0));
+    row('2026','2026',0,1);
+    if(open['2026'])MON.forEach((m,i)=>{const p='2026/'+m;row(p,m,1,1,i?4+(i%2):0);
+      if(open[p]&&i===0){row(WK,'We 13/12/2026',2,0,inF(WK).length,1);row(WK2,'We 06/12/2026',2,0,inF(WK2).length)}});
+    row('2025','2025',0,1,54);row('2024','2024',0,1,7);
+    $('mfold').innerHTML=F.join('')}
+  function rDest(){$('mdest').innerHTML=[WK,WK2,...GEN].map(f=>`<option value="${f}">${f===WK?'⭐ ':''}${f}</option>`).join('')}
+  function rList(){const L=items().filter(e=>(e.f===fold||(fold!=='Inbox'&&e.f.startsWith(fold+'/')))&&(!q||(e.fr+' '+e.sb).toLowerCase().includes(q)));
+    $('mfn').textContent=fnm(fold);$('mfc').textContent=L.length;
+    $('mitems').innerHTML=L.length?L.map(e=>`<div class="mi ${e.unr?'unr':''} ${sel===e.id?'on':''}" data-e="${e.id}"><input type="checkbox" ${e.chk?'checked':''} data-c="${e.id}"><div class="t"><div class="fr">${e.fr}</div><div class="sb">${e.sb}</div>${e.att||e.tags?`<div class="mt">${e.att?`<span>📎 ${e.att}</span>`:''}${(e.tags||[]).map(t=>`<span>📁 <b>${t}</b></span>`).join('')}</div>`:''}</div><div class="dt">${e.dt}</div></div>`).join(''):'<div class="faint mempty">No emails here.</div>'}
+  function rPrev(){const e=items().find(x=>x.id===sel);if(!e){$('mprev').innerHTML='<div class="faint mempty">Choose an email.</div>';return}
+    $('mprev').innerHTML=`<h3>${e.sb}</h3><div class="meta">From <b>${e.fr}</b> · ${e.dt} · 📁 ${e.f}</div>${e.att?e.att.split(' · ').map(a=>`<span class="att">📎 ${a}</span>`).join(''):''}
+      <div class="bd">${e.inv?'Hi team,<br>Please find attached my invoice for last week. Let me know if anything is missing.<br>Thanks':'(email text)'}</div>
+      ${e.inv?`<div style="display:flex;gap:8px;flex-wrap:wrap">${e.f===WK?'<a class="btn sm" href="money.html">🧾 Check on Payroll</a>':`<button class="btn sm" data-mv="${e.id}">📁 Move to We 13/12/2026</button>`}</div>`:''}`}
+  const all=()=>{rMb();rFold();rList();rPrev()};
+  $('mbx').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mb=b.dataset.m;fold='Inbox';sel=null;all()}});
+  $('mfold').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&t.dataset.t){open[t.dataset.t]=!open[t.dataset.t];rFold();return}const f=e.target.closest('[data-f]');if(f){fold=f.dataset.f;sel=null;if(!open[fold])open[fold]=1;rFold();rList();rPrev()}});
+  $('mitems').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){items().find(x=>x.id===c.dataset.c).chk=c.checked;return}const r=e.target.closest('[data-e]');if(r){sel=r.dataset.e;const m=items().find(x=>x.id===sel);m.unr=false;rList();rPrev()}});
+  const move=(ids,dest)=>{ids.forEach(id=>{const m=items().find(x=>x.id===id);m.f=dest;m.chk=false});sel=null;all();toast(`📁 ${ids.length} email${ids.length>1?'s':''} moved to ${fnm(dest)}`)};
+  $('mmove').onclick=()=>{const ids=items().filter(e=>e.chk).map(e=>e.id);if(!ids.length){toast('Tick the emails to move first');return}move(ids,$('mdest').value)};
+  $('mprev').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)move([b.dataset.mv],WK)});
+  $('mread').onclick=()=>{inF(WK).forEach(e=>e.read=true);LAST[mb]='Wed, 16 Dec, 10:58 am';rMb();toast('▶ Read the week\'s folder — invoices sent to Payroll')};
+  $('mq').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();rList()});$('mqb').onclick=rList;
+  $('mcol').onclick=()=>$('mpanes').classList.toggle('nofold');
+  rDest();all()})();
 </script>
 <script src="assets/shell.js?v=43"></script>
 </body></html>
