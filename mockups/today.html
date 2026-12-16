@@ -105,7 +105,7 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
 <body data-page="today">
 <main class="page" style="max-width:none">
   <div class="page-head" style="align-items:center">
-    <div><h1>Group Check</h1><p>Tomorrow’s jobs: create each job’s chat group, send the check-in and pick who looks after the check-in list. Click a job to open everything about it.</p></div>
+    <div><h1>Group Check</h1><p>Tomorrow’s jobs: create each job’s chat group and send the check-in. Mark 🚫 for jobs that don’t need a check-in (they show on Home). Click a job to open everything about it.</p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <div class="dnav"><button data-d="-1">‹</button><b id="dLab"></b><button data-d="1">›</button></div>
       <button class="btn" id="tmr">Tomorrow</button>
@@ -126,8 +126,8 @@ input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
   </details>
 
   <div class="card" style="overflow:hidden">
-    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy">📋 Copy check-in list</button><span class="k">✓ confirmed · “·” not yet · ✕ declined · ○ open spot</span></div>
-    <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Who’s in it</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy">📋 Copy check-in list</button><span class="k">🚫 = no check-in needed (listed on Home)</span></div>
+    <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
 <div class="mscrim" id="mScrim" hidden></div>
@@ -196,7 +196,7 @@ function render(){
   $('rsT').textContent='📋 Check-in run sheet — '+lab(F.d).split(' · ')[0];
   const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length;
   $('rsS').textContent=`${L.length} job${L.length===1?'':'s'} · ${g} group${g===1?'':'s'} created · ${sn} check-in${sn===1?'':'s'} sent`;
-  $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="7" class="empty">No jobs for this day with these filters.</td></tr>'}
+  $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="6" class="empty">No jobs for this day with these filters.</td></tr>'}
 function row(j){
   const who=j.crew.map(c=>`<span class="${c[2]}">${c[2]==='c'?'✓':c[2]==='u'?'·':'✕'} ${esc(c[0])}</span>`).concat([...Array(open(j))].map(()=>'<span class="o">○ open spot</span>')).join(',<br>');
   const ci=!j.grp?`<button class="mb" data-g="${j.id}">💬 create group</button>`:j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':`<button class="mb" data-s="${j.id}">🚚 send now</button>`;
@@ -204,8 +204,8 @@ function row(j){
     <td>${j.grp?'':`<input type="checkbox" class="tk" data-tk="${j.id}" ${j.tick?'checked':''} title="Tick to create this group">`}</td>
     <td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span></td>
     <td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span></td>
-    <td class="who">${who}</td><td>${ci}</td>
-    <td><div class="cil"><select data-o="${j.id}"><option value="">who?</option>${BT.map(b=>`<option ${j.owner===b?'selected':''}>${esc(b)}</option>`).join('')}</select><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job'}">🚫</button><button data-e="${j.id}" title="Open the job">✎</button></div></div></td></tr>`}
+    <td>${ci}</td>
+    <td><div class="cil"><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job (shows on Home)'}">🚫</button></div></div></td></tr>`}
 /* Send timesheet: to the job's Team Leader / Supervisor / PM if there is one, otherwise to the chat group with a ready-made message */
 const LEAD=['Team Leader','Supervisor','Project Manager'];
 const leadOf=j=>j.crew.find(c=>c[2]!=='d'&&LEAD.some(r=>c[1].startsWith(r)));
@@ -214,7 +214,7 @@ function tsPanel(j){const l=leadOf(j);
   return `<div class="tsp"><div class="tsh">🧾 Send the timesheet to ${l?`<b>${esc(l[0])}</b> <span class="rl2">${esc(l[1])}</span>`:'<b>the job’s chat group</b>'}?</div>
     <div class="tsa"><button class="btn sm primary" data-tss="${j.id}">${l?'Send to '+esc(l[0].split(' ')[0]):'Send to the group'}</button><button class="btn sm" data-tsc="${j.id}">Cancel</button>${!l&&!j.grp?'<span class="faint" style="font-size:12px">⚠ the chat group will be created first</span>':''}</div></div>`}
 function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
-  return `<tr class="acc"><td colspan="7"><div class="ja">
+  return `<tr class="acc"><td colspan="6"><div class="ja">
     <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b>${j.ev?`<span class="ev">· 🎪 ${esc(j.ev)}</span>`:''}<span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${cf(j)===ok(j)&&!open(j)?'#15803d':'#b45309'}">${cf(j)}/${Math.max(j.ask,ok(j))||ok(j)} confirmed</span></div>
     <div class="ja-b">
       <details class="cm" ${j.cm.length?'open':''}><summary>💬 <b>Comments (${j.cm.length})</b> <span>· ${j.cm.length?'latest '+esc(j.cm[j.cm.length-1][2]):'none yet — anyone can write one'} ▸</span></summary>
@@ -237,6 +237,11 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
         ${[...Array(open(j))].map(()=>`<div class="cr"><span class="av" style="border-style:dashed">○</span><div class="nm"><b class="faint">Open spot</b><div>${esc(j.crew[0]?j.crew[0][1]:'')} · ${j.t}–${j.e}</div></div><span class="cs o">to fill</span><a class="btn sm" href="allocation.html">Who’s free</a></div>`).join('')}</div>
     </div></div></td></tr>`}
 const byId=id=>J.find(j=>j.id===+id);
+/* jobs that don't need a check-in are listed on Home */
+const SK='hq-no-checkin';
+function saveSkip(j){try{let L=JSON.parse(localStorage.getItem(SK)||'[]');const key=j.d+'|'+j.hon+'|'+j.t+'|'+j.job;L=L.filter(x=>x.key!==key);
+  if(j.skip)L.push({key,d:j.d,dl:lab(j.d),t:j.t,st:j.st,client:j.client,job:j.job,by:ME,at:new Date().toISOString()});localStorage.setItem(SK,JSON.stringify(L))}catch(e){}}
+try{const L=JSON.parse(localStorage.getItem(SK)||'[]');J.forEach(j=>{if(L.some(x=>x.key===j.d+'|'+j.hon+'|'+j.t+'|'+j.job))j.skip=true})}catch(e){}
 document.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('[data-a]');if(a){if(a.disabled)return;const B=base();
     if(a.dataset.a==='all'){const n=B.filter(j=>!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} chat groups created`)}
@@ -245,7 +250,7 @@ document.addEventListener('click',e=>{const t=e.target;
     render();return}
   if(!t.closest('#tb'))return;
   const tt=t.closest('[data-t]');if(tt){toast(tt.dataset.t);return}
-  const k=t.closest('[data-k]');if(k){const j=byId(k.dataset.k);j.skip=!j.skip;toast(j.skip?'No check-in for this job':'Check-in needed again');render();return}
+  const k=t.closest('[data-k]');if(k){const j=byId(k.dataset.k);j.skip=!j.skip;saveSkip(j);toast(j.skip?'🚫 No check-in for this job · added to Home':'Check-in needed again · removed from Home');render();return}
   const ed=t.closest('[data-e]');if(ed){const j=byId(ed.dataset.e);F.open=F.open===j.id?0:j.id;render();return}
   const g=t.closest('[data-g]');if(g){const j=byId(g.dataset.g);j.grp=true;j.tick=false;toast('💬 Group created: '+gname(j));render();return}
   const s=t.closest('[data-s]');if(s){const j=byId(s.dataset.s);j.sent=true;toast('🚚 Check-in sent · '+j.client);render();return}

@@ -14,6 +14,8 @@
     </div>
   </div>
 
+  <div class="nochk" id="noChk" hidden></div>
+
   <!-- Today's jobs + Needs attention -->
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start;margin-bottom:22px">
     <div class="card">
@@ -93,5 +95,20 @@
     document.querySelectorAll('main tr').forEach(tr=>{const s=tr.querySelector('.state');if(s)tr.hidden=!HQST.ok(a,s.textContent.trim())});
     document.querySelectorAll('main .cal-h').forEach(h=>{const st=['nsw','vic','qld','wa'].find(c=>h.classList.contains(c));const col=h.parentElement;if(st&&col)col.hidden=!HQST.ok(a,st.toUpperCase())})}
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;HQST.toggle(b.dataset.st);paint()});paint()})();
+</script>
+<style>
+.nochk{background:#fff;border:1px solid var(--line);border-left:4px solid #e0533d;border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.nochk h3{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center} .nochk h3 a{margin-left:auto;font-size:12.5px;font-weight:600}
+.nochk .r{display:flex;gap:10px;align-items:center;font-size:13px;padding:5px 0;border-top:1px solid var(--line-2)}
+.nochk .r small{color:var(--ink-3);margin-left:auto;font-size:11.5px}
+</style>
+<script type="text/hq">
+/* jobs marked "no check-in needed" in Group Check */
+(function(){const box=document.getElementById('noChk');let L=[];try{L=JSON.parse(localStorage.getItem('hq-no-checkin')||'[]')}catch(e){}
+  if(!L.length)return;const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  L.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
+  box.innerHTML=`<h3>🚫 ${L.length} job${L.length===1?'':'s'} won’t get a check-in<a class="link" href="today.html">Open Group Check →</a></h3>`+
+    L.map(x=>`<div class="r"><span class="state ${['NSW','VIC','QLD'].includes(x.st)?x.st.toLowerCase():''}">${e(x.st)}</span><b>${e(x.dl)} · ${e(x.t)}</b><span>${e(x.client)} · ${e(x.job)}</span><small>marked by ${e(x.by)}</small></div>`).join('');
+  box.hidden=false})();
 </script>
 </body></html>
