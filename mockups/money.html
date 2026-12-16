@@ -18,10 +18,10 @@
   </div>
 
   <div class="grid g4 flow" style="margin-bottom:16px">
-    <div class="card fs amber"><span class="fn">①</span><b>Invoices in</b><div class="fv"><b>30 / 54</b> · <span class="am">24 not sent</span> · 1 on payroll · <span class="am">26 to place</span></div><div><button class="btn sm" data-t="Opening the invoice emails (mockup)">📨 Emails</button></div></div>
-    <div class="card fs ok"><span class="fn">②</span><b>Checked against the Time Clock</b><div class="fv"><span class="gr">✓ <b>24</b> match</span> · <span class="gr">≈ <b>1</b> rounding</span> · <span class="rd">Δ <b>5</b> differ</span></div></div>
-    <div class="card fs ok"><span class="fn">③</span><b>Decided</b><div class="fv"><b>49</b> decided</div></div>
-    <div class="card fs ok"><span class="fn">④</span><b>Xero bills</b><div class="fv"><b>32</b> ticked · <b>$31,991.15</b> <small>ex GST</small> · 49 in Xero</div><div><button class="btn sm" data-t="Downloading the Xero file (mockup)">🧾 Xero file ▾</button></div></div>
+    <div class="card kpi"><div class="k-label">① Invoices in</div><div class="k-val num">30 / 54</div><div class="k-sub"><span class="am">24 not sent</span> · 1 on payroll · <span class="am">26 to place</span></div><button class="btn sm" data-t="Opening the invoice emails (mockup)">📨 Emails</button></div>
+    <div class="card kpi"><div class="k-label">② Checked against the Time Clock</div><div class="k-val num" style="color:#2f7a4f">24 <small>match</small></div><div class="k-sub"><span class="gr">≈ 1 rounding</span> · <span class="rd">Δ 5 differ</span></div></div>
+    <div class="card kpi"><div class="k-label">③ Decided</div><div class="k-val num">49</div><div class="k-sub">decided</div></div>
+    <div class="card kpi"><div class="k-label">④ Xero bills</div><div class="k-val num">$31,991.15</div><div class="k-sub">32 ticked · ex GST · 49 in Xero</div><button class="btn sm" data-t="Downloading the Xero file (mockup)">🧾 Xero file ▾</button></div>
   </div>
 
   <div class="ptabs"><a class="on" href="#">Needs review <span class="count">7</span></a><a href="#">Missing <span class="count">4</span></a><a href="#">Approved <span class="count">54</span></a><a href="#">Pay rates</a><a href="#">Pay questions <span class="count">2</span></a></div>
@@ -40,10 +40,7 @@
 </main>
 <style>
 .wkn{display:flex;gap:6px;align-items:center}
-.flow .fs{padding:14px 16px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;background:#f3f4f8;border:1.5px solid var(--line)}
-.flow .fs.ok{border-color:#2f7a4f} .flow .fs .fn{font-size:14px;color:#2f7a4f;font-weight:700} .flow .fs.amber .fn{color:#a16c1d}
-.flow .fs>b{font-size:14px} .flow .fv{font-size:14px} .flow .fv small{color:var(--ink-3)} .flow .am{color:#a16c1d} .flow .gr{color:#2f7a4f} .flow .rd{color:#c0392b}
-.flow .btn{margin-top:4px}
+.flow .k-val small{font-size:15px;font-weight:600} .flow .am{color:#a16c1d} .flow .gr{color:#2f7a4f} .flow .rd{color:#c0392b} .flow .btn{margin-top:10px}
 .wkc{border-left:4px solid var(--c)} .wkc .k-val{color:var(--c)}
 </style>
 <script type="text/hq">
