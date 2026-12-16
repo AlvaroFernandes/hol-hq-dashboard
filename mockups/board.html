@@ -115,6 +115,18 @@ body.dr-open .drawer{transform:none}
 .lg-tabs button{border:0;background:none;font:inherit;font-size:13.5px;padding:6px 12px;border-radius:8px;cursor:pointer;color:var(--ink-2)}
 .lg-tabs button.on{background:#e8f0fe;color:#1d4ed8;font-weight:600}
 .lg-tabs .sort{margin-left:auto}
+.lg-tabs button em{font-style:normal;font-size:11.5px;background:var(--line-2);border-radius:99px;padding:0 6px;margin-left:3px;color:var(--ink-2)}
+.att-drop{border:1.5px dashed #b8c4dc;border-radius:12px;padding:14px;margin-top:12px;display:flex;flex-direction:column;gap:6px;background:#fafbff;outline:none}
+.att-drop:focus,.att-drop.over{border-color:var(--blue);background:#eef3ff}
+.att-drop b{font-size:13.5px} .att-drop>span{font-size:12.5px;color:var(--ink-3)}
+.att-pick{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline}
+.att-drop textarea{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical;background:#fff;margin-top:4px}
+.att-ta{display:flex;justify-content:flex-end}
+.att-l{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.att-i{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.att-i .ic{font-size:20px} .att-i>div{flex:1;min-width:0} .att-i b{display:block;font-size:13px} .att-i small{font-size:11.5px;color:var(--ink-3)}
+.att-q{font-size:13px;white-space:pre-wrap;border-left:3px solid var(--line);padding-left:8px;margin-bottom:3px}
+.att-x{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:13px}
 .lg{padding-top:12px}
 .lg-g{display:grid;grid-template-columns:34px 1fr;gap:0 10px;margin-bottom:14px}
 .lg-g .av{width:30px;height:30px;font-size:11px}
@@ -326,7 +338,27 @@ const avN=n=>{const tm=Object.values(TEAM).find(x=>HQ.fill(x[0])===n);const col=
   return `<span class="av" style="background:${col};color:${tm||n==='HQ'?'#fff':'#5b2169'}">${n==='HQ'?'HQ':n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</span>`};
 const when=d=>{const n=days(iso(d),todayS);const h=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
   return (n===0?'Today':n===1?'Yesterday':DM(d))+' · '+h};
-function renderLog(t){const L=[...buildLog(t)].filter(e=>LOGF.kind==='all'||(['upd','date','done'].includes(e.kind)));
+/* attachments: files or pasted text for a task */
+function attOf(t){if(!t.att){t.att=t.id%2?[{kind:'file',name:'Floor plan.pdf',size:'1.8 MB',by:'Account Manager',at:'with the request'}]:[]}return t.att}
+const fsz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const fic=n=>/\.pdf$/i.test(n)?'📄':/\.(png|jpe?g|gif|webp|heic)$/i.test(n)?'🖼️':/\.(xlsx?|csv)$/i.test(n)?'📊':/\.(docx?)$/i.test(n)?'📝':'📎';
+function renderAtt(t){const A=attOf(t);
+  $('lgBody').innerHTML=`<div class="att-drop" id="attDrop" tabindex="0"><b>Paste text or files here</b><span>Click here and press ⌘V, drag files in, or <label class="att-pick">browse<input type="file" multiple id="attFile" hidden></label></span>
+      <textarea id="attTxt" rows="2" placeholder="…or type / paste a note, e.g. dock booking reference, gate code, client instructions"></textarea><div class="att-ta"><button class="btn sm" id="attAdd">Add note</button></div></div>
+    ${A.length?`<div class="att-l">${A.map((a,i)=>a.kind==='text'?`<div class="att-i txt"><span class="ic">📝</span><div><div class="att-q">${esc(a.text)}</div><small>${esc(a.by)} · ${esc(a.at)}</small></div><button class="att-x" data-ax="${i}" title="Remove">✕</button></div>`
+      :`<div class="att-i"><span class="ic">${fic(a.name)}</span><div><b>${esc(a.name)}</b><small>${a.size} · ${esc(a.by)} · ${esc(a.at)}</small></div><button class="att-x" data-ax="${i}" title="Remove">✕</button></div>`).join('')}</div>`:'<div class="lg-empty">No attachments yet.</div>'}`;
+  const me=HQ.fill(TEAM[ME][0]),now='Today · '+new Date().toTimeString().slice(0,5);
+  const addFiles=fs=>{[...fs].forEach(f=>A.push({kind:'file',name:f.name||'Pasted image.png',size:fsz(f.size||0),by:me,at:now}));if(fs.length){logNow(t,me,'sys',`added ${fs.length} attachment${fs.length>1?'s':''}`);toast('📎 '+fs.length+' file'+(fs.length>1?'s':'')+' attached');done()}};
+  const addText=x=>{x=x.trim();if(!x)return;A.push({kind:'text',text:x,by:me,at:now});logNow(t,me,'sys','added a note to the attachments');toast('📝 Note attached');done()};
+  const done=()=>{const n=$('attN');if(n)n.textContent=A.length;renderAtt(t)};
+  const dz=$('attDrop');
+  dz.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();addFiles(fs);return}if(e.target.id!=='attTxt'){e.preventDefault();addText(e.clipboardData.getData('text'))}});
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files)});
+  $('attFile').onchange=e=>addFiles(e.target.files);
+  $('attAdd').onclick=()=>addText($('attTxt').value);
+  $('lgBody').querySelectorAll('[data-ax]').forEach(b=>b.onclick=()=>{const a=A.splice(+b.dataset.ax,1)[0];logNow(t,me,'sys','removed '+(a.kind==='text'?'a note':'<b>'+esc(a.name)+'</b>')+' from the attachments');done()})}
+function renderLog(t){if(LOGF.kind==='att'){$('lgSort')&&($('lgSort').hidden=true);return renderAtt(t)}$('lgSort')&&($('lgSort').hidden=false);const L=[...buildLog(t)].filter(e=>LOGF.kind==='all'||(['upd','date','done'].includes(e.kind)));
   L.sort((a,b)=>(a.d-b.d)*(LOGF.newest?-1:1));
   if(!L.length){$('lgBody').innerHTML='<div class="lg-empty">Nothing here yet.</div>';return}
   const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.who===e.who&&Math.abs(e.d-g.last)<30*6e4){g.items.push(e);g.last=e.d}else G.push({who:e.who,items:[e],last:e.d})});
@@ -361,7 +393,7 @@ function openTask(id){CURT=id;const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(
      <p><span class="lbl">PO:</span> ${mi(P.po)}</p>
      <p><span class="lbl">Special request or note:</span> ${P.note}</p>
    </div>
-   <div class="lg-tabs" id="lgTabs"><button data-k="all" class="${LOGF.kind==='all'?'on':''}">All activity</button><button data-k="upd" class="${LOGF.kind==='upd'?'on':''}">Job updates</button>
+   <div class="lg-tabs" id="lgTabs"><button data-k="all" class="${LOGF.kind==='all'?'on':''}">All activity</button><button data-k="upd" class="${LOGF.kind==='upd'?'on':''}">Past Updates</button><button data-k="att" class="${LOGF.kind==='att'?'on':''}">📎 Attachments <em id="attN">${attOf(t).length}</em></button>
      <button class="sort" id="lgSort">⇅ ${LOGF.newest?'Newest':'Oldest'} first</button></div>
    <div class="lg" id="lgBody"></div>`;
   renderLog(t);

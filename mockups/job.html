@@ -53,6 +53,16 @@ body.wf-open .wf-scrim{opacity:1;pointer-events:auto} body.wf-open .wf{transform
 body.embed .sidebar,body.embed .topbar,body.embed .crumbs,body.embed .subnav{display:none !important}
 body.embed main.page{margin:0;padding:16px 18px;max-width:none}
 body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-template-columns:1fr !important}
+.jf-add{border:1.5px dashed #b8c4dc;border-radius:10px;padding:10px 12px;background:#fafbff;font-size:12px;color:var(--ink-3);outline:none;display:flex;flex-direction:column;gap:7px}
+.jf-add:focus,.jf-add.over{border-color:var(--blue);background:#eef3ff}
+.jf-pick{color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline}
+.jf-row{display:flex;gap:6px} .jf-row input{flex:1;min-width:0;font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#fff}
+.jf-g{font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 5px}
+.jf-i{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line-2);font-size:12.5px}
+.jf-g+.jf-i{border-top:0} .jf-i .ic{font-size:16px;line-height:1.2} .jf-i>div{flex:1;min-width:0}
+.jf-i a,.jf-i b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .jf-i a{color:var(--blue)}
+.jf-i small{font-size:11px;color:var(--ink-3)} .jf-q{white-space:pre-wrap;border-left:3px solid var(--line);padding-left:7px}
+.jf-x{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:12px}
 </style></head>
 <body data-page="allocation">
 <main class="page">
@@ -111,6 +121,14 @@ body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-t
 
     <div class="stack">
       <div class="card">
+        <div class="card-h"><h2>📎 Links &amp; files</h2><span class="right faint" style="font-size:12px" id="jfN"></span></div>
+        <div class="card-b">
+          <div class="jf-add" id="jfDrop" tabindex="0"><span>Paste a link, text or files here (⌘V), drag files in, or <label class="jf-pick">browse<input type="file" multiple id="jfFile" hidden></label></span>
+            <div class="jf-row"><input id="jfIn" placeholder="https://… or a note"><button class="btn sm" id="jfAdd">Add</button></div></div>
+          <div id="jfList"></div>
+        </div>
+      </div>
+      <div class="card">
         <div class="card-h"><h2>Activity</h2><span class="right faint" style="font-size:12px">every change · who did it</span></div>
         <div class="card-b acts" style="font-size:12.5px">
           <div class="act"><span class="avatar sm" style="background:#0ea5e9">BR</span><div class="grow"><div class="t"><b>Bianca Reis</b> <span class="faint">· Booking Team</span><time>Today 09:20</time></div><div>Asked 3 crew for the bump-in Custom Builder spots</div><div class="chg">Asked: 0 → 3 · no replies yet</div></div></div>
@@ -137,6 +155,36 @@ body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-t
 </aside>
 <script src="assets/shell.js?v=36"></script>
 <script type="text/hq">
+/* links & files added to this job (from the request, the Board attachments, or here) */
+(function(){const JF=[
+  {k:'file',name:'Stand plans – rev C.pdf',size:'2.4 MB',by:'{{staff_ella_first}}',at:'Mon 11:05',src:'with the request'},
+  {k:'file',name:'Site induction form.pdf',size:'380 KB',by:'{{staff_ella_first}}',at:'Mon 11:05',src:'with the request'},
+  {k:'link',url:'https://venue.example.com/loading-dock-booking',by:'Bianca Reis',at:'Today 09:25',src:'Board attachments'},
+  {k:'text',text:'Gate code 4421 · dock booked 21:00 · ask for Sam at security',by:'Bianca Reis',at:'Today 09:26',src:'Board attachments'}];
+  const e=x=>HQ.fill(String(x)).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const fsz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+  const fic=n=>/\.pdf$/i.test(n)?'📄':/\.(png|jpe?g|gif|webp|heic)$/i.test(n)?'🖼️':/\.(xlsx?|csv)$/i.test(n)?'📊':/\.docx?$/i.test(n)?'📝':'📎';
+  const me='You',now=()=>'Today '+new Date().toTimeString().slice(0,5);
+  const $=id=>document.getElementById(id);
+  const toast=t=>{const x=document.createElement('div');x.className='toast';x.textContent=t;document.body.appendChild(x);setTimeout(()=>x.remove(),1800)};
+  function item(a,i){const meta=`<small>${a.size?a.size+' · ':''}${e(a.by)} · ${e(a.at)}${a.src?' · '+e(a.src):''}</small>`,x=`<button class="jf-x" data-x="${i}" title="Remove">✕</button>`;
+    if(a.k==='link')return `<div class="jf-i"><span class="ic">🔗</span><div><a href="${e(a.url)}" target="_blank" rel="noopener">${e(a.url.replace(/^https?:\/\//,''))}</a>${meta}</div>${x}</div>`;
+    if(a.k==='text')return `<div class="jf-i"><span class="ic">📝</span><div><div class="jf-q">${e(a.text)}</div>${meta}</div>${x}</div>`;
+    return `<div class="jf-i"><span class="ic">${fic(a.name)}</span><div><b>${e(a.name)}</b>${meta}</div>${x}</div>`}
+  function render(){const G=[['Files',a=>a.k==='file'],['Links',a=>a.k==='link'],['Notes',a=>a.k==='text']];
+    $('jfList').innerHTML=JF.length?G.map(([h,f])=>{const L=JF.map((a,i)=>[a,i]).filter(([a])=>f(a));return L.length?`<div class="jf-g">${h} · ${L.length}</div>`+L.map(([a,i])=>item(a,i)).join(''):''}).join(''):'<div class="faint" style="font-size:12.5px;margin-top:10px">Nothing added yet.</div>';
+    $('jfN').textContent=JF.length+' item'+(JF.length===1?'':'s')}
+  const addText=v=>{v=v.trim();if(!v)return;const link=/^https?:\/\/\S+$/i.test(v)||/^www\.\S+$/i.test(v);JF.push(link?{k:'link',url:/^www/i.test(v)?'https://'+v:v,by:me,at:now()}:{k:'text',text:v,by:me,at:now()});toast(link?'🔗 Link added':'📝 Note added');render()};
+  const addFiles=fs=>{[...fs].forEach(f=>JF.push({k:'file',name:f.name||'Pasted image.png',size:fsz(f.size||0),by:me,at:now()}));if(fs.length){toast('📎 '+fs.length+' file'+(fs.length>1?'s':'')+' added');render()}};
+  const dz=$('jfDrop');
+  dz.addEventListener('paste',ev=>{const fs=[...(ev.clipboardData?.files||[])];if(fs.length){ev.preventDefault();addFiles(fs);return}if(ev.target.id!=='jfIn'){ev.preventDefault();addText(ev.clipboardData.getData('text'))}});
+  dz.addEventListener('dragover',ev=>{ev.preventDefault();dz.classList.add('over')});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',ev=>{ev.preventDefault();dz.classList.remove('over');addFiles(ev.dataTransfer.files)});
+  $('jfFile').onchange=ev=>addFiles(ev.target.files);
+  $('jfAdd').onclick=()=>{addText($('jfIn').value);$('jfIn').value=''};
+  $('jfIn').onkeydown=ev=>{if(ev.key==='Enter')$('jfAdd').click()};
+  $('jfList').onclick=ev=>{const b=ev.target.closest('[data-x]');if(b){JF.splice(+b.dataset.x,1);toast('Removed');render()}};
+  render()})();
 if(new URLSearchParams(location.search).has('embed'))document.body.classList.add('embed');
 /* people free on the shift day (made up): name, jobs worked in the state, hours this month, last worked */
 const P=[['Lucas Moura',92,171,'11 Dec'],['Joana Pereira',88,140,'13 Dec'],['Tom Walsh',85,161,'11 Dec'],['Julia Alves',77,175,'10 Dec'],['Diego Ramos',64,133,'01 Dec'],
