@@ -188,13 +188,19 @@ const TABS={
   chat:{t:'Group Check · Connect Chat',s:'Tomorrow’s jobs: create each job’s chat group and send the check-in. Mark 🚫 for jobs that don’t need a check-in (they show on Home). Click a job to open everything about it.',
     show:[['','All jobs'],['nogrp','No group yet'],['nosend','Check-in not sent']],rs:'📋 Check-in run sheet',k:'🚫 = no check-in needed (listed on Home)',
     th:'<th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Check-in</th><th>Check-in list</th>'},
-  checkin:{t:'Group Check · Check-in',s:'Send each job’s check-in to its chat group. Mark 🚫 for jobs that don’t need a check-in (they show on Home).',
+  checkin:{t:'Group Check · Check-in',s:'Today’s jobs: who has checked in on Connecteam, and the check-ins still to send. Mark 🚫 for jobs that don’t need a check-in (they show on Home).',
     show:[['','All jobs'],['nosend','Check-in not sent'],['skip','No check-in 🚫']],rs:'📍 Check-in run sheet',k:'🚫 = no check-in needed (listed on Home)',
-    th:'<th style="width:28px"></th><th>Start</th><th>Chat group</th><th>Crew confirmed</th><th>Check-in</th><th>No check-in</th>'},
+    th:'<th style="width:28px"></th><th>Start</th><th>Chat group</th><th>Checked in · CT</th><th>Check-in</th><th>No check-in</th>'},
   ts:{t:'Group Check · Timesheet',s:'Send each job’s timesheet: to the Team Leader, Supervisor or Project Manager if the job has one, otherwise to the chat group. The message is set by admins.',
     show:[['','All jobs'],['tsno','Not sent yet'],['tswait','Waiting to come back']],rs:'🧾 Timesheets',k:'goes to the lead if there is one, else the chat group',
     th:'<th style="width:28px"></th><th>Shift</th><th>Job</th><th>Send to</th><th>Timesheet</th><th>Back?</th>'}}[TAB];
-const F={ts:0,d:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
+/* Check-in looks at TODAY's jobs: groups made and check-ins sent yesterday; who has checked in comes from Connecteam (now 09:45) */
+const NOW='09:45',CIM={2:[0],5:[1]};   /* job → crew who haven't checked in */
+if(TAB==='checkin'){for(let k=J.length-1;k>=0;k--)if(J[k].d===TODAY)J.splice(k,1);J.filter(j=>j.d===addD(TODAY,1)).forEach((j,i)=>J.push({...j,id:100+i,d:TODAY,grp:true,sent:j.t<=NOW||j.t==='20:45',skip:j.t==='20:45',files:[],req:'',
+  crew:j.crew.map((c,k)=>{const late=j.t>NOW,miss=(CIM[i+1]||[]).includes(k);return [c[0],c[1],c[2],c[3],c[2]!=='c'||late||miss?'':addMin(j.t,-12+k*3)]})}))}
+function addMin(t,m){let [h,x]=t.split(':').map(Number);x+=h*60+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+const cin=j=>j.crew.filter(c=>c[4]).length;
+const F={ts:0,d:TAB==='checkin'?TODAY:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
 const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
 function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||HQST.ok(F.st,j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
 function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nofiles'?fpend(j)>0:F.show==='nosend'?(TAB==='chat'?j.grp:true)&&!j.sent&&!j.skip:F.show==='skip'?j.skip:F.show==='tsno'?!j.tsSent:F.show==='tswait'?j.tsSent&&!j.tsBack:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
@@ -212,10 +218,12 @@ function render(){
   $('acts').innerHTML=`<button class="ab blue" data-a="all" ${noG.length?'':'disabled'}>💬 Create chat groups for all jobs <em>${noG.length}</em></button>
     <button class="ab sand" data-a="ticked" ${tk.length?'':'disabled'}>💬 Create the ticked groups <em>${tk.length}</em></button>`;
   const ppl=B.reduce((a,j)=>a+ok(j),0),conf=B.reduce((a,j)=>a+cf(j),0),op=B.reduce((a,j)=>a+open(j),0),cls=new Set(B.map(j=>j.client)).size,sts=[...new Set(B.map(j=>j.st))];
+  document.querySelector('.dn summary').hidden=TAB==='checkin';
   $('dnSum').textContent=`· ${B.length} job${B.length===1?'':'s'} · ${cls} client${cls===1?'':'s'} · ${ppl} people · ${conf} confirmed`;
   $('kpis').innerHTML=`<div class="kb"><small>Jobs</small><b>${B.length}</b><span>${sts.length} state${sts.length===1?'':'s'}</span></div><div class="kb"><small>Clients</small><b>${cls}</b></div><div class="kb"><small>People</small><b>${ppl}</b></div>
     <div class="kb"><small>Confirmed</small><b style="color:#b07d1c">${conf}<i> / ${ppl}</i></b><div class="bar"><i style="width:${ppl?conf/ppl*100:0}%"></i></div></div>
-    <div class="kb"><small>Open spots</small><b style="color:${op?'#b91c1c':'#15803d'}">${op}</b><span>${op?'to fill before the shift':'none'}</span></div>`;
+    ${TAB==='checkin'?(()=>{const ci=B.reduce((a,j)=>a+cin(j),0),due=B.filter(j=>!j.skip&&j.t<=NOW).reduce((a,j)=>a+cf(j),0);return `<div class="kb"><small>Checked in · Connecteam</small><b style="color:${ci>=due?'#15803d':'#b45309'}">${ci}<i> / ${conf}</i></b><span>${due-ci>0?(due-ci)+' not checked in yet for shifts already started':'everyone due so far is in'}</span></div>`})()
+    :`<div class="kb"><small>Open spots</small><b style="color:${op?'#b91c1c':'#15803d'}">${op}</b><span>${op?'to fill before the shift':'none'}</span></div>`}`;
   $('stc').innerHTML=['NSW','VIC','QLD','Other'].filter(s=>B.some(j=>HQST.is(s,j.st))).map(s=>{const L=B.filter(j=>HQST.is(s,j.st)),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
     return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar" style="margin-bottom:2px"><i style="width:${p?c/p*100:0}%"></i></div></div>`}).join('');
   const L=list();
@@ -230,7 +238,7 @@ const grpTd=j=>`<td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))
 const trO=(j,x='')=>`<tr class="jr ${F.open===j.id?'open':''} ${x}" data-j="${j.id}">`;
 function rowCI(j){
   const ci=j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':!j.grp?`<button class="mb" data-g="${j.id}" title="The job needs its chat group first">💬 create group first</button>`:`<button class="mb" data-s="${j.id}">📍 send check-in</button>`;
-  return trO(j,j.skip?'skip':'')+chev(j)+startTd(j)+grpTd(j)+`<td><span style="font-weight:700;color:${cf(j)===ok(j)&&!open(j)?'#15803d':'#b45309'}">${cf(j)}/${ok(j)+open(j)}</span> <span class="faint" style="font-size:12px">${open(j)?open(j)+' open':''}</span></td><td>${ci}</td>
+  return trO(j,j.skip?'skip':'')+chev(j)+startTd(j)+grpTd(j)+`<td>${j.skip?'<span class="faint" style="font-size:12px">—</span>':j.t>NOW?`<span class="faint" style="font-size:12px">starts ${j.t} · 0/${cf(j)}</span>`:`<span style="font-weight:700;color:${cin(j)>=cf(j)?'#15803d':'#b91c1c'}">${cin(j)}/${cf(j)}</span> <span class="faint" style="font-size:12px">${cin(j)>=cf(j)?'all in':(cf(j)-cin(j))+' not in yet'}</span>`}</td><td>${ci}</td>
     <td><div class="cil"><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job (shows on Home)'}">🚫</button></div></div></td></tr>`}
 function rowTS(j){const l=leadOf(j);
   return trO(j)+chev(j)+`<td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}–${j.e}</td><td><b style="font-size:13px">${esc(j.client)}</b> <span class="faint" style="font-size:12.5px">· ${esc(j.job)}</span></td>
@@ -274,7 +282,7 @@ function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'
       <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
         <span class="lk" style="margin-left:auto">${j.hon?`<a class="btn sm" href="job.html?hon=${j.hon}">Job page ↗</a>`:''}<a class="btn sm" href="jobdetail.html">Job Detail</a></span></div>
       <div>${j.crew.map((c,i)=>`<div class="cr"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b> <button class="pen" data-t="Change the person (mockup)">✎</button><div>${esc(c[1])} <button class="pen" data-t="Change the role (mockup)">✎</button> · ${j.t}–${j.e} <button class="pen" data-t="Change the time (mockup)">✎</button> · ${c[3]}</div></div>
-        <span class="cs ${c[2]}">${c[2]==='c'?'✓ confirmed':c[2]==='u'?'· not yet':'✕ declined'}</span><button class="ph" data-msg="${j.id}|${i}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`).join('')}
+        ${TAB==='checkin'&&c[2]==='c'?(c[4]?`<span class="cs c">📍 checked in ${c[4]}</span>`:`<span class="cs ${j.t<=NOW?'d':'u'}">${j.t<=NOW?'✗ not checked in':'· not due yet'}</span>`):''}<span class="cs ${c[2]}">${c[2]==='c'?'✓ confirmed':c[2]==='u'?'· not yet':'✕ declined'}</span><button class="ph" data-msg="${j.id}|${i}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`).join('')}
         ${[...Array(open(j))].map(()=>`<div class="cr"><span class="av" style="border-style:dashed">○</span><div class="nm"><b class="faint">Open spot</b><div>${esc(j.crew[0]?j.crew[0][1]:'')} · ${j.t}–${j.e}</div></div><span class="cs o">to fill</span><a class="btn sm" href="allocation.html">Who’s free</a></div>`).join('')}</div>
     </div></div></td></tr>`}
 const byId=id=>J.find(j=>j.id===+id);
@@ -321,7 +329,8 @@ $('tb').addEventListener('keydown',e=>{const i=e.target.closest('[data-cmi]');if
 $('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){F.st=HQST.toggle(b.dataset.v);render()}});
 $('fShow').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.show=b.dataset.v;render()}});
 document.querySelector('.dnav').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){F.d=addD(F.d,+b.dataset.d);F.open=0;render()}});
-$('tmr').onclick=()=>{F.d=addD(TODAY,1);F.open=0;render()};
+$('tmr').textContent=TAB==='checkin'?'Today':'Tomorrow';
+$('tmr').onclick=()=>{F.d=TAB==='checkin'?TODAY:addD(TODAY,1);F.open=0;render()};
 $('copy').onclick=()=>toast('Check-in list copied: '+list().length+' jobs (mockup)');
 /* message one person on Connecteam */
 let MSG=null;
