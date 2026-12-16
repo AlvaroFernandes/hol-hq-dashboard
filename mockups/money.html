@@ -28,11 +28,11 @@
   <div class="cutl">▸ 📨 1 invoice received after the cut-off — paid next week</div>
 
   <div class="ivf" id="ivSt"></div>
-  <div class="ivf" id="ivCo" style="margin-bottom:14px"></div>
+  <div class="ptabs" id="ivCo" style="margin-top:6px"></div>
 
-  <div class="card">
-    <table>
-      <thead><tr><th>Contractor</th><th>Company</th><th>Job</th><th class="r">Time Clock</th><th class="r">Invoice</th><th class="r">Diff</th><th class="r">Amount</th><th>Status</th><th class="r"></th></tr></thead>
+  <div class="card" style="overflow-x:auto">
+    <table class="ivt">
+      <thead><tr><th>🧾</th><th>Name</th><th>State</th><th>Mailbox · Paid by</th><th class="r">🕘 Time Clock</th><th>📝 Timesheet</th><th class="r">📥 Invoice (ex GST)</th><th class="r">Dif</th><th>Status</th><th>Cause · Fix</th><th>Pay</th><th>Reason · Comment</th></tr></thead>
       <tbody class="num" id="ivB"></tbody>
     </table>
     <div class="side-empty" id="ivE" style="display:none">No invoices for this filter.</div>
@@ -45,6 +45,13 @@
 .ivf button{border:1.5px solid var(--line);background:#eef0f5;border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--ink-2);cursor:pointer}
 .ivf button b{color:var(--ink)} .ivf button.gr{color:#2f7a4f} .ivf button.rd{color:#c0392b} .ivf button.am{color:#a16c1d}
 .ivf button.on{border-color:#a16c1d;background:#fff;box-shadow:0 0 0 1px #a16c1d} .ivf button.co{font-weight:650;color:var(--ink)}
+.ivt{font-size:13px;min-width:1560px} .ivt td:nth-child(2){white-space:nowrap} .ivt td:nth-child(5),.ivt td:nth-child(6),.ivt td:nth-child(7),.ivt td:nth-child(8){white-space:nowrap} .ivt td:nth-child(9){min-width:170px} .ivt td:nth-child(10){min-width:250px;max-width:280px} .ivt td:nth-child(11){min-width:190px} .ivt td:nth-child(12){min-width:140px} .ivt th{white-space:nowrap} .ivt td{vertical-align:top;padding-top:12px;padding-bottom:12px}
+.ivt .ivn{font-weight:650;border-bottom:1.5px dotted var(--ink-3)} .ivt .st-NSW{color:#2f5bd3} .ivt .st-VIC{color:#a16c1d} .ivt .st-QLD{color:#2f7a4f}
+.ivt .mb{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px;white-space:nowrap} .ivt .pby{font:inherit;font-weight:650;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:170px}
+.ivt .cmt{display:inline-block;margin-top:4px;background:#e8eefc;color:#2f5bd3;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:650}
+.ivt .tsk{background:#eef0f5;border-radius:8px;padding:2px 8px;color:#2f7a4f;font-weight:650;white-space:nowrap}
+.ivt .cz{display:inline-block;border-radius:9px;padding:6px 10px;font-weight:700;font-size:12.5px;background:#eef0f5} .ivt .cz.rd{background:#fbe9e7} .ivt .cz.am{background:#fbf1e1} .ivt .cz.gr{background:#e8f4ec}
+.ivt .gr{color:#2f7a4f} .ivt .rd{color:#c0392b} .ivt .am{color:#a16c1d} .ivt td.pay{background:#fff;min-width:170px} .ivt td.pay b{font-size:14px}
 .cutl{font-size:12.5px;color:var(--ink-3);margin:0 0 16px 4px}
 .pai{border-top:4px solid #2f7a4f} .pai-h{font-size:16px;font-weight:700;color:#2f7a4f;margin-bottom:6px} .pai-h b{color:var(--ink)}
 .pai-i{padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;cursor:default} .pai-h+.pai-i{border-top:0} .pai-i small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:1px}
@@ -69,23 +76,36 @@
   document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
   $('wkR').onclick=render;
   /* invoice list: status + company filters (made-up sample) */
-  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa','Felipe','Sofia','Gabriel','Laura'],LN=['M.','R.','G.','S.','B.','L.','W.','C.','F.','A.'];
-  const CO=['Hands On Labour','Hands On Installation','ExpoPower'],JB=['Stand build – Hall 2','Warehouse – General Labour','Australian Open · BUMP IN','Showroom fit-out','Storage room prep','Expo bump out'];
+  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa','Felipe','Sofia','Gabriel','Laura'],LN=['Moreira Lima','Ribeiro','Gomes Prado','Souza','Barros','Lopes Vieira','Walker','Costa','Ferraz','Alves Nunes'];
+  const CO=['Hands On Labour','Hands On Installation','ExpoPower'],STS=['NSW','VIC','QLD'],RATE=45;
   const ST=[['match',24],['round',1],['differ',5],['notsent',24]],IV=[];let k=0;
-  ST.forEach(([st,n])=>{for(let i=0;i<n;i++,k++){const tc=[7.5,8,8.5,15,16,22.5,24][k%7],d=st==='differ'?[1.5,-2,0.5,-1,3][i%5]:st==='round'?0.25:0;IV.push({n:FN[k%FN.length]+' '+LN[(k*7)%LN.length],co:CO[(k*5)%3],job:JB[(k*3)%JB.length],tc,inv:st==='notsent'?null:tc+d,d,st})}});
+  ST.forEach(([st,n])=>{for(let i=0;i<n;i++,k++){const sh=1+(k%3),tc=[7.5,8,8.5][k%3]*sh,d=st==='differ'?[0.5,-2,1.5,-1,3][i%5]:0;
+    IV.push({n:FN[k%FN.length]+' '+LN[(k*7)%LN.length],co:CO[(k*5)%3],stt:STS[(k*2)%3],sh,tc,d,st,inv:st==='notsent'?null:tc+d,no:'INV'+String(40+k*3).padStart(4,'0'),cm:(k%4)?0:1+(k%3),sig:st==='notsent'?0:sh,em:st==='differ'&&i%2===0})}});
   const SL={all:'All',match:'✓ Match',round:'≈ Same total or rounding',differ:'Δ Differ',notsent:'× Not sent'},SC={match:'gr',round:'gr',differ:'rd',notsent:'am'};
+  const $$=v=>'$'+v.toFixed(2);
   let fs='all',fc='all';
-  function ivRender(){const inCo=IV.filter(r=>fc==='all'||r.co===fc),cnt=x=>inCo.filter(r=>r.st===x).length;
+  function ivRender(){const inSt=IV.filter(r=>fs==='all'||r.st===fs),inCo=IV.filter(r=>fc==='all'||r.co===fc),cnt=x=>inCo.filter(r=>r.st===x).length;
     $('ivSt').innerHTML=Object.keys(SL).map(x=>`<button data-s="${x}" class="${x===fs?'on':''} ${SC[x]||''}">${SL[x]} <b>${x==='all'?inCo.length:cnt(x)}</b></button>`).join('');
-    $('ivCo').innerHTML=['all',...CO].map(x=>`<button data-c="${x}" class="co ${x===fc?'on':''}" title="Show only these">${x==='all'?'All':x}</button>`).join('');
+    $('ivCo').innerHTML=['all',...CO].map(x=>`<a href="#" data-c="${x}" class="${x===fc?'on':''}">${x==='all'?'All':x} <span class="count">${inSt.filter(r=>x==='all'||r.co===x).length}</span></a>`).join('');
     const rows=inCo.filter(r=>fs==='all'||r.st===fs);
-    $('ivB').innerHTML=rows.map(r=>{const ds=r.inv==null?'<span class="faint">—</span>':r.d?`<span style="color:${r.d>0?'var(--red)':'var(--amber)'};font-weight:600">${r.d>0?'+':'−'}${Math.abs(r.d)}h</span>`:'<span class="faint">0</span>';
-      const chip={match:'<span class="chip green">✓ match</span>',round:'<span class="chip">≈ rounding</span>',differ:'<span class="chip red">Δ differ</span>',notsent:'<span class="chip amber">× not sent</span>'}[r.st];
-      const act=r.st==='notsent'?'<button class="btn sm" data-t="Chasing the invoice (mockup)">✉ Chase</button>':r.st==='differ'?'<button class="btn sm" data-t="Opening the comparison (mockup)">Check</button>':'<button class="btn sm" data-t="Approved (mockup)">✓ Approve</button>';
-      return `<tr><td><b>${r.n}</b></td><td>${r.co}</td><td>${r.job}</td><td class="r">${r.tc}h</td><td class="r">${r.inv==null?'—':r.inv+'h'}</td><td class="r">${ds}</td><td class="r">${r.inv==null?'—':'$'+(r.inv*38.5).toFixed(2)}</td><td>${chip}</td><td class="r">${act}</td></tr>`}).join('');
+    $('ivB').innerHTML=rows.map((r,i)=>{const tcA=r.tc*RATE,ivA=r.inv==null?null:r.inv*RATE,dif=ivA==null?null:ivA-tcA;
+      const sel=`<select class="pby">${CO.map(c=>`<option${c===r.co?' selected':''}>${c}</option>`).join('')}</select>`;
+      const S={match:['gr','✓ Invoice = Time Clock','all days match'],round:['gr','≈ Same total','days split differently'],differ:['rd','Δ Invoice ≠ Time Clock','1 day differ: hours'],notsent:['am','× Not sent','no invoice yet']}[r.st];
+      const C=r.st==='notsent'?['am','✉ Chase the invoice','Send a reminder before the cut-off.']:r.st==='differ'?(r.d>0?['rd','↑ More hours than the Time Clock','Pay the Time Clock and ✉ email them the days that differ.']:['am','↓ Charged less than worked','Pay the invoice, and ✉ tell them what they missed (they can invoice it).']):['gr','✓ Pay the invoice',r.st==='round'?'Same hours and rate, days split differently.':''];
+      const pay=r.st==='notsent'?null:(r.st==='differ'&&r.d>0?tcA:ivA),xr=r.st!=='notsent'&&(r.st!=='differ'||r.em);
+      return `<tr><td>🧾</td><td><span class="ivn">${r.n}</span> ▸</td><td><b class="st-${r.stt}">${r.stt}</b></td>
+        <td><div class="mb">📫 ${r.co}</div>${sel}</td>
+        <td class="r"><b>${$$(tcA)}</b><div class="faint">${r.tc.toFixed(2)}h · ${r.sh} shift${r.sh>1?'s':''}</div>${r.cm?`<span class="cmt">💬 ${r.cm}</span>`:''}</td>
+        <td>${r.sig?`📷 <b>${r.sig} signed</b> <span class="tsk">📝 ✓ ${r.sig}</span>`:'<span class="faint">—</span>'}</td>
+        <td class="r">${ivA==null?'<span class="faint">—</span>':`<b>${$$(ivA)}</b> <span class="faint">${r.no}</span>`}</td>
+        <td class="r">${dif==null?'<span class="faint">—</span>':dif?`<b style="color:${dif>0?'#c0392b':'#a16c1d'}">${dif>0?'+':'−'}${$$(Math.abs(dif))}</b>`:'<span class="faint">$0.00</span>'}</td>
+        <td><div class="${S[0]}" style="font-weight:700">${S[1]}</div><div class="${S[0]}">${S[2]}</div></td>
+        <td><div class="cz ${C[0]}">${C[1]}</div>${C[2]?`<div class="faint" style="margin-top:4px">${C[2]}</div>`:''}</td>
+        <td class="pay">${pay==null?'<span class="faint">—</span>':`<b>${$$(pay)}</b>${xr?`<div class="gr">🧾 in Xero 16/12 · ${31+i%3} - WE 13/12/2026</div>`:'<div class="faint">not in Xero yet</div>'}`}</td>
+        <td>${r.em?'<b>Email sent</b>':r.st==='notsent'&&i%3===0?'<b>Reminder sent</b>':''}</td></tr>`}).join('');
     $('ivE').style.display=rows.length?'none':''}
   $('ivSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fs=b.dataset.s;ivRender()}});
-  $('ivCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fc=b.dataset.c;ivRender()}});
+  $('ivCo').addEventListener('click',e=>{const b=e.target.closest('a');if(b){e.preventDefault();fc=b.dataset.c;ivRender()}});
   ivRender();
   document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.className='toast';t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
   render()})();
