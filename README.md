@@ -28,7 +28,7 @@ Which old tabs each page replaces:
 | Home · Overview (`index.html`) | Overview, Reminders, Actions, Follow-ups, My hours |
 | Inbox (`inbox.html`) | Emails, Requests, Email/Client Requests, Doubts, Pay Doubts, Updates |
 | Jobs (`jobs.html`) | Asana, Job Tracker, Job Numbers, Job Detail, New Booking, Email ⇄ Asana, Documents, Quotes, Calendar |
-| Group Check (`today.html`, was Today) | Day Board, Check-in, Actions |
+| Group Check (`today.html`, was Today; tomorrow’s jobs, chat groups and check-ins, accordion per job) | Day Board, Check-in, Actions |
 | Crew & roster › Job Detail (`jobdetail.html`), Allocation (`allocation.html`) › Job page (`job.html`) | Crew · Connecteam, Job Detail |
 | Timesheets & pay (`money.html`) | Timesheets, Cross-Check, Payroll, Pay Rates |
 | Invoicing (`invoices.html`) | Invoices, Not invoiced yet |

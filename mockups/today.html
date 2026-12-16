@@ -4,68 +4,249 @@
 <script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=8">
 <style>
-.ci{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.ci > div{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px}
-.ci small{display:block;color:var(--ink-3);font-size:11px}
-.ci .late{border-color:#f2c4bf;background:var(--red-bg)}
-.ci .wait{border-style:dashed}
+[hidden]{display:none !important}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px}
+.seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg2 button:disabled{opacity:.4;cursor:default}
+.fh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px}
+.fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.fh .sep{width:1px;height:22px;background:var(--line)}
+.dnav{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+.dnav button{border:0;background:none;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer;color:var(--ink-2)} .dnav button:hover{background:#f3f4f7}
+.dnav b{padding:6px 12px;font-size:13px;font-weight:650;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.ab{border:0;border-radius:10px;font:inherit;font-size:13.5px;font-weight:700;padding:9px 15px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.ab em{font-style:normal;font-size:11.5px;background:rgba(255,255,255,.3);border-radius:99px;padding:1px 8px}
+.ab.blue{background:#2f5bd3;color:#fff} .ab.sand{background:#f3e3c3;color:#8a5a12} .ab.line{background:#fff;border:1px solid var(--line);color:var(--ink-2)} .ab.gold{background:#c98a1b;color:#fff}
+.ab:disabled{opacity:.45;cursor:default}
+.dn summary{cursor:pointer;font-size:16px;font-weight:750;list-style:none;display:flex;gap:8px;align-items:baseline;margin-bottom:10px}
+.dn summary::-webkit-details-marker{display:none}
+.dn summary .ar{display:inline-block;transition:transform .15s;font-size:12px} .dn[open] summary .ar{transform:rotate(90deg)}
+.dn summary span.s{font-weight:500;color:var(--ink-3);font-size:14px}
+.k5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px}
+.kb{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kb small{display:block;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.kb b{font-size:26px;font-weight:750} .kb b i{font-style:normal;font-size:14px;color:var(--ink-3);font-weight:600}
+.kb span{display:block;font-size:12px;color:var(--ink-3)}
+.kb .bar{height:5px;border-radius:9px;background:var(--line-2);margin-top:8px;overflow:hidden} .kb .bar i{display:block;height:100%;background:#b07d1c}
+.stc{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-bottom:16px}
+.sc{background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:11px 14px}
+.sc .h{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--ink-3)} .sc .h b{color:var(--c);font-size:16px}
+.sc .h .r{margin-left:auto;font-weight:700;color:var(--c)}
+.sc .bar{height:5px;border-radius:9px;background:var(--line-2);margin:8px 0;overflow:hidden} .sc .bar i{display:block;height:100%;background:var(--c)}
+.rc{display:inline-block;font-size:12px;background:var(--line-2);border-radius:99px;padding:2px 9px;margin:2px 4px 2px 0} .rc b{margin-left:3px}
+.rs-h{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line)}
+.rs-h h2{margin:0;font-size:15px} .rs-h .s{font-size:13px;color:var(--ink-3)} .rs-h .k{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.rs{width:100%;border-collapse:collapse;font-size:13px}
+.rs th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;background:#f7f8fa;border-bottom:1px solid var(--line)}
+.rs td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.rs tr.jr{cursor:pointer} .rs tr.jr:hover td{background:#fafbff} .rs tr.jr.open td{background:#f5f8ff;border-bottom-color:transparent}
+.rs .chev{display:inline-block;color:var(--ink-3);transition:transform .15s;font-size:11px} .rs tr.open .chev{transform:rotate(90deg)}
+.stt{font-weight:700} .stt.nsw{color:var(--blue)} .stt.vic{color:#b45309} .stt.qld{color:var(--green)} .stt.wa{color:#7c3aed}
+.grp{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:650;border-radius:99px;padding:4px 11px;max-width:440px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp.no{background:#f8ecd9;color:#9a5b0b} .grp.yes{background:#e6f4ea;color:#15803d}
+.ty{font-size:10.5px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--ink-3);margin-left:6px}
+.who{line-height:1.55}
+.who .c{color:var(--ink)} .who .u{color:#b45309} .who .d{color:#b91c1c;text-decoration:line-through} .who .o{color:var(--ink-3);font-style:italic}
+.mb{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;font-weight:650;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.mb:hover{border-color:var(--ink)} .mb.done{background:#e6f4ea;border-color:#bfe3ca;color:#15803d;cursor:default}
+.cil{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.cil select{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:#f3f4f7;color:var(--ink-2)}
+.cil .bt{display:flex;gap:5px} .cil .bt button{border:1px solid var(--line);background:#fff;border-radius:7px;width:30px;height:26px;cursor:pointer;font-size:12px}
+.cil .bt button.on{background:#fde2e2;border-color:#f5c2c2}
+tr.skip td{opacity:.55}
+/* accordion */
+.acc>td{background:#f5f8ff;padding:0 12px 14px}
+.ja{background:#fff;border:1px solid #d9e3fb;border-radius:14px;overflow:hidden}
+.ja-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:#f1f3f8;padding:11px 16px;font-size:13.5px;border-bottom:1px solid var(--line)}
+.ja-h b{font-size:14.5px} .ja-h .ev{color:var(--ink-3);font-weight:600} .ja-h .m{color:var(--ink-3)} .ja-h .cf{margin-left:auto;font-weight:700}
+.ja-b{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.cm{border:1px solid var(--line);border-radius:10px}
+.cm summary{cursor:pointer;padding:9px 14px;font-size:13.5px;list-style:none} .cm summary::-webkit-details-marker{display:none}
+.cm summary b{font-weight:750} .cm summary span{color:var(--ink-3)}
+.cm .cmb{padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+.cm .cmi{font-size:12.5px;background:#f7f8fa;border-radius:8px;padding:7px 10px} .cm .cmi b{font-weight:650} .cm .cmi small{color:var(--ink-3);margin-left:6px}
+.cm .cmf{display:flex;gap:8px} .cm .cmf input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tb{border:1px solid var(--line);background:#fff;border-radius:9px;font:inherit;font-size:13px;font-weight:650;padding:6px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
+.tb:hover{border-color:var(--ink)} .tb.dash{border-style:dashed} .tb.on{background:#e6f4ea;border-color:#bfe3ca;color:#15803d;border-style:solid}
+.tb input{width:15px;height:15px;margin:0}
+.shn{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink-3)}
+.shn input{border:1px solid var(--line);background:#f3f4f7;border-radius:99px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:650;width:220px}
+.chk{margin-left:auto;display:flex;gap:6px} .chk span{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px} .chk .ok{background:#e6f4ea;color:#15803d} .chk .no{background:#fde2e2;color:#b91c1c} .chk .uk{background:var(--line-2);color:var(--ink-3)}
+.asn{display:flex;gap:6px;flex-wrap:wrap} .asn span,.asn button{font:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;border:0}
+.asn .w{background:#fbefd5;color:#9a5b0b} .asn .g{background:var(--line-2);color:var(--ink-2)} .asn .ok{background:#e6f4ea;color:#15803d} .asn button{background:#eef1f6;color:var(--ink-2);cursor:pointer;border:1px solid var(--line)}
+.cr{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line-2)}
+.cr .av{width:38px;height:38px;border-radius:10px;background:#eef1f6;display:grid;place-items:center;font-size:12px;font-weight:750;color:var(--ink-2);flex:none;border:1px solid var(--line)}
+.cr .nm{flex:1;min-width:0} .cr .nm b{font-size:14px;font-weight:650} .cr .nm div{font-size:12.5px;color:var(--ink-3)}
+.cr .pen{border:0;background:none;cursor:pointer;color:var(--ink-3);font-size:12px;padding:0 4px}
+.cs{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px} .cs.c{background:#e6f4ea;color:#15803d} .cs.u{background:#ffedd5;color:#b45309} .cs.d{background:#fde2e2;color:#b91c1c} .cs.o{background:var(--line-2);color:var(--ink-3)}
+.ph{border:1px solid var(--line);background:#fff;border-radius:9px;width:38px;height:32px;cursor:pointer}
+.lk{display:flex;gap:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;z-index:50}
+.empty{padding:36px;text-align:center;color:var(--ink-3)}
+input[type=checkbox].tk{width:15px;height:15px;cursor:pointer}
 </style></head>
 <body data-page="today">
-<main class="page">
-  <div class="page-head">
-    <div><div class="crumbs">Tuesday, 15 December · 08:38</div><h1>Group Check</h1><p>Live view of every job running today: who has checked in, who is late, and what HQ sent. Automations are set by admins in Admin › Automations.</p></div>
-    <div class="actions"><div class="seg"><button class="on">Today</button><button>Tomorrow</button></div><button class="btn">◀ ▶</button></div>
+<main class="page" style="max-width:none">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Group Check</h1><p>Tomorrow’s jobs: create each job’s chat group, send the check-in and pick who looks after the check-in list. Click a job to open everything about it.</p></div>
+    <div class="actions" style="align-items:center;gap:10px">
+      <div class="dnav"><button data-d="-1">‹</button><b id="dLab"></b><button data-d="1">›</button></div>
+      <button class="btn" id="tmr">Tomorrow</button>
+    </div>
   </div>
 
-  <div class="alert red">⚠ <span><b>8 crew groups haven't been told about a change</b> · {{client_expolink}} {{event_tennis}}, Tue to Sun</span><button class="btn sm">Send update to all 8</button></div>
+  <div class="card"><div class="fh">
+    <span class="lab">State</span><div class="seg2" id="fSt"></div>
+    <span class="sep"></span>
+    <span class="lab">Type</span><div class="seg2" id="fTy"></div>
+    <span class="sep"></span>
+    <span class="lab">Show</span><div class="seg2" id="fShow"><button data-v="" class="on">All jobs</button><button data-v="nogrp">No group yet</button><button data-v="nosend">Check-in not sent</button></div>
+  </div></div>
 
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">Jobs today</div><div class="k-val num">5</div><div class="k-sub">3 NSW · 2 VIC</div></div>
-    <div class="card kpi"><div class="k-label">Checked in</div><div class="k-val num" style="color:var(--green)">7<span class="faint" style="font-size:18px">/9</span></div><div class="k-sub">2 not yet due</div></div>
-    <div class="card kpi"><div class="k-label">Late</div><div class="k-val num" style="color:var(--red)">1</div><div class="k-sub">{{event_tennis}} · 8 min</div></div>
-    <div class="card kpi"><div class="k-label">Timesheets in</div><div class="k-val num">0<span class="faint" style="font-size:18px">/9</span></div><div class="k-sub">we chase them 20 min after each finish</div></div>
-  </div>
+  <div class="acts" id="acts"></div>
 
-  <div class="grid g-main">
-    <div class="stack">
-      <div class="card">
-        <div class="card-h"><h2>{{client_expolink}} · {{event_tennis}}</h2><span class="state vic">VIC</span><span class="faint">10:30 IN · {{staff_grace_short}}</span><span class="right chip amber">5 / 6 in</span></div>
-        <div class="card-b ci">
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Bruno C.<small>Custom · in 10:12</small></div></div>
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Diego R.<small>Custom · in 10:20</small></div></div>
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Ana L.<small>Custom · in 10:24</small></div></div>
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Pedro M.<small>Custom · in 10:29</small></div></div>
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Sam K.<small>Painter · in 10:15</small></div></div>
-          <div class="late"><span class="avatar sm" style="background:var(--red)">!</span><div>Kai T.<small>Extra · 8 min late · <a href="#" style="text-decoration:underline">call</a></small></div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>{{client_brightside}} · {{site_bathline}}</h2><span class="state nsw">NSW</span><span class="faint">07:00 · {{staff_ella_short}}</span><span class="right chip green">2 / 2 in</span></div>
-        <div class="card-b ci">
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Lucas M.<small>Custom · in 06:52</small></div></div>
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Joana P.<small>Custom · in 06:58</small></div></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>{{client_brightside}} · Warehouse General Labour</h2><span class="state nsw">NSW</span><span class="faint">07:30</span><span class="right chip green">1 / 1 in</span></div>
-        <div class="card-b ci">
-          <div><span class="avatar sm" style="background:var(--green)">✓</span><div>Tom W.<small>Labour · in 07:24</small></div></div>
-        </div>
-      </div>
-    </div>
+  <details class="dn" open><summary><span class="ar">▶</span>📊 The day in numbers <span class="s" id="dnSum"></span></summary>
+    <div class="k5" id="kpis"></div>
+    <div class="stc" id="stc"></div>
+  </details>
 
-    <div class="stack">
-      <div class="card">
-        <div class="card-h"><h2>Recent actions</h2><span class="right faint" style="font-size:12px">sent automatically</span></div>
-        <div class="card-b tl" style="font-size:12.5px">
-          <div class="r"><time>10:38</time>Kai T. hasn't checked in. SMS sent</div>
-          <div class="g"><time>10:29</time>Pedro M. checked in · {{event_tennis}}</div>
-          <div class="b"><time>09:20</time>Check-in reminder sent to 6 crew</div>
-          <div class="g"><time>07:24</time>Tom W. checked in · Warehouse</div>
-        </div>
-      </div>
-    </div>
+  <div class="card" style="overflow:hidden">
+    <div class="rs-h"><h2 id="rsT"></h2><span class="s" id="rsS"></span><button class="btn sm" id="copy">📋 Copy check-in list</button><span class="k">✓ confirmed · “·” not yet · ✕ declined · ○ open spot</span></div>
+    <div style="overflow:auto"><table class="rs"><thead><tr><th style="width:28px"></th><th style="width:30px"></th><th>Start</th><th>Chat group</th><th>Who’s in it</th><th>Check-in</th><th>Check-in list</th></tr></thead><tbody id="tb"></tbody></table></div>
   </div>
 </main>
 <script src="assets/shell.js?v=34"></script>
+<script type="text/hq">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+const TODAY='2026-12-15';
+const addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const lab=s=>{const d=new Date(s+'T00:00'),n=Math.round((d-new Date(TODAY+'T00:00'))/864e5);return (n===0?'Today · ':n===1?'Tomorrow · ':'')+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})};
+const ddmm=s=>s.slice(8,10)+'.'+s.slice(5,7);
+const BT=['{{me_first}}','{{staff_ella}}','{{staff_grace}}'].map(x=>HQ.fill(x));
+const ME=BT[0];
+
+/* sample jobs (made-up crew); crew: [name, role, status c=confirmed u=not yet d=declined, phone] */
+const J=[
+ {d:'2026-12-15',st:'NSW',t:'07:00',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,grp:true,sent:true,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
+ {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
+ {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Bathroom showroom fit-out',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Showroom',addr:'88 Parramatta Rd, Camperdown NSW 2050',hon:'',ask:0,asana:false,chk:['ok','ok','ok'],crew:[['Bruno Teixeira','Custom Builder Experienced','c','0400 111 202']]},
+ {d:'2026-12-16',st:'NSW',t:'07:15',e:'15:00',client:'{{client_brightside}}',job:'Warehouse South – stock move',ty:'Shopfitting',venue:'Warehouse South',addr:'Unit 9, 40 Example Rd, Botany NSW 2019',hon:'HON-24842',ask:1,asana:true,chk:['ok','no','uk'],crew:[['Diego Moura','Custom Builder','c','0400 111 203']]},
+ {d:'2026-12-16',st:'VIC',t:'08:00',e:'16:00',client:'{{client_expolink}}',job:'{{event_tennis}} · BUMP IN',ev:'{{event_tennis}}',ty:'Expo',venue:'Melbourne Park',addr:'Olympic Blvd, Melbourne VIC 3001',hon:'HON-24780',ask:6,grp:true,asana:true,chk:['ok','ok','ok'],shared:true,
+   cm:[['{{staff_grace}}','Gate 7 is closed tomorrow, use Gate 5.','Yesterday 16:20']],
+   crew:[['Camila Pereira','Custom Builder','c','0400 111 204'],['Felipe Ramos','Custom Builder','c','0400 111 205'],['Laura Mendes','Custom Builder','c','0400 111 206'],['Ana Costa','Custom Builder','c','0400 111 207'],['Sofia Lima','Custom Builder','c','0400 111 208'],['Rafael Rocha','Supervisor','c','0400 111 209']]},
+ {d:'2026-12-16',st:'VIC',t:'10:00',e:'16:00',client:'{{client_northwind}}',job:'Northside – Christmas Storage Room Prep',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Northside Shopping Centre',addr:'1 Example Pde, Preston VIC 3072',hon:'HON-24808',ask:2,asana:true,chk:['ok','ok','uk'],
+   crew:[['Gabriel Barros','Labour','c','0400 111 210'],['Lucas Silva','Labour','u','0400 111 211']]},
+ {d:'2026-12-16',st:'QLD',t:'07:00',e:'15:00',client:'{{client_summit}}',job:'Stand build – Hall 2',ty:'Expo',venue:'Brisbane Convention & Exhibition Centre',addr:'Merivale St, South Brisbane QLD 4101',hon:'HON-24847',ask:3,asana:true,chk:['ok','no','no'],
+   crew:[['Mateus Ribeiro','Installer','c','0400 111 212'],['Isabela Gomes','Installer','c','0400 111 213'],['Thiago Nunes','Installer','d','0400 111 214']]},
+ {d:'2026-12-16',st:'NSW',t:'20:45',e:'23:30',client:'{{client_brightside}}',job:'J31185 – {{brand_aurora}} 8x3 stage 2 · OUT',ev:'Sydney Christmas Trade Expo 2026',ty:'Expo',venue:'ICC Sydney',addr:'14 Darling Dr, Sydney NSW 2000',hon:'HON-24790',ask:3,asana:true,chk:['ok','no','uk'],
+   crew:[['Julia Alves','Project Manager','c','0400 111 215'],['Carolina Duarte','Custom Builder','c','0400 111 216'],['Leonardo Martins','Custom Builder','c','0400 111 217']]},
+ {d:'2026-12-17',st:'NSW',t:'07:00',e:'15:00',client:'{{client_northwind}}',job:'Pop-up install – Martin Place',ty:'Expo',venue:'Martin Place',addr:'Martin Place, Sydney NSW 2000',hon:'HON-24835',ask:4,asana:true,chk:['ok','ok','ok'],
+   crew:[['Beatriz Santos','Labour','c','0400 111 218'],['Gustavo Araujo','Labour','u','0400 111 219'],['Natalia Carvalho','Labour','c','0400 111 220']]}
+].map((j,i)=>({...j,id:i+1,client:HQ.fill(j.client),job:HQ.fill(j.job),ev:j.ev?HQ.fill(j.ev):'',grp:!!j.grp,sent:!!j.sent,skip:false,owner:'',tick:false,shared:!!j.shared,allc:false,
+  cm:(j.cm||[]).map(c=>[HQ.fill(c[0]),c[1],c[2]]),shn:`${j.t} ${j.crew[0][1]}`}));
+
+const F={d:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
+const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
+function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||!F.st.length||F.st.includes(j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
+function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nosend'?j.grp&&!j.sent&&!j.skip:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
+const ok=j=>j.crew.filter(c=>c[2]!=='d').length,cf=j=>j.crew.filter(c=>c[2]==='c').length,open=j=>Math.max(0,j.ask-ok(j));
+const STC={NSW:'#2f5bd3',VIC:'#b07d1c',QLD:'#3f9a5e',WA:'#7c3aed'};
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+function render(){
+  $('dLab').textContent=lab(F.d);
+  const B=base();
+  $('fSt').innerHTML=['','NSW','VIC','QLD','WA'].map(v=>{const n=base('st').filter(j=>!v||j.st===v).length,on=v?F.st.includes(v):!F.st.length;return `<button data-v="${v}" class="${on?'on':''}" ${n||!v||on?'':'disabled'} title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${n}</em></button>`}).join('');
+  $('fTy').innerHTML=['','Expo','Shopfitting'].map(v=>`<button data-v="${v}" class="${F.ty===v?'on':''}">${v||'All'}<em>${base('ty').filter(j=>!v||j.ty===v).length}</em></button>`).join('');
+  $('fShow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.show));
+  const noG=B.filter(j=>!j.grp),tk=B.filter(j=>j.tick&&!j.grp),toSend=B.filter(j=>j.grp&&!j.sent&&!j.skip);
+  $('acts').innerHTML=`<button class="ab blue" data-a="all" ${noG.length?'':'disabled'}>💬 Create chat groups for all jobs <em>${noG.length}</em></button>
+    <button class="ab sand" data-a="ticked" ${tk.length?'':'disabled'}>💬 Create the ticked groups <em>${tk.length}</em></button>
+    <button class="ab line" data-a="tick" ${noG.length?'':'disabled'}>☑ tick all ${noG.length} without a group</button>
+    <button class="ab gold" data-a="send" ${toSend.length?'':'disabled'}>🚚 Send check-in to all groups <em>${toSend.length}</em></button>`;
+  const ppl=B.reduce((a,j)=>a+ok(j),0),conf=B.reduce((a,j)=>a+cf(j),0),op=B.reduce((a,j)=>a+open(j),0),cls=new Set(B.map(j=>j.client)).size,sts=[...new Set(B.map(j=>j.st))];
+  $('dnSum').textContent=`· ${B.length} job${B.length===1?'':'s'} · ${cls} client${cls===1?'':'s'} · ${ppl} people · ${conf} confirmed`;
+  $('kpis').innerHTML=`<div class="kb"><small>Jobs</small><b>${B.length}</b><span>${sts.length} state${sts.length===1?'':'s'}</span></div><div class="kb"><small>Clients</small><b>${cls}</b></div><div class="kb"><small>People</small><b>${ppl}</b></div>
+    <div class="kb"><small>Confirmed</small><b style="color:#b07d1c">${conf}<i> / ${ppl}</i></b><div class="bar"><i style="width:${ppl?conf/ppl*100:0}%"></i></div></div>
+    <div class="kb"><small>Open spots</small><b style="color:${op?'#b91c1c':'#15803d'}">${op}</b><span>${op?'to fill before the shift':'none'}</span></div>`;
+  $('stc').innerHTML=['NSW','VIC','QLD','WA'].filter(s=>sts.includes(s)).map(s=>{const L=B.filter(j=>j.st===s),p=L.reduce((a,j)=>a+ok(j),0),c=L.reduce((a,j)=>a+cf(j),0),R={},nc=new Set(L.map(j=>j.client)).size;L.forEach(j=>j.crew.filter(x=>x[2]!=='d').forEach(x=>R[x[1]]=(R[x[1]]||0)+1));
+    return `<div class="sc" style="--c:${STC[s]}"><div class="h"><b>${s}</b>${L.length} job${L.length===1?'':'s'} · ${nc} client${nc===1?'':'s'} · <b style="color:var(--ink);font-size:13px">${p}</b> people<span class="r">${c}/${p} ✓</span></div><div class="bar"><i style="width:${p?c/p*100:0}%"></i></div>${Object.entries(R).sort().map(([r,n])=>`<span class="rc">${r}<b>${n}</b></span>`).join('')}</div>`}).join('');
+  const L=list();
+  $('rsT').textContent='📋 Check-in run sheet — '+lab(F.d).split(' · ')[0];
+  const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length;
+  $('rsS').textContent=`${L.length} job${L.length===1?'':'s'} · ${g} group${g===1?'':'s'} created · ${sn} check-in${sn===1?'':'s'} sent`;
+  $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="7" class="empty">No jobs for this day with these filters.</td></tr>'}
+function row(j){
+  const who=j.crew.map(c=>`<span class="${c[2]}">${c[2]==='c'?'✓':c[2]==='u'?'·':'✕'} ${esc(c[0])}</span>`).concat([...Array(open(j))].map(()=>'<span class="o">○ open spot</span>')).join(',<br>');
+  const ci=!j.grp?`<button class="mb" data-g="${j.id}">💬 create group</button>`:j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':`<button class="mb" data-s="${j.id}">🚚 send now</button>`;
+  return `<tr class="jr ${F.open===j.id?'open':''} ${j.skip?'skip':''}" data-j="${j.id}"><td><span class="chev">▶</span></td>
+    <td>${j.grp?'':`<input type="checkbox" class="tk" data-tk="${j.id}" ${j.tick?'checked':''} title="Tick to create this group">`}</td>
+    <td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}<span class="ty">${j.ty}</span></td>
+    <td><span class="grp ${j.grp?'yes':'no'}" title="${esc(gname(j))}">${j.grp?'💬':'✎'} ${esc(gname(j))}</span></td>
+    <td class="who">${who}</td><td>${ci}</td>
+    <td><div class="cil"><select data-o="${j.id}"><option value="">who?</option>${BT.map(b=>`<option ${j.owner===b?'selected':''}>${esc(b)}</option>`).join('')}</select><div class="bt"><button data-k="${j.id}" class="${j.skip?'on':''}" title="${j.skip?'Check-in needed again':'No check-in needed for this job'}">🚫</button><button data-e="${j.id}" title="Open the job">✎</button></div></div></td></tr>`}
+function acc(j){const CK=['address','shift notes','geofence'],sym={ok:'✓',no:'✗',uk:'◌'};
+  return `<tr class="acc"><td colspan="7"><div class="ja">
+    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b>${j.ev?`<span class="ev">· 🎪 ${esc(j.ev)}</span>`:''}<span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${cf(j)===ok(j)&&!open(j)?'#15803d':'#b45309'}">${cf(j)}/${Math.max(j.ask,ok(j))||ok(j)} confirmed</span></div>
+    <div class="ja-b">
+      <details class="cm" ${j.cm.length?'open':''}><summary>💬 <b>Comments (${j.cm.length})</b> <span>· ${j.cm.length?'latest '+esc(j.cm[j.cm.length-1][2]):'none yet — anyone can write one'} ▸</span></summary>
+        <div class="cmb">${j.cm.map(c=>`<div class="cmi"><b>${esc(c[0])}</b><small>${esc(c[2])}</small><div>${esc(c[1])}</div></div>`).join('')}
+        <div class="cmf"><input placeholder="Write a comment for the team…" data-cmi="${j.id}"><button class="btn sm" data-cma="${j.id}">Post</button></div></div></details>
+      <div class="tools">
+        ${j.grp?'':`<label class="tb"><input type="checkbox" data-tk="${j.id}" ${j.tick?'checked':''}> pick</label>`}
+        ${j.grp?`<span class="tb on">💬 Chat group created</span>`:`<button class="tb" data-g="${j.id}">💬 Create chat group</button><button class="tb" data-t="Pick an existing Connecteam group (mockup)">🔗 Use a Connecteam group</button>`}
+        <span class="shn">✎ edit: <input value="${esc(j.shn)}" data-shn="${j.id}" title="Shift name in Connecteam"></span>
+        <button class="tb" data-t="Add a meal or travel allowance (mockup)">＋ Allowance</button>
+        <button class="tb" data-t="Message the group (mockup)">✍️ Message the group</button>
+        <button class="tb" data-t="Shift invites sent in Connecteam (mockup)">📨 Send invites</button>
+        <button class="tb" data-t="Timesheet copied (mockup)">🧾 Copy timesheet</button>
+        <button class="tb" data-t="Timesheet posted in the chat (mockup)">🧾 Timesheet → chat</button>
+        <button class="tb" data-t="Crew list copied (mockup)">📋 Copy crew</button>
+        <button class="tb dash ${j.shared?'on':''}" data-shared="${j.id}">✋ 📋 Job info shared</button>
+        <button class="tb dash ${j.allc?'on':''}" data-allc="${j.id}">✋ ✅ All crew confirmed</button>
+        <span class="chk">${CK.map((k,i)=>`<span class="${j.chk[i]}">${sym[j.chk[i]]} ${k}</span>`).join('')}</span>
+      </div>
+      <div class="asn">${j.asana?`<span class="ok">✓ Asana task ${j.hon}</span>`:'<span class="w">⚠ no Asana task matched</span>'}<span class="g">asked ${j.ask||'?'} · booked ${ok(j)}</span>${j.asana?'':`<button data-t="Pick the Asana task for this job (mockup)">✎ pick the task</button>`}
+        <span class="lk" style="margin-left:auto">${j.hon?`<a class="btn sm" href="job.html?hon=${j.hon}">Job page ↗</a>`:''}<a class="btn sm" href="jobdetail.html">Job Detail</a></span></div>
+      <div>${j.crew.map((c,i)=>`<div class="cr"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b> <button class="pen" data-t="Change the person (mockup)">✎</button><div>${esc(c[1])} <button class="pen" data-t="Change the role (mockup)">✎</button> · ${j.t}–${j.e} <button class="pen" data-t="Change the time (mockup)">✎</button> · ${c[3]}</div></div>
+        <span class="cs ${c[2]}">${c[2]==='c'?'✓ confirmed':c[2]==='u'?'· not yet':'✕ declined'}</span><button class="ph" data-t="Calling ${esc(c[0])} (mockup)" title="Call">📞</button></div>`).join('')}
+        ${[...Array(open(j))].map(()=>`<div class="cr"><span class="av" style="border-style:dashed">○</span><div class="nm"><b class="faint">Open spot</b><div>${esc(j.crew[0]?j.crew[0][1]:'')} · ${j.t}–${j.e}</div></div><span class="cs o">to fill</span><a class="btn sm" href="allocation.html">Who’s free</a></div>`).join('')}</div>
+    </div></div></td></tr>`}
+const byId=id=>J.find(j=>j.id===+id);
+document.addEventListener('click',e=>{const t=e.target;
+  const a=t.closest('[data-a]');if(a){if(a.disabled)return;const B=base();
+    if(a.dataset.a==='all'){const n=B.filter(j=>!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} chat groups created`)}
+    if(a.dataset.a==='ticked'){const n=B.filter(j=>j.tick&&!j.grp);n.forEach(j=>{j.grp=true;j.tick=false});toast(`💬 ${n.length} ticked groups created`)}
+    if(a.dataset.a==='tick')B.filter(j=>!j.grp).forEach(j=>j.tick=true);
+    if(a.dataset.a==='send'){const n=B.filter(j=>j.grp&&!j.sent&&!j.skip);n.forEach(j=>j.sent=true);toast(`🚚 Check-in sent to ${n.length} group${n.length===1?'':'s'}`)}
+    render();return}
+  if(!t.closest('#tb'))return;
+  const tt=t.closest('[data-t]');if(tt){toast(tt.dataset.t);return}
+  const k=t.closest('[data-k]');if(k){const j=byId(k.dataset.k);j.skip=!j.skip;toast(j.skip?'No check-in for this job':'Check-in needed again');render();return}
+  const ed=t.closest('[data-e]');if(ed){const j=byId(ed.dataset.e);F.open=F.open===j.id?0:j.id;render();return}
+  const g=t.closest('[data-g]');if(g){const j=byId(g.dataset.g);j.grp=true;j.tick=false;toast('💬 Group created: '+gname(j));render();return}
+  const s=t.closest('[data-s]');if(s){const j=byId(s.dataset.s);j.sent=true;toast('🚚 Check-in sent · '+j.client);render();return}
+  const sh=t.closest('[data-shared]');if(sh){const j=byId(sh.dataset.shared);j.shared=!j.shared;render();return}
+  const al=t.closest('[data-allc]');if(al){const j=byId(al.dataset.allc);j.allc=!j.allc;render();return}
+  const cma=t.closest('[data-cma]');if(cma){const j=byId(cma.dataset.cma),i=document.querySelector(`[data-cmi="${j.id}"]`);if(i.value.trim()){j.cm.push([ME,i.value.trim(),'just now']);render()}return}
+  if(t.closest('select,input,label,.acc,summary'))return;
+  const r=t.closest('tr.jr');if(r){F.open=F.open===+r.dataset.j?0:+r.dataset.j;render()}});
+$('tb').addEventListener('change',e=>{const tk=e.target.closest('[data-tk]'),o=e.target.closest('[data-o]'),sn=e.target.closest('[data-shn]');
+  if(tk){byId(tk.dataset.tk).tick=tk.checked;render()}
+  if(o){const j=byId(o.dataset.o);j.owner=o.value;if(o.value)toast(o.value+' looks after the check-in list')}
+  if(sn){byId(sn.dataset.shn).shn=sn.value;toast('Shift name updated in Connecteam (mockup)')}});
+$('tb').addEventListener('keydown',e=>{const i=e.target.closest('[data-cmi]');if(i&&e.key==='Enter'){document.querySelector(`[data-cma="${i.dataset.cmi}"]`).click()}});
+$('fSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){F.st=HQST.toggle(b.dataset.v);render()}});
+$('fTy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.ty=b.dataset.v;render()}});
+$('fShow').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F.show=b.dataset.v;render()}});
+document.querySelector('.dnav').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){F.d=addD(F.d,+b.dataset.d);F.open=0;render()}});
+$('tmr').onclick=()=>{F.d=addD(TODAY,1);F.open=0;render()};
+$('copy').onclick=()=>toast('Check-in list copied: '+list().length+' jobs (mockup)');
+render();
+</script>
 </body></html>
