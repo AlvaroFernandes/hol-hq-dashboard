@@ -1,49 +1,37 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Email</title>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Invoices</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=8"></head>
 <body data-page="invoices">
 <main class="page">
   <div class="page-head">
-    <div><h1>Email</h1></div>
-    <div class="actions"><button class="btn" data-t="Checking the mailboxes (mockup)">⟳ Check mail</button></div>
+    <div><h1>Invoices</h1><p>Finished jobs that need an invoice, and invoices waiting on payment.</p></div>
+    <div class="actions"><button class="btn">Export</button><button class="btn dark">Create 9 invoices in Xero</button></div>
   </div>
 
   <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">New this week</div><div class="k-val num" id="emN"></div><div class="k-sub">invoice emails received</div></div>
-    <div class="card kpi"><div class="k-label">To place</div><div class="k-val num" style="color:#a16c1d" id="emP"></div><div class="k-sub">not linked to a contractor yet</div></div>
-    <div class="card kpi"><div class="k-label">After the cut-off</div><div class="k-val num" style="color:#c0392b" id="emL"></div><div class="k-sub">paid next week</div></div>
-    <div class="card kpi"><div class="k-label">Replies to send</div><div class="k-val num" id="emR"></div><div class="k-sub">differences to explain</div></div>
+    <div class="card kpi"><div class="k-label">Ready to invoice</div><div class="k-val num">$38,420</div><div class="k-sub">9 jobs · hours approved</div></div>
+    <div class="card kpi"><div class="k-label">Waiting on hours</div><div class="k-val num">$12,900</div><div class="k-sub">4 jobs · timesheets in review</div></div>
+    <div class="card kpi"><div class="k-label">Sent, unpaid</div><div class="k-val num">$64,105</div><div class="k-sub">22 invoices</div></div>
+    <div class="card kpi"><div class="k-label">Overdue</div><div class="k-val num" style="color:var(--red)">$8,760</div><div class="k-sub">3 invoices · oldest 41 days</div></div>
   </div>
 
-  <div class="ptabs" id="emTabs"></div>
+  <div class="ptabs"><a class="on" href="#">Not invoiced yet <span class="count">13</span></a><a href="#">Sent <span class="count">22</span></a><a href="#">Overdue <span class="count">3</span></a><a href="#">Paid</a><a href="#">Accounts emails</a></div>
 
   <div class="card">
-    <table class="emt">
-      <thead><tr><th></th><th>From</th><th>Subject</th><th>Mailbox</th><th>Received</th><th>Attachment</th><th>Status</th><th class="r"></th></tr></thead>
-      <tbody id="emB"></tbody>
+    <table>
+      <thead><tr><th style="width:28px"><input type="checkbox" checked></th><th>Job</th><th>Client</th><th>Finished</th><th class="r">Hours</th><th class="r">Amount</th><th>Status</th></tr></thead>
+      <tbody class="num">
+        <tr><td><input type="checkbox" checked></td><td><b>J30990</b> Optiver @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">142.5</td><td class="r"><b>$9,840</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>J31122</b> IBM @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">96.0</td><td class="r"><b>$6,620</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>GSE-NIPS</b> NeurIPS ICC Sydney</td><td>{{client_summit}}</td><td>Mon 07 Dec</td><td class="r">64.0</td><td class="r"><b>$4,416</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox" checked></td><td><b>J6606</b> Datadog Stand</td><td>{{client_eyecatch}}</td><td>Mon 07 Dec</td><td class="r">56.0</td><td class="r"><b>$3,864</b></td><td><span class="chip green">Ready</span></td></tr>
+        <tr><td><input type="checkbox"></td><td><b>{{code_ridgeway_sun}}</b> {{site_pharmacy}}</td><td>{{client_ridgeway}}</td><td>Mon 07 Dec</td><td class="r">16.0</td><td class="r faint">~$1,104</td><td><span class="chip amber">1 timesheet in review</span></td></tr>
+        <tr><td><input type="checkbox"></td><td><b>TRS-RP</b> Racking Packup</td><td>{{client_valuemart}}</td><td>Mon 07 Dec</td><td class="r">48.0</td><td class="r faint">~$3,312</td><td><span class="chip red">no PO number</span></td></tr>
+      </tbody>
     </table>
   </div>
 </main>
-<style>
-.emt td{vertical-align:middle} .emt tr.unr td{font-weight:650} .emt .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f5bd3}
-.emt .att{background:#eef0f5;border-radius:8px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
-</style>
-<script type="text/hq">
-(function(){const $=id=>document.getElementById(id);
-  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa'],LN=['Moreira Lima','Ribeiro','Gomes Prado','Souza','Barros','Lopes Vieira','Walker','Costa','Ferraz','Alves Nunes'];
-  const CO=['Hands On Labour','Hands On Installation','ExpoPower'],D=['Mon 14 Dec','Tue 15 Dec','Wed 16 Dec'];
-  const SS=[['placed','<span class="chip green">✓ placed · matched</span>'],['place','<span class="chip amber">to place</span>'],['late','<span class="chip red">after cut-off</span>'],['reply','<span class="chip">✉ reply to send</span>']];
-  const E=[];for(let k=0;k<22;k++){const st=k%7===0?'place':k%9===4?'late':k%6===5?'reply':'placed',dd=st==='late'?2:k%2;E.push({n:FN[k%FN.length]+' '+LN[(k*7)%LN.length],co:CO[(k*5)%3],sub:k%4===3?'Timesheet + invoice WE 13/12':'Invoice '+('INV'+String(40+k*3).padStart(4,'0')),d:D[dd]+(st==='late'?' · 11:20 am':' · '+(8+k%4)+':'+String(k*7%60).padStart(2,'0')+' am'),f:k%4===3?'2 files':'1 PDF',st,unr:k%5===0})}
-  $('emN').textContent=E.length;$('emP').textContent=E.filter(e=>e.st==='place').length;$('emL').textContent=E.filter(e=>e.st==='late').length;$('emR').textContent=E.filter(e=>e.st==='reply').length;
-  let fc='all';
-  function render(){$('emTabs').innerHTML=['all',...CO].map(x=>`<a href="#" data-c="${x}" class="${x===fc?'on':''}">${x==='all'?'All mailboxes':x} <span class="count">${E.filter(e=>x==='all'||e.co===x).length}</span></a>`).join('');
-    $('emB').innerHTML=E.filter(e=>fc==='all'||e.co===fc).map(e=>{const S=SS.find(x=>x[0]===e.st)[1],a=e.st==='place'?'<button class="btn sm" data-t="Placing the invoice (mockup)">Place</button>':e.st==='reply'?'<button class="btn sm" data-t="Opening the reply (mockup)">✉ Reply</button>':'<button class="btn sm" data-t="Opening the email (mockup)">Open</button>';
-      return `<tr class="${e.unr?'unr':''}"><td>${e.unr?'<span class="dot"></span>':''}</td><td>${e.n}</td><td>${e.sub}</td><td>📫 ${e.co}</td><td class="faint">${e.d}</td><td><span class="att">📎 ${e.f}</span></td><td>${S}</td><td class="r">${a}</td></tr>`}).join('')}
-  $('emTabs').addEventListener('click',e=>{const b=e.target.closest('a');if(b){e.preventDefault();fc=b.dataset.c;render()}});
-  document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
-  render()})();
-</script>
-<script src="assets/shell.js?v=42"></script>
+<script src="assets/shell.js?v=43"></script>
 </body></html>

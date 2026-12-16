@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Reports</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=8"></head>
+<body data-page="reports">
+<main class="page">
+  <div class="page-head">
+    <div><h1>Reports</h1></div>
+    <div class="actions"><span class="select">Week: <b>14 – 20 Dec</b></span></div>
+  </div>
+  <div class="grid g3 rpg">
+    <div class="card rp"><div class="rp-i">💵</div><b>Payroll summary</b><p>Hours and pay per contractor, by company and state.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Payroll summary.xlsx (mockup)">⬇ Excel</button><button class="btn sm" data-t="Downloading Payroll summary.pdf (mockup)">⬇ PDF</button></div></div>
+    <div class="card rp"><div class="rp-i">🧾</div><b>Xero bills</b><p>Bills ticked and sent to Xero, with GST split.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Xero bills.csv (mockup)">⬇ CSV</button></div></div>
+    <div class="card rp"><div class="rp-i">Δ</div><b>Invoice vs Time Clock</b><p>Every difference found this week and how it was decided.</p><div class="rp-a"><button class="btn sm" data-t="Downloading differences.xlsx (mockup)">⬇ Excel</button></div></div>
+    <div class="card rp"><div class="rp-i">⎘</div><b>Client invoicing</b><p>Jobs invoiced, not invoiced yet, sent and overdue.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Client invoicing.xlsx (mockup)">⬇ Excel</button></div></div>
+    <div class="card rp"><div class="rp-i">↗</div><b>Margin by job</b><p>Charged vs paid for each job and client.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Margin by job.xlsx (mockup)">⬇ Excel</button></div></div>
+    <div class="card rp"><div class="rp-i">🕘</div><b>Hours by state</b><p>Scheduled and actual hours for NSW, VIC and QLD.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Hours by state.xlsx (mockup)">⬇ Excel</button></div></div>
+  </div>
+</main>
+<style>
+.rpg{gap:14px} .rp{padding:18px} .rp-i{font-size:22px;margin-bottom:6px} .rp b{font-size:15px} .rp p{color:var(--ink-2);font-size:13px;margin:4px 0 12px} .rp-a{display:flex;gap:6px}
+</style>
+<script type="text/hq">
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
+</script>
+<script src="assets/shell.js?v=43"></script>
+</body></html>
