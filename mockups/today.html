@@ -175,8 +175,8 @@ const J=[
  {d:'2026-12-15',st:'NSW',t:'07:00',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,grp:true,sent:true,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
  {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Warehouse – General Labour',ty:'Shopfitting',venue:'Warehouse',addr:'Unit 4, 12 Industrial Ave, Alexandria NSW 2015',hon:'HON-24813',ask:1,asana:true,chk:['ok','ok','ok'],crew:[['Pedro Santos','Labour','c','0400 111 201']]},
  {d:'2026-12-16',st:'NSW',t:'06:45',e:'15:00',client:'{{client_brightside}}',job:'Bathroom showroom fit-out',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Showroom',addr:'88 Parramatta Rd, Camperdown NSW 2050',hon:'',ask:0,asana:false,chk:['ok','ok','ok'],crew:[['Bruno Teixeira','Custom Builder Experienced','c','0400 111 202']]},
- {d:'2026-12-16',st:'NSW',t:'07:15',e:'15:00',tsSent:'chat group',tsBack:true,files:[['Park on level 2 of the client car park · bring a trolley','note','📝']],client:'{{client_brightside}}',job:'Warehouse South – stock move',ty:'Shopfitting',venue:'Warehouse South',addr:'Unit 9, 40 Example Rd, Botany NSW 2019',hon:'HON-24842',ask:1,asana:true,chk:['ok','no','uk'],crew:[['Diego Moura','Custom Builder','c','0400 111 203']]},
- {d:'2026-12-16',st:'VIC',t:'08:00',e:'16:00',tsSent:'Rafael Rocha (Supervisor)',files:[['https://maps.example.com/melbourne-park-gate-7','link','🔗']],client:'{{client_expolink}}',job:'{{event_tennis}} · BUMP IN',ev:'{{event_tennis}}',ty:'Expo',venue:'Melbourne Park',addr:'Olympic Blvd, Melbourne VIC 3001',hon:'HON-24780',ask:6,grp:true,asana:true,chk:['ok','ok','ok'],shared:true,
+ {d:'2026-12-16',st:'NSW',t:'07:15',e:'15:00',tsBack:true,tsRead:true,files:[['Park on level 2 of the client car park · bring a trolley','note','📝']],client:'{{client_brightside}}',job:'Warehouse South – stock move',ty:'Shopfitting',venue:'Warehouse South',addr:'Unit 9, 40 Example Rd, Botany NSW 2019',hon:'HON-24842',ask:1,asana:true,chk:['ok','no','uk'],crew:[['Diego Moura','Custom Builder','c','0400 111 203']]},
+ {d:'2026-12-16',st:'VIC',t:'08:00',e:'16:00',tsBack:true,files:[['https://maps.example.com/melbourne-park-gate-7','link','🔗']],client:'{{client_expolink}}',job:'{{event_tennis}} · BUMP IN',ev:'{{event_tennis}}',ty:'Expo',venue:'Melbourne Park',addr:'Olympic Blvd, Melbourne VIC 3001',hon:'HON-24780',ask:6,grp:true,asana:true,chk:['ok','ok','ok'],shared:true,
    cm:[['{{staff_grace}}','Gate 7 is closed tomorrow, use Gate 5.','Yesterday 16:20']],
    crew:[['Camila Pereira','Custom Builder','c','0400 111 204'],['Felipe Ramos','Custom Builder','c','0400 111 205'],['Laura Mendes','Custom Builder','c','0400 111 206'],['Ana Costa','Custom Builder','c','0400 111 207'],['Sofia Lima','Custom Builder','c','0400 111 208'],['Rafael Rocha','Supervisor','c','0400 111 209']]},
  {d:'2026-12-16',st:'VIC',t:'10:00',e:'16:00',client:'{{client_northwind}}',job:'Northside – Christmas Storage Room Prep',ev:'Christmas at Westfield 2026',ty:'Shopfitting',venue:'Northside Shopping Centre',addr:'1 Example Pde, Preston VIC 3072',hon:'HON-24808',ask:2,asana:true,chk:['ok','ok','uk'],
@@ -198,9 +198,9 @@ const TABS={
   checkin:{t:'Group Check · Check-in',s:'Today’s jobs: who has checked in on Connecteam, and the check-ins still to send.',
     show:[['','All jobs'],['nosend','Check-in not sent'],['skip','No check-in 🚫']],rs:'📍 Check-in run sheet',k:'',
     th:'<th style="width:28px"></th><th>Start</th><th>Chat group</th><th>Checked in · CT</th><th>Check-in</th>'},
-  ts:{t:'Group Check · Timesheet',s:'Send each job’s timesheet: to the Team Leader, Supervisor or Project Manager if the job has one, otherwise to the chat group. The message is set by admins.',
-    show:[['','All jobs'],['tsno','Not sent yet'],['tswait','Waiting to come back']],rs:'🧾 Timesheets',k:'goes to the lead if there is one, else the chat group',
-    th:'<th style="width:28px"></th><th>Shift</th><th>Job</th><th>Send to</th><th>Timesheet</th><th>Back?</th>'}}[TAB];
+  ts:{t:'Group Check · Timesheet',s:'Check each job’s timesheet was added to the Drive and that the information is right. If it’s missing, chase it in the job’s Connecteam group.',
+    show:[['','All jobs'],['nodrive','Not in Drive'],['nocheck','Not checked yet']],rs:'🧾 Timesheets',k:'',
+    th:'<th style="width:28px"></th><th>Shift</th><th>Job</th><th>In the Drive?</th><th>Checked?</th><th>Chase</th>'}}[TAB];
 /* Check-in looks at TODAY's jobs: groups made and check-ins sent yesterday; who has checked in comes from Connecteam (now 09:45) */
 const NOW='09:45',CIM={2:[0],5:[1]};   /* job → crew who haven't checked in */
 if(TAB==='checkin'){for(let k=J.length-1;k>=0;k--)if(J[k].d===TODAY)J.splice(k,1);J.filter(j=>j.d===addD(TODAY,1)).forEach((j,i)=>J.push({...j,id:100+i,d:TODAY,grp:!/Bathroom/.test(j.job),sent:(j.t<=NOW||j.t==='20:45')&&!/Bathroom/.test(j.job),skip:j.t==='20:45',files:[],req:'',
@@ -210,7 +210,7 @@ const cin=j=>j.crew.filter(c=>c[4]).length;
 const F={ts:0,d:TAB==='checkin'?TODAY:addD(TODAY,1),st:HQST.get(),ty:'',show:'',open:0};
 const gname=j=>`${ddmm(j.d)} ${j.st} · ${j.client} · ${j.job}`;
 function base(skip){return J.filter(j=>j.d===F.d&&(skip==='st'||HQST.ok(F.st,j.st))&&(skip==='ty'||!F.ty||j.ty===F.ty))}
-function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nofiles'?fpend(j)>0:F.show==='nosend'?(TAB==='chat'?j.grp:true)&&!j.sent&&!j.skip:F.show==='skip'?j.skip:F.show==='tsno'?!j.tsSent:F.show==='tswait'?j.tsSent&&!j.tsBack:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
+function list(){return base().filter(j=>F.show==='nogrp'?!j.grp:F.show==='nofiles'?fpend(j)>0:F.show==='nosend'?(TAB==='chat'?j.grp:true)&&!j.sent&&!j.skip:F.show==='skip'?j.skip:F.show==='nodrive'?!j.tsBack:F.show==='nocheck'?j.tsBack&&!j.tsRead:true).sort((a,b)=>a.t.localeCompare(b.t)||a.st.localeCompare(b.st))}
 const ok=j=>j.crew.filter(c=>c[2]!=='d').length,cf=j=>j.crew.filter(c=>c[2]==='c').length,open=j=>Math.max(0,j.ask-ok(j));
 const STC={NSW:'#2f5bd3',VIC:'#b07d1c',QLD:'#3f9a5e',Other:'#7c3aed'};
 const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
@@ -236,7 +236,7 @@ function render(){
   const L=list();
   $('rsT').textContent=TABS.rs+' — '+lab(F.d).split(' · ')[0];
   const g=L.filter(j=>j.grp).length,sn=L.filter(j=>j.sent).length,tsn=L.filter(j=>j.tsSent).length,tb=L.filter(j=>j.tsBack).length,pl=s=>s===1?'':'s';
-  $('rsS').textContent=`${L.length} job${pl(L.length)} · `+(TAB==='chat'?`${g} group${pl(g)} created · ${sn} check-in${pl(sn)} sent`:TAB==='checkin'?`${sn} check-in${pl(sn)} sent · ${L.filter(j=>j.skip).length} without check-in`:`${tsn} sent · ${tb} back`);
+  $('rsS').textContent=`${L.length} job${pl(L.length)} · `+(TAB==='chat'?`${g} group${pl(g)} created · ${sn} check-in${pl(sn)} sent`:TAB==='checkin'?`${sn} check-in${pl(sn)} sent · ${L.filter(j=>j.skip).length} without check-in`:`${tb} in the Drive · ${L.filter(j=>j.tsRead).length} checked`);
   $('tb').innerHTML=L.length?L.map(j=>row(j)+(F.open===j.id?acc(j):'')).join(''):'<tr><td colspan="6" class="empty">No jobs for this day with these filters.</td></tr>'}
 function row(j){return TAB==='checkin'?rowCI(j):TAB==='ts'?rowTS(j):rowOld(j)}
 const chev=j=>`<td><span class="chev">▶</span></td>`;
@@ -246,11 +246,11 @@ const trO=(j,x='')=>`<tr class="jr ${F.open===j.id?'open':''} ${x}" data-j="${j.
 function rowCI(j){
   const ci=j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':!j.grp?`<button class="mb" data-g="${j.id}" title="The job needs its chat group first">💬 create group first</button>`:`<button class="mb" data-s="${j.id}">📍 send check-in</button>`;
   return trO(j,j.skip?'skip':'')+chev(j)+startTd(j)+grpTd(j)+`<td>${j.skip?'<span class="faint" style="font-size:12px">—</span>':j.t>NOW?`<span class="faint" style="font-size:12px">starts ${j.t} · 0/${cf(j)}</span>`:`<span style="font-weight:700;color:${cin(j)>=cf(j)?'#15803d':'#b91c1c'}">${cin(j)}/${cf(j)}</span> <span class="faint" style="font-size:12px">${cin(j)>=cf(j)?'all in':(cf(j)-cin(j))+' not in yet'}</span>`}</td><td>${ci}</td></tr>`}
-function rowTS(j){const l=leadOf(j);
+function rowTS(j){
   return trO(j)+chev(j)+`<td style="white-space:nowrap"><span class="stt ${j.st.toLowerCase()}">${j.st}</span> ${j.t}–${j.e}</td><td><b style="font-size:13px">${esc(j.client)}</b> <span class="faint" style="font-size:12.5px">· ${esc(j.job)}</span></td>
-    <td style="font-size:12.5px">${l?`👤 <b>${esc(l[0])}</b> <span class="rl2">${esc(l[1])}</span>`:'💬 chat group'}</td>
-    <td>${j.tsSent?`<span class="mb done">✓ sent</span>`:`<button class="mb" data-ts="${j.id}">🧾 send timesheet</button>`}</td>
-    <td>${j.tsBack?'<span class="mb done">✓ back</span>':j.tsSent?`<button class="mb" data-tsb="${j.id}" title="Mark the filled timesheet as received">waiting · mark back</button>`:'<span class="faint" style="font-size:12px">—</span>'}</td></tr>`}
+    <td>${j.tsBack?'<span class="mb done">📁 in the Drive</span>':'<span class="wr">✗ not in the Drive yet</span>'}</td>
+    <td>${j.tsRead?'<span class="mb done">✓ checked</span>':j.tsBack?`<button class="mb" data-read="${j.id}">🔎 read &amp; check</button>`:'<span class="faint" style="font-size:12px">—</span>'}</td>
+    <td>${j.tsBack?'<span class="faint" style="font-size:12px">—</span>':j.chased?`<span class="mb done">✓ chased ${j.chased}</span>`:`<button class="mb" data-chase="${j.id}" ${j.grp?'':'disabled title="No Connecteam group on this job"'}>🚚 chase timesheet</button>`}</td></tr>`}
 function rowOld(j){
   const who=j.crew.map(c=>`<span class="${c[2]}">${c[2]==='c'?'✓':c[2]==='u'?'·':'✕'} ${esc(c[0])}</span>`).concat([...Array(open(j))].map(()=>'<span class="o">○ open spot</span>')).join(',<br>');
   const ci=!j.grp?`<button class="mb" data-g="${j.id}">💬 create group</button>`:j.skip?'<span class="faint" style="font-size:12px">no check-in</span>':j.sent?'<span class="mb done">✓ sent</span>':`<button class="mb" data-s="${j.id}">🚚 send now</button>`;
@@ -294,18 +294,17 @@ const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
   const fm=(c,i)=>{const s=addMin(j.t,i%2?15:0),b=i%3===2?0:30;return {s,e:j.e,b,h:((mins(j.e)-mins(s)-b)/60).toFixed(2)}};
   return `<tr class="acc"><td colspan="6"><div class="ja">
-    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${back?'#15803d':'#b45309'}">${C.length} people · ${back?C.length:0} timesheet${back&&C.length===1?'':'s'}</span></div>
+    <div class="ja-h"><b>${esc(j.client)} · ${esc(j.venue)}</b><span class="ev">· ${esc(j.job)}</span><span class="stt ${j.st.toLowerCase()}">${j.st}</span><span class="m">${j.t}–${j.e}</span><span class="m">📍 ${esc(j.addr)}</span><span class="cf" style="color:${back?'#15803d':'#b45309'}">${C.length} people · ${back?(j.tsRead?'timesheet checked':'timesheet in the Drive'):'not in the Drive yet'}</span></div>
     <div class="ja-b">
       <div class="tools">
-        <button class="tb" data-read="${j.id}" ${back?'':'disabled title="No timesheet back yet"'}>🔎 Read the timesheet</button>
+        ${back?`<button class="tb" data-read="${j.id}">🔎 Read the timesheet</button><button class="tb" data-t="Opening the timesheet in the Drive (mockup)">📁 Open in Drive</button>`:'<span class="wr">⚠ the timesheet hasn’t been added to the Drive yet</span>'}
         <span style="margin-left:auto;display:flex;gap:8px">
-          <button class="tb" data-chase="${j.id}" ${back?'disabled title="Timesheet already back"':''}>🚚 Chase timesheet${j.chased?' · chased '+j.chased:''}</button>
+          ${back?'':`<button class="tb ${j.chased?'on':''}" data-chase="${j.id}" ${j.grp?'':'disabled'} title="Posts “Chase timesheet” in the job’s Connecteam group">🚚 Chase timesheet${j.chased?' · chased '+j.chased:''}</button>`}
           ${j.grp?`<button class="tb" data-t="Opening the Connecteam group: ${esc(gname(j))} (mockup)" title="Open the chat group in Connecteam">🔗 CT group</button>`:'<span class="wr">⚠ no chat group</span>'}
         </span>
       </div>
-      ${F.ts===j.id?tsPanel(j):''}
       <div>${C.map((c,i)=>{const f=fm(c,i);return `<div class="cr ci"><span class="av">${ini(c[0])}</span><div class="nm"><b>${esc(c[0])}</b><div>${esc(c[1])} · rostered ${j.t}–${j.e}</div></div>
-        <span class="rp ${j.tsRead?'ok':''}">${j.tsRead?`📄 ${f.s}–${f.e} · ${f.b?f.b+' min break':'no break'}`:back?'📄 back · not read yet':'…waiting for the timesheet'}</span>
+        <span class="rp ${j.tsRead?'ok':''}">${j.tsRead?`📄 ${f.s}–${f.e} · ${f.b?f.b+' min break':'no break'}`:back?'📄 in the Drive · not read yet':'…not in the Drive yet'}</span>
         ${j.tsRead?`<span class="cs c">${f.h}h</span>`:`<span class="cs u">— h</span>`}
         <button class="ph" data-msg="${j.id}|${j.crew.indexOf(c)}" title="Message ${esc(c[0])} on Connecteam">✉️</button></div>`}).join('')}</div>
     </div></div></td></tr>`}
@@ -363,8 +362,8 @@ document.addEventListener('click',e=>{const t=e.target;
   const f1=t.closest('[data-f1]');if(f1){const [jid,i]=f1.dataset.f1.split('|'),j=byId(jid);j.fsent=[...(j.fsent||[]),+i];toast('📎 '+(fkind(j.files[+i])==='file'?j.files[+i][0]:'The '+fkind(j.files[+i]))+' sent to the chat group');render();return}
   const yn=t.closest('[data-yn]');if(yn){const [jid,i,v]=yn.dataset.yn.split('|'),c=byId(jid).crew[+i];c[5]=c[5]===v?'':v;toast(c[5]?(v==='y'?'✋ '+c[0]+' · on my way done':'✋ '+c[0]+' · on my way not done'):'Cleared');render();return}
   const ask=t.closest('[data-ask]');if(ask){const j=byId(ask.dataset.ask),L=j.crew.filter(c=>c[2]==='c'&&!c[4]);L.forEach(c=>c[7]=NOW);toast(`⏱ Asked ${L.length} to clock in on Connecteam`);render();return}
-  const rd=t.closest('[data-read]');if(rd){if(rd.disabled)return;const j=byId(rd.dataset.read);j.tsRead=true;toast('🔎 Timesheet read · hours filled in');render();return}
-  const ch=t.closest('[data-chase]');if(ch){if(ch.disabled)return;const j=byId(ch.dataset.chase);j.chased=NOW;toast('🚚 Timesheet chased · '+(leadOf(j)?leadOf(j)[0]:'chat group'));render();return}
+  const rd=t.closest('[data-read]');if(rd){if(rd.disabled)return;const j=byId(rd.dataset.read);j.tsRead=true;toast('🔎 Timesheet read from the Drive · checked');render();return}
+  const ch=t.closest('[data-chase]');if(ch){if(ch.disabled)return;const j=byId(ch.dataset.chase);j.chased=NOW;toast('🚚 “Chase timesheet” sent to the Connecteam group');render();return}
   const ms=t.closest('[data-msg]');if(ms){const [jid,i]=ms.dataset.msg.split('|');openMsg(byId(jid),+i);return}
   const ts=t.closest('[data-ts]');if(ts){F.ts=+ts.dataset.ts;F.open=F.ts;render();return}
   const tsb=t.closest('[data-tsb]');if(tsb){const j=byId(tsb.dataset.tsb);j.tsBack=true;toast('🧾 Timesheet back · '+j.client);render();return}
