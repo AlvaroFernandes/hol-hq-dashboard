@@ -371,7 +371,8 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
           <div class="fld"><span class="label req">Pay</span><div class="statesel" data-f="pay" style="width:max-content"><button type="button">Hourly rate</button><button type="button">Quote</button></div></div>
         </div>
         <div class="fld" style="grid-column:1/-1"><span class="label">Priority <span class="guess" hidden>guessed from the date · in 2 days</span></span><div class="statesel prio-sel" data-f="prio" style="width:max-content"><button type="button" class="hp">High Priority</button><button type="button">High</button><button type="button">Medium</button><button type="button">Low</button></div></div>
-        <div class="fld" style="grid-column:1/-1"><span class="label req">Job / event ref</span><input class="input" data-m="ref" data-f="ref" placeholder="e.g. Food Pro 2026"></div>
+        <div class="fld" style="grid-column:1/-1"><span class="label req">Job Name</span><input class="input" data-m="ref" data-f="ref" placeholder="e.g. Stand build – Hall 4"></div>
+        <div class="fld" style="grid-column:1/-1"><span class="label">Event Name</span><div class="combo"><input class="input" data-f="event" placeholder="Search events already in HQ, or type a new one…" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="eventDrop" hidden></div></div><span class="hint" id="eventHint"></span></div>
         <div class="fld" style="grid-column:1/-1"><span class="label req">Location</span><div class="combo"><input class="input" data-m="venue" data-f="venue" placeholder="Search saved locations…" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="venueDrop" hidden></div></div><label class="hint" id="venueSave" hidden style="display:flex;gap:6px;align-items:center;margin-top:4px;color:var(--ink-2)"><input type="checkbox" checked style="accent-color:var(--navy)">Save to locations</label></div>
         <div class="fld" style="grid-column:1/-1"><span class="label">Address</span><input class="input" data-f="address" placeholder="Filled from saved locations"><span class="hint" id="addrHint"></span></div>
         <div class="fld"><span class="label">PM</span><div class="combo"><input class="input" data-f="pm" placeholder="Choose the client first" autocomplete="off"><span class="combo-ic">⌕</span><div class="combo-list" id="pmDrop" hidden></div></div><span class="hint" id="pmHint"></span><label class="hint" id="pmSave" style="display:none;gap:6px;align-items:center;margin-top:4px;color:var(--ink-2)"><input type="checkbox" checked style="accent-color:var(--navy)">Save to this client's contacts</label></div>
@@ -415,7 +416,7 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
     <div class="sec s-mand">
       <div class="sec-t"><span class="n">3</span>Mandatory info <span style="text-transform:none;letter-spacing:0;font-weight:500">· ✓ have it · ✗ still needed</span></div>
       <div class="mand" id="mand">
-        <span data-k="client">Client</span><span data-k="@state">State</span><span data-k="@pay">Pay</span><span data-k="ref">Job / event ref</span><span data-k="venue">Location</span><span data-k="@date">Dates</span><span data-k="@date">Dates ↔ weekday</span><span data-k="crew">Crew required</span><span class="opt">Meeting point</span><span class="opt">On-site contact</span><span class="opt">Plans</span><span class="opt">Special request</span><span class="opt" id="mandEquip">Equipment</span>
+        <span data-k="client">Client</span><span data-k="@state">State</span><span data-k="@pay">Pay</span><span data-k="ref">Job Name</span><span data-k="venue">Location</span><span data-k="@date">Dates</span><span data-k="@date">Dates ↔ weekday</span><span data-k="crew">Crew required</span><span class="opt">Meeting point</span><span class="opt">On-site contact</span><span class="opt">Plans</span><span class="opt">Special request</span><span class="opt" id="mandEquip">Equipment</span>
       </div>
       <div class="hint" style="margin-top:6px">You can still create the job with ✗ items and chase them up after. They'll show in <a class="link" href="missing.html">Missing info</a> until they arrive.</div>
     </div>
@@ -551,7 +552,7 @@ function update(){
   const all=tags.map(x=>x[0].replace('🔒 ','')).concat(typeof userTags!=='undefined'?userTags:[]);document.getElementById('tagSum').textContent=all.length?'· '+all.join(', '):'';
   document.getElementById('msg').value='NEW JOB – '+c.toUpperCase()+'\n\nState: '+T(st)+'\nType: '+T(ty)+'\nPay: '+T(pay)+'\nJob name / event / reference: '+T(ref)+'\nLocation: '+T(ven)+'\nAddress: '+T(F('address').value)+'\nPM: '+T(F('pm').value)+'\n\nDates and crew requirements:\n'+crewLines()+'\n\nOn-site contact phone: '+T(F('contact').value)+'\nMeeting point: '+T(F('meet').value);
 }
-function clearNB(){shots.innerHTML='';txt.value='';refresh();
+function clearNB(){shots.innerHTML='';txt.value='';refresh();if(window.clearEventHint)clearEventHint();
   D.querySelectorAll('.sec input:not([type=time]):not([type=radio]):not([type=file]),.sec textarea:not(.msg)').forEach(i=>{i.value='';i.classList.remove('auto-filled')});
   D.querySelectorAll('.statesel button').forEach(b=>b.classList.remove('on'));const os=document.getElementById('otherState');os.hidden=true;os.value='';D.querySelectorAll('.guess').forEach(g=>g.hidden=true);document.getElementById('addrHint').textContent='';lastClient='';resetEquip();setPlans('',[],[]);userTags.length=0;drawUserTags();document.querySelectorAll('.dline.teams').forEach(toSingle);document.querySelectorAll('#bin .dline:not(:first-child),#bout .dline').forEach(x=>x.remove());pmI.placeholder='Choose the client first';pmH.textContent='';pmSave.style.display='none';const vs=document.getElementById('venueSave');vs.hidden=true;vs.style.display='none';update()}
 
@@ -628,6 +629,47 @@ const LOCS=[
   inp.addEventListener('blur',()=>setTimeout(()=>{if(!box.hidden){box.hidden=true;apply(find(inp.value)||null)}},120));
   addr.addEventListener('input',()=>{ah.textContent=''});
   window.applyLocation=v=>apply(find(v)||null);
+})();
+
+/* Event Name: search events already in HQ, or add a new one that's created with the job */
+const EVENTS=[
+ ['Sydney Build Expo 2027','ICC Sydney','NSW','4–6 May 2027',6],
+ ['Food & Hospitality Show 2027','ICC Sydney','NSW','14–16 Feb 2027',4],
+ ['Christmas Pop-up 2026','Pitt Street Mall','NSW','Nov–Dec 2026',3],
+ ['Australian Open 2027','Melbourne Park','VIC','Jan 2027',5],
+ ['Melbourne Design Week 2027','Melbourne Convention & Exhibition Centre','VIC','Mar 2027',2],
+ ['Brisbane Home Show 2027','Brisbane Convention & Exhibition Centre','QLD','Apr 2027',2],
+ ['Gold Coast Boat Show 2027','Gold Coast Convention & Exhibition Centre','QLD','Jun 2027',1],
+ ['Perth Mining Expo 2027','Perth Convention & Exhibition Centre','WA','Sep 2027',1]
+];
+try{JSON.parse(localStorage.getItem('hq-events')||'[]').forEach(e=>{if(!EVENTS.some(x=>x[0].toLowerCase()===e[0].toLowerCase()))EVENTS.push(e)})}catch(e){}
+(function(){
+  const inp=F('event'),box=document.getElementById('eventDrop'),hint=document.getElementById('eventHint');let idx=0;
+  const hl=(t,q)=>{const i=t.toLowerCase().indexOf(q);return i<0||!q?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length)};
+  const find=v=>EVENTS.find(x=>x[0].toLowerCase()===v.trim().toLowerCase());
+  function render(){const q=inp.value.trim().toLowerCase();
+    const items=EVENTS.filter(x=>(x[0]+' '+x[1]).toLowerCase().includes(q)).sort((a,b)=>q?0:b[4]-a[4]).slice(0,7);idx=0;
+    box.innerHTML=items.map((x,i)=>'<div class="opt loc'+(i===0?' on':'')+'" data-i="'+EVENTS.indexOf(x)+'"><div><b>'+hl(x[0],q)+'</b><small>'+hl(x[1],q)+' · '+x[3]+' · '+x[4]+' job'+(x[4]===1?'':'s')+'</small></div><span class="state '+x[2].toLowerCase()+'">'+x[2]+'</span></div>').join('')
+      +(q&&!find(q)?'<div class="opt add" data-new="1">＋ Add “'+inp.value.replace(/</g,'&lt;')+'” as a new event</div>':'')
+      +'<div class="foot">'+(q?items.length+' event'+(items.length===1?'':'s')+' found':'Most jobs · '+EVENTS.length+' events in HQ')+'</div>';
+    box.hidden=false}
+  function apply(x){box.hidden=true;inp.classList.remove('auto-filled');
+    if(x){inp.value=x[0];inp.dataset.isNew='';hint.textContent='✓ Existing event · this job joins '+x[4]+' other job'+(x[4]===1?'':'s')+' already in it';hint.style.color='var(--green)';
+      if(!F('venue').value.trim()&&window.applyLocation){F('venue').value=x[1];applyLocation(x[1])}
+      if(!getState())setState(x[2])}
+    else{const v=inp.value.trim();inp.dataset.isNew=v?'1':'';hint.textContent=v?'＋ New event: it will be created when this job is created':'';hint.style.color='var(--brand-ink)'}
+    update()}
+  inp.addEventListener('focus',render);inp.addEventListener('input',render);
+  inp.addEventListener('keydown',e=>{const opts=[...box.querySelectorAll('.opt')];if(box.hidden||!opts.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();idx=(idx+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts.forEach((o,i)=>o.classList.toggle('on',i===idx));opts[idx].scrollIntoView({block:'nearest'})}
+    if(e.key==='Enter'){e.preventDefault();const o=opts[idx];apply(o.dataset.new?null:EVENTS[o.dataset.i])}
+    if(e.key==='Escape'){e.stopPropagation();box.hidden=true}});
+  box.addEventListener('mousedown',e=>{const o=e.target.closest('.opt');if(o){e.preventDefault();apply(o.dataset.new?null:EVENTS[o.dataset.i])}});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(!box.hidden)apply(find(inp.value)||null)},120));
+  /* called when the job is created: a new event is saved so the next job can find it */
+  window.saveEventWithJob=()=>{const v=inp.value.trim();if(!v||find(v))return;const e=[v,F('venue').value.trim()||'TBC',getState()||'NSW',F('d1').value||'TBC',1];EVENTS.push(e);
+    try{const L=JSON.parse(localStorage.getItem('hq-events')||'[]');L.push(e);localStorage.setItem('hq-events',JSON.stringify(L))}catch(x){}};
+  window.clearEventHint=()=>{hint.textContent='';inp.dataset.isNew=''};
 })();
 
 /* client contacts: PM search + on-site contact prefill + alert to AM */
@@ -1014,10 +1056,10 @@ function sendBooking(){
   const m=document.querySelector('.subm a[href="jobs.html"] .count, .ptabs a[href="jobs.html"] .count');
   const n=document.querySelectorAll('.rq').length;document.querySelectorAll('a[href="jobs.html"] .count').forEach(c=>c.textContent=n)}
 /* every booking sent goes on the Booking Team board; with the to confirm tag it shows there as a draft */
-function toBoard(){const on=g=>D.querySelector('[data-f="'+g+'"] button.on');let n=0;document.querySelectorAll('.crew').forEach(c=>parseCrew(c.value).forEach(x=>n+=x.q));
+function toBoard(){if(window.saveEventWithJob)saveEventWithJob();const on=g=>D.querySelector('[data-f="'+g+'"] button.on');let n=0;document.querySelectorAll('.crew').forEach(c=>parseCrew(c.value).forEach(x=>n+=x.q));
   const pr=(on('prio')?.textContent||'').match(/High|Medium|Low/),miss=[];if(!F('po').value.trim())miss.push('PO');if(!F('meet').value.trim())miss.push('meeting point');
   const j={sent:new Date().toISOString(),client:F('client').value.trim()||'New client',state:getState()||'NSW',type:/shop/i.test(on('type')?.textContent||'')?'Shopfitting':'Expo',
-    job:F('ref').value.trim()||'New job',venue:F('venue').value.trim()||'TBC',address:F('address').value.trim(),pm:F('pm').value.trim(),d:F('d1').value,s:F('s1').value,e:F('e1').value,
+    job:F('ref').value.trim()||'New job',event:F('event').value.trim(),venue:F('venue').value.trim()||'TBC',address:F('address').value.trim(),pm:F('pm').value.trim(),d:F('d1').value,s:F('s1').value,e:F('e1').value,
     prio:pr?pr[0]:'',crew:n||1,crewTxt:F('crew1').value.trim(),title:document.getElementById('taskIn').value.trim(),draft:userTags.includes('to confirm'),miss,from:EMBED?'bt':'am'};
   try{const L=JSON.parse(localStorage.getItem('hq-board-new')||'[]');L.push(j);localStorage.setItem('hq-board-new',JSON.stringify(L))}catch(e){}
   if(EMBED&&window.parent!==window)parent.postMessage({type:'hq-new',job:j},'*')}
@@ -1025,7 +1067,7 @@ function toBoard(){const on=g=>D.querySelector('[data-f="'+g+'"] button.on');let
 function saveDraft(){
   if(curReq&&REQ[curReq]&&REQ[curReq].src==='email'){closeNB();return}
   const on=g=>D.querySelector('[data-f="'+g+'"] button.on')?.textContent||'';
-  const v={};['client','ref','d1','s1','e1','crew1','address','pm','contact','meet','po','note'].forEach(k=>{const el=F(k);if(el&&el.value.trim())v[k]=el.value.trim()});
+  const v={};['client','ref','event','d1','s1','e1','crew1','address','pm','contact','meet','po','note'].forEach(k=>{const el=F(k);if(el&&el.value.trim())v[k]=el.value.trim()});
   if(!v.client&&!v.ref){closeNB();return}
   const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const key=curReq&&REQ[curReq]&&REQ[curReq].src==='manual'?curReq:'dr'+Date.now();
