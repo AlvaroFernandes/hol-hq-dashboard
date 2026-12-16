@@ -39,7 +39,20 @@ main.page{max-width:none}
 .tt b{font-weight:750}
 .flags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 5px 26px}
 .flag{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.03em}
-.flag.upd{background:var(--violet-bg);color:var(--violet)} .flag.tbc{background:#fff1e0;color:#c2410c}
+.flag.new{background:#e7eefc;color:#1d4ed8} .flag.upd{background:var(--violet-bg);color:var(--violet)} .flag.tbc{background:#fff1e0;color:#c2410c}
+.rep{display:flex;gap:6px;margin:10px 0 0}
+.rep button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 8px;cursor:pointer}
+.rep .acc{color:#15803d;border-color:#bfe3ca} .rep .acc:hover{background:#ecfdf3}
+.rep .den{color:#b91c1c;border-color:#f5c2c2} .rep .den:hover{background:#fff1f1}
+.den-f{flex-direction:column;gap:6px;background:#fff7f7;border:1px solid #f5c2c2;border-radius:9px;padding:8px}
+.den-f>span{font-size:12px;font-weight:700;color:#b91c1c}
+.den-f .why{display:flex;flex-wrap:wrap;gap:5px} .den-f .why button{flex:none;font-weight:600;font-size:11.5px;padding:3px 8px;color:var(--ink-2)}
+.den-f .why button:hover{border-color:#b91c1c;color:#b91c1c}
+.lnk{border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;color:var(--blue);cursor:pointer;padding:0;align-self:flex-start}
+.rep-r{margin-top:10px;font-size:12px;font-weight:700;border-radius:8px;padding:6px 9px}
+.rep-r.acc{background:#ecfdf3;color:#15803d} .rep-r.den{background:#fff1f1;color:#b91c1c}
+.rep-r .lnk{margin-left:6px}
+.dr-rep{min-width:240px} .dr-rep .rep,.dr-rep .rep-r{margin:0}
 .tc.draft{border:1.5px dashed #f5a35c;background:#fffaf5}
 .nbd{position:fixed;top:0;right:0;height:100vh;width:760px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31}
 .nbd iframe{border:0;width:100%;height:100%}
@@ -201,13 +214,33 @@ function header(){
   $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(v=>`<button data-v="${v}" class="${(v?F.st.includes(v):!F.st.length)?'on':''}" title="${v?'Click to add or remove '+v+' (you can pick more than one)':'All states'}">${v||'All'}<em>${T.filter(t=>match(t,'st')&&(!v||(v==='Other'?!['NSW','VIC','QLD'].includes(t.state):t.state===v))).length}</em></button>`).join('');
   $('fTy').innerHTML=['','Expo','Shopfitting'].map(v=>`<button data-v="${v}" class="${F.ty===v?'on':''}">${v||'All'}<em>${T.filter(t=>match(t,'ty')&&(!v||t.type===v)).length}</em></button>`).join('');
   $('clr').hidden=!(F.st.length||F.ty)}
+/* Booking Team answer on a new booking "to be confirmed": accept or deny, and the AM gets an update */
+const DENY=['No crew available','Too short notice','Missing information','Outside our area','Other'];
+function repHtml(t){
+  if(t.reply==='acc')return `<div class="rep-r acc">✓ Accepted by the Booking Team · AM told</div>`;
+  if(t.reply==='den')return `<div class="rep-r den">✕ Denied · ${esc(t.why)} · AM told <button class="lnk" data-undo="${t.id}">Undo</button></div>`;
+  if(t.denying)return `<div class="rep den-f"><span>Why can’t we take it?</span><div class="why">${DENY.map(r=>`<button data-why="${t.id}" data-r="${r}">${r}</button>`).join('')}</div><button class="lnk" data-cancel="${t.id}">Cancel</button></div>`;
+  return `<div class="rep"><button class="acc" data-acc="${t.id}">✓ Accept</button><button class="den" data-den="${t.id}">✕ Deny</button></div>`}
+function reply(t,kind,why){const me=HQ.fill(TEAM[ME][0]);t.reply=kind;t.why=why||'';t.denying=false;
+  logNow(t,me,'sys',kind==='acc'?'<b>accepted</b> the new booking · Account Manager told':`<b>denied</b> the new booking (${esc(why)}) · Account Manager told`);
+  const n=new Date(),hh=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const u={id:'bt'+t.id+'-'+Date.now(),at:todayS+'T'+hh,d1:t.jd,s1:plan(t).st||'TBC',client:t.client,state:t.state,job:t.job,hon:t.hon,kind:'bt',kl:kind==='acc'?'BT accepted':'BT denied',
+    ask:kind==='acc'?'Booking Team can take it':'Can’t take it: '+why,rcv:'Today · '+hh,from:me+' (Booking Team)',subj:'New booking '+t.hon+' · '+(kind==='acc'?'accepted':'denied'),
+    body:kind==='acc'?'The Booking Team <mark>accepted</mark> this new booking. Confirm it with the client so it can be crewed.':'The Booking Team <mark>can’t take</mark> this new booking.\nReason: <mark>'+esc(why)+'</mark>',
+    rows:[['Booking Team answer','Waiting',kind==='acc'?'Accepted':'Denied · '+why,kind==='acc'?'add':'rem']],
+    impact:[kind==='acc'?'warn':'bad',kind==='acc'?'Still “to be confirmed”: tell the client the booking is OK.':'Tell the client, or change the booking (date, crew, info) and send it again.']};
+  try{const L=JSON.parse(localStorage.getItem('hq-am-updates')||'[]');L.push(u);localStorage.setItem('hq-am-updates',JSON.stringify(L))}catch(e){}
+  render();if(document.body.classList.contains('dr-open')&&CURT===t.id)openTask(t.id);
+  toast(kind==='acc'?'✓ Accepted · update sent to the AM':'✕ Denied · update sent to the AM')}
+let CURT=null;
 function card(t){const n=days(todayS,t.jd),jcls=n>=0&&n<=1?'soon':n>=0&&n<=6?'week':'';
   const title=cardTitle(t);
-  const flags=(t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':'')+(t.fl.upd?`<span class="flag upd" title="${esc(HQ.fill(t.fl.upd))}">Update</span>`:'')+(t.fl.chk?'<span class="flag chk">Check availability</span>':'');
+  const flags=(t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':!t.fl.upd?'<span class="flag new">New job</span>':'')+(t.fl.upd?`<span class="flag upd" title="${esc(HQ.fill(t.fl.upd))}">Update</span>`:'')+(t.fl.chk?'<span class="flag chk">Check availability</span>':'');
   return `<div class="tc ${t.done?'done':''} ${t.draft?'draft':''}" data-id="${t.id}">
     ${flags?`<div class="flags">${flags}</div>`:''}
     <div class="tc-top"><span class="ck ${t.done?'on':''}" data-ck="${t.id}" title="${t.done?'Mark not done':'Mark booked'}">✓</span><div class="tt">${title}${t.fl.upd?`<div style="font-size:12px;color:var(--violet);margin-top:3px">↳ ${esc(HQ.fill(t.fl.upd))}</div>`:''}</div></div>
     <div class="meta"><span class="mt">${t.hon}</span>${t.prio?`<span class="pr ${t.prio}">${t.prio}</span>`:''}<span class="mt" style="background:none;border:1px solid var(--line)">${t.type}</span>${t.tags.map(g=>`<span class="tag miss" title="Missing">no ${g}</span>`).join('')}</div>
+    ${t.draft?repHtml(t):''}
     <div class="foot">${stB(t.state)}<span class="jd ${t.done?'':jcls}">Job ${rel(t.jd)}</span><span style="margin-left:auto;font-size:11px;color:var(--ink-3)">sent ${rel(t.sent)}</span></div></div>`}
 function groups(L){
   if(F.gr==='sent'){const ks=weekDays().reverse().filter(k=>L.some(t=>t.sent===k));return ks.map(k=>[LONG(k),L.filter(t=>t.sent===k),k===todayS?'today':''])}
@@ -229,6 +262,10 @@ $('fTy').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F
 $('clr').addEventListener('click',()=>{F.st=HQST.toggle('');F.ty='';render()});
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function toggleDone(t){t.done=!t.done;render();toast(t.done?'✓ '+t.hon+' done':t.hon+' reopened')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acc],[data-den],[data-why],[data-cancel],[data-undo]');if(!b)return;e.stopPropagation();e.preventDefault();
+  const id=+(b.dataset.acc||b.dataset.den||b.dataset.why||b.dataset.cancel||b.dataset.undo),t=T.find(x=>x.id===id);
+  if(b.dataset.acc)reply(t,'acc');else if(b.dataset.den){t.denying=true;render();if(CURT===id)openTask(id)}else if(b.dataset.why)reply(t,'den',b.dataset.r);
+  else if(b.dataset.cancel){t.denying=false;render();if(CURT===id)openTask(id)}else if(b.dataset.undo){t.reply='';logNow(t,HQ.fill(TEAM[ME][0]),'sys','took back the answer');render();if(CURT===id)openTask(id)}},true);
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c){e.stopPropagation();toggleDone(T.find(t=>t.id===+c.dataset.ck));return}
   const k=e.target.closest('.tc');if(k)openTask(+k.dataset.id)});
 
@@ -294,7 +331,7 @@ function renderLog(t){const L=[...buildLog(t)].filter(e=>LOGF.kind==='all'||(['u
   const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.who===e.who&&Math.abs(e.d-g.last)<30*6e4){g.items.push(e);g.last=e.d}else G.push({who:e.who,items:[e],last:e.d})});
   $('lgBody').innerHTML=G.map(g=>`<div class="lg-g">${avN(g.who)}<div>${g.items.map((e,i)=>`<div class="lg-l ${i?'':'first'} ${e.kind}"><b>${esc(g.who==='HQ'?'Company HQ':g.who)}</b> ${e.html} <span class="t">· ${when(e.d)}</span></div>`).join('')}</div></div>`).join('')}
 function logNow(t,who,kind,html){const n=new Date(),d=dt(todayS);d.setHours(n.getHours(),n.getMinutes(),n.getSeconds());const L=buildLog(t),last=Math.max(...L.map(e=>+e.d));L.push({d:new Date(Math.max(+d,last+6e4)),who,kind,html})}
-function openTask(id){const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(TEAM[ME][0]);
+function openTask(id){CURT=id;const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(TEAM[ME][0]);
   const late=!t.done&&days(todayS,t.jd)<0, pj=PROJ[t.state]||PROJ.WA, mi=v=>v===null?'<span class="mi">Missing</span>':esc(v);
   $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="tk-meta">${t.done?'<span class="tag" style="background:#dcfce7;color:#166534">✓ Completed</span>':''}${t.draft?'<span class="flag tbc">To be confirmed · New booking</span>':''}${t.fl.upd?'<span class="flag upd">Update</span>':''}<span>${t.hon} · ${t.state} – ${t.type} requests · sent ${LONG(t.sent)}</span></div><div class="tk-title">${esc(taskTitle(t))}</div></div><button class="x" onclick="closeDr()">✕</button>`;
   const days_=(lbl,ds)=>ds.length?`<div class="bump">${lbl}</div><ul>${ds.map(d=>`<li>${WD(d)} – ${P.st}–${P.en} – ${P.n}x ${P.r}</li>`).join('')}</ul>`:'';
@@ -329,7 +366,7 @@ function openTask(id){const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(TEAM[ME]
   renderLog(t);
   $('lgTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='lgSort'){LOGF.newest=!LOGF.newest;b.textContent='⇅ '+(LOGF.newest?'Newest':'Oldest')+' first'}else{LOGF.kind=b.dataset.k;[...$('lgTabs').querySelectorAll('[data-k]')].forEach(x=>x.classList.toggle('on',x===b))}renderLog(t)};
   $('tWho').onchange=e=>{t.who=e.target.value;logNow(t,me,'sys',t.who?`assigned this task to <b>${HQ.fill(TEAM[t.who][0])}</b>`:'removed the assignee');render();openTask(id);toast(t.who?'Assigned to '+HQ.fill(TEAM[t.who][0]):'Unassigned')};
-  $('drF').innerHTML=`<a class="btn ghost" href="#" onclick="toast('Opens the task in Asana (mockup)');return false" style="margin-right:auto">↗ Open in Asana</a>${t.draft?'<button class="btn" id="tConf">✓ Client confirmed</button>':''}<button class="btn ${t.done?'':'primary'}" id="tDone">${t.done?'↺ Reopen':'✓ Mark complete'}</button>`;
+  $('drF').innerHTML=`<a class="btn ghost" href="#" onclick="toast('Opens the task in Asana (mockup)');return false" style="margin-right:auto">↗ Open in Asana</a>${t.draft?`<div class="dr-rep">${repHtml(t)}</div><button class="btn" id="tConf">✓ Client confirmed</button>`:''}<button class="btn ${t.done?'':'primary'}" id="tDone">${t.done?'↺ Reopen':'✓ Mark complete'}</button>`;
   if(t.draft)$('tConf').onclick=()=>{t.draft=false;logNow(t,me,'sys','removed from <b>to confirm</b> · client confirmed the booking');render();openTask(id);toast('✓ '+t.hon+' confirmed')};
   $('tDone').onclick=()=>{toggleDone(t);logNow(t,me,'done',t.done?'marked this task complete':'reopened this task');openTask(id)};
   if(!document.body.classList.contains('dr-open'))$('drB').scrollTop=0;openDr()}

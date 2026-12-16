@@ -38,6 +38,7 @@ body.ud-open .drawer{transform:none}
 .uacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
 .sec-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin:18px 0 6px}
 .applied{margin-top:14px;background:#e8f5ec;border:1px solid #bfe3ca;color:#14532d;border-radius:10px;padding:10px 14px;font-size:12.5px}
+.k-bt{background:#e8f5ec;color:var(--green)} .rb-c[data-kind="bt-den"] .kind{background:var(--red-bg);color:var(--red)}
 .k-hand{background:#eef0f4;color:var(--ink-2)}
 /* log an update by hand: 1) find the job 2) the booking form, prefilled */
 .lg{width:640px}
@@ -197,7 +198,7 @@ function capHtml(u){const need=Math.max(0,u.need||0),c=rbCap(u.state,u.d1,need);
     <div class="l" style="margin:3px 0 0;color:var(--ink-3)"><span>${c.booked} booked${need?' + '+need+' this update':u.need<0?' · '+(-u.need)+' less':''}</span><span>of ${c.avail}</span></div></div>`}
 function card(u,i){const hand=u.kind==='hand';
   const title=`${rbEsc(u.s1)} – <b>${rbEsc((HQ.fill(u.client)+' '+u.state).toUpperCase())}</b> – ${rbEsc(HQ.fill(u.job))} – IN`;
-  return `<div class="rb-c ${u.kind==='cancel'?'cancel':''}" data-id="${u.id}">
+  return `<div class="rb-c ${u.kind==='cancel'?'cancel':''}" data-id="${u.id}" data-kind="${u.kl==='BT denied'?'bt-den':u.kind}">
     <div class="rb-top"><span class="rb-n">#${i+1}</span><div class="rb-t">${title}</div></div>
     <div class="rb-from">${hand?'✎ Logged by hand':'✉ '+rbEsc(u.from)}</div>
     <div class="rb-meta"><span class="kind k-${u.kind}">${u.kl}</span><span class="rb-mt">${rbEsc(u.ask)}</span>${u.done?'<span class="pill green">✓ Applied</span>':`<span class="rb-mt" style="background:none;border:1px solid var(--line)">${u.hon}</span>`}</div>
@@ -218,7 +219,7 @@ function calendar(){const all=U,L=all.filter(u=>!RB.st.length||RB.st.includes(u.
 document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=rbD(RB.w);d.setDate(d.getDate()+7*b.dataset.w);if(rbDays(rbToday,rbIso(d))>-6)return;RB.w=rbIso(d);calendar()});
 document.getElementById('orderSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.o=b.dataset.o;try{localStorage.setItem('upOrder',RB.o)}catch(x){}calendar()});
 document.getElementById('stFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.st=HQST.toggle(b.dataset.st);calendar()});
-function openUD(id){const u=U.find(x=>x.id===id);if(!u)return;
+function openUD(id){const u=U.find(x=>String(x.id)===String(id));if(!u)return;
   document.getElementById('udH').innerHTML=`<div style="flex:1;min-width:0"><div class="row" style="gap:8px;margin-bottom:6px"><span class="kind k-${u.kind}" style="font-size:11.5px">${u.kl}</span>${u.done?'<span class="pill green">✓ Applied</span>':'<span class="pill">Not applied yet</span>'}</div><h2>${u.client} · ${u.job}</h2>
     <div class="jobline"><span class="state ${u.state.toLowerCase()}">${u.state}</span><span>${u.hon}</span><span>·</span><span>Job ${rbDays(rbToday,u.d1)===0?'today':'on '+DD(u.d1)} ▶ ${u.s1}</span><a class="link" href="job.html">Open job →</a></div></div><button class="x" onclick="closeUD()" title="Close">✕</button>`;
   document.getElementById('udB').innerHTML=`<div class="sec-h" style="margin-top:0">${u.kind==='hand'?'How it was logged':'The email'}</div><div class="email"><div class="from">From ${u.from} · ${u.rcv} · <b>${u.subj}</b></div>${u.body}</div>
@@ -226,14 +227,14 @@ function openUD(id){const u=U.find(x=>x.id===id);if(!u)return;
   <table class="diff"><tr><th style="width:26px"></th><th>Field</th><th>Now</th><th>Requested</th></tr>
     ${u.rows.map(r=>`<tr><td><input type="checkbox" checked ${u.done?'disabled':''}></td><td>${r[0]}</td><td class="old">${r[1]}</td><td class="new ${r[3]}">${r[2]}</td></tr>`).join('')}</table>
   <div class="impact ${u.impact[0]}">${u.impact.slice(1).map(x=>'<div>⚑ '+x+'</div>').join('')}</div>
-  ${u.done?`<div class="applied">✓ Applied to ${u.hon}. Asana updated and the Booking Team was alerted.</div>`:
-  `<div class="uacts"><button class="btn primary" data-apply="${u.id}">✓ ${u.kind==='cancel'?'Cancel the job':'Apply to job'} → tell Booking Team</button><button class="btn">↩ Reply to client</button><button class="btn ghost">Not an update: it’s a new request</button></div>`}`;
+  ${u.done?`<div class="applied">${u.kind==='bt'?'✓ Seen by the Account Manager.':'✓ Applied to '+u.hon+'. Asana updated and the Booking Team was alerted.'}</div>`:
+  `<div class="uacts"><button class="btn primary" data-apply="${u.id}">${u.kind==='bt'?'✓ Seen · I’ll tell the client':'✓ '+(u.kind==='cancel'?'Cancel the job':'Apply to job')+' → tell Booking Team'}</button><button class="btn">↩ Reply to client</button><button class="btn ghost">Not an update: it’s a new request</button></div>`}`;
   document.body.classList.add('ud-open')}
 function closeUD(){document.body.classList.remove('ud-open')}
-function apply(id){const u=U.find(x=>x.id===id);u.done=true;
+function apply(id){const u=U.find(x=>String(x.id)===String(id));u.done=true;
   calendar();openUD(id)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(b){apply(+b.dataset.apply);return}
-  const r=e.target.closest('.rb-c[data-id]');if(r)openUD(+r.dataset.id)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apply]');if(b){apply(b.dataset.apply);return}
+  const r=e.target.closest('.rb-c[data-id]');if(r)openUD(r.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeUD();closeLG()}});
 /* log an update by hand: step 1 find the job, step 2 the booking form prefilled with it */
 const WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -260,6 +261,9 @@ window.addEventListener('message',e=>{const m=e.data||{};
     ask:m.diffs.slice(0,2).map(x=>x[0]+' → '+x[2]).join(' · ')+(m.diffs.length>2?' +'+(m.diffs.length-2):''),rcv:'Today · just now',why:'',
     from:'{{me_first}} (logged by hand)',subj:'Update logged by hand',body:'Logged by hand in the booking form.',rows:m.diffs.map(x=>[x[0],x[1],x[2],'add']),impact:['warn','Saved to Asana and the Booking Team was told.']};
   U.push(u);RB.w='2026-12-09';calendar();toast('✓ Update saved to '+m.hon+' · Booking Team told')});
+/* answers from the Booking Team on new bookings (sent from the BT board) */
+function loadBT(){try{JSON.parse(localStorage.getItem('hq-am-updates')||'[]').forEach(u=>{if(!U.some(x=>x.id===u.id))U.push(u)})}catch(e){}}
+loadBT();window.addEventListener('storage',e=>{if(e.key==='hq-am-updates'){loadBT();calendar()}});
 calendar();
 </script>
 </body></html>
