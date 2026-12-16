@@ -10,6 +10,14 @@
     <div class="actions"><span class="select">Week: <b>7 – 13 Dec</b></span><button class="btn dark">Send to payroll →</button></div>
   </div>
 
+  <div class="card wk" style="margin-bottom:16px">
+    <div class="card-h"><h2 id="wkT"></h2><span class="right wkn"><button class="btn sm" data-w="-1" title="Previous week">◀</button><button class="btn sm" data-w="1" title="Next week">▶</button><button class="btn sm" data-w="0">This week</button><span class="faint" style="font-size:12.5px">live</span><button class="btn sm" id="wkR" title="Refresh">⟳</button></span></div>
+    <div class="card-b">
+      <div class="statesel" id="wkSt" style="margin-bottom:14px"></div>
+      <div class="grid g4" id="wkK"></div>
+    </div>
+  </div>
+
   <div class="card" style="margin-bottom:16px"><div class="card-b">
     <div class="steps">
       <div class="step done"><span class="b">✓</span>Timesheets in · 61/65</div>
@@ -40,5 +48,30 @@
     </table>
   </div>
 </main>
+<style>
+.wkn{display:flex;gap:6px;align-items:center}
+.wkc{border-left:4px solid var(--c)} .wkc .k-val{color:var(--c)}
+</style>
+<script type="text/hq">
+/* The week: jobs, contractors, scheduled and worked hours, by state */
+(function(){const $=id=>document.getElementById(id);const MON=new Date('2026-12-14T00:00');let off=0,st=HQST.get();
+  /* made-up figures per state and week offset */
+  const D={NSW:[4,3,8,7,26,190,24],VIC:[5,2,15,9,40,276,32],QLD:[1,1,2,1,4,42,4],Other:[0,0,0,0,0,0,0]};   // jobs, clients, job-days, contractors, slots, sched h, worked-slot count base
+  const fmt=d=>d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+  function vals(s,o){const r=D[s],m=o===0?1:o<0?0.9+((-o)%3)*0.05:1.05;const sl=Math.round(r[4]*m);return {jobs:Math.round(r[0]*m),cl:r[1],jd:Math.round(r[2]*m),ct:Math.round(r[3]*m),sl,sh:Math.round(r[5]*m),open:o>0?Math.round(sl*.12):0,clk:o<0?sl:o===0?Math.round(sl*.35):0}}
+  function render(){const a=new Date(MON);a.setDate(a.getDate()+off*7);const b=new Date(a);b.setDate(b.getDate()+6);
+    $('wkT').textContent=`📅 The week — ${fmt(a)} to ${fmt(b)}`;
+    const S=['NSW','VIC','QLD','Other'],on=S.filter(x=>HQST.ok(st,x)),V=on.map(x=>vals(x,off)),sum=k=>V.reduce((t,v)=>t+v[k],0);
+    $('wkSt').innerHTML=`<button data-v="" class="${st.length?'':'on'}">All states</button>`+S.map(x=>{const n=vals(x,off).sl;return `<button data-v="${x}" class="${st.includes(x)?'on':''}" ${n||st.includes(x)?'':'disabled'}>${x}<em>${n}</em></button>`}).join('');
+    const wh=Math.round(sum('sh')*sum('clk')/Math.max(1,sum('sl')));
+    $('wkK').innerHTML=`<div class="card kpi wkc" style="--c:#2f5bd3"><div class="k-label">Jobs this week</div><div class="k-val num">${sum('jobs')}</div><div class="k-sub">${sum('cl')} clients · ${st.length?st.join(' + '):'all states'} · ${sum('jd')} job-days</div></div>
+      <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Contractors working</div><div class="k-val num">${sum('ct')}</div><div class="k-sub">${sum('sl')} shift slots booked</div></div>
+      <div class="card kpi wkc" style="--c:#a16c1d"><div class="k-label">Scheduled hours</div><div class="k-val num">${sum('sh')}h</div><div class="k-sub">${sum('open')} slots still to fill</div></div>
+      <div class="card kpi wkc" style="--c:#2f7a4f"><div class="k-label">Worked hours</div><div class="k-val num">${wh}h</div><div class="k-sub">${sum('clk')} of ${sum('sl')} clocked on</div></div>`}
+  document.querySelector('.wkn').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){off=+b.dataset.w?off+(+b.dataset.w):0;render()}});
+  $('wkR').onclick=render;
+  $('wkSt').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){st=HQST.toggle(b.dataset.v);render()}});
+  render()})();
+</script>
 <script src="assets/shell.js?v=38"></script>
 </body></html>
