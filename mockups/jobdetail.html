@@ -63,6 +63,8 @@ main.page{max-width:none}
 .bc .cl-r .hint{padding:12px 14px 4px;margin:0}
 .bc .leg{padding:0 14px}
 .cl.all{border-bottom:1px solid var(--line)}
+.cl .evsub{display:block;font-size:11px;color:var(--ink-3);margin-top:1px}
+.evcl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px} .evcl span{font-size:10.5px;font-weight:650;background:var(--line-2);color:var(--ink-2);border-radius:5px;padding:1px 6px}
 .cl .cn2{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
 .pn{display:flex;align-items:center;gap:8px} .pn i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#e8eefc;color:#1d4ed8;font-size:10px;font-weight:750;display:grid;place-items:center;flex:none}
 .cg .rh .pn b{margin:0}
@@ -160,7 +162,7 @@ tr.open td{color:var(--ink-3);font-style:italic}
   <div class="fh">
     <span class="lab">View by</span><div class="seg2" id="fBy"></div>
     <span class="sep"></span>
-    <input class="srch" id="q" placeholder="Search client, event, crew or HON">
+    <input class="srch" id="q" placeholder="Search client, event, job, crew or HON">
     <span class="lab">State</span><div class="seg2" id="fSt"></div>
     <span class="sep"></span>
     <span class="lab">Booking</span><div class="seg2" id="fBk"></div>
@@ -215,6 +217,10 @@ const EV=[
    [['2026-12-15','','07:00','15:00',2,'Labour']]],
  ['{{client_expoworks}}','NSW','AusRAIL 2027 – early stands','ICC Sydney','14 Darling Dr, Sydney NSW 2000','HON-24826','Jess Thornton',['plans','PO'],
    [['2026-12-22','IN','07:00','15:00',6,'Labour'],['2026-12-23','','07:00','15:00',6,'Labour']]],
+ ['{{client_summit}}','VIC','Sponsor lounge build','Melbourne Park','Olympic Blvd, Melbourne VIC 3001','HON-24845','Marco Vieira',[],
+   [['2026-12-16','IN','07:00','15:00',3,'Custom Builder'],['2026-12-17','','07:00','15:00',3,'Custom Builder']]],
+ ['{{client_eyecatch}}','NSW','Feature stand – Hall 4','ICC Sydney','14 Darling Dr, Sydney NSW 2000','HON-24846','Amy Chen',['plans'],
+   [['2026-12-16','IN','06:00','14:00',4,'Installer'],['2026-12-18','OUT','17:00','22:00',3,'Labour']]],
 ].map((r,i)=>({id:i+1,client:r[0],state:r[1],name:r[2],venue:r[3],addr:r[4],hon:r[5],pm:r[6],miss:r[7],days:r[8].map(d=>({d:d[0],k:d[1],s:d[2],e:d[3],ask:d[4],role:d[5]}))}));
 
 /* crew on each shift (seeded so the page looks the same every time) */
@@ -251,11 +257,11 @@ function counts(ev,ds){ds=ds||ev.days;const ask=ds.reduce((a,d)=>a+d.ask,0),bk=d
 const pill=(s,ev)=>{const c=ev?counts(ev):null;return `<span class="st ${s}">${s==='short'?'⚠ short '+(c?c.short:''):s==='wait'?'⏳ waiting':s==='ready'?'✓ ready':s==='onsite'?'◉ on site':s==='done'?'✓ done':'—'}</span>`};
 
 /* filters + week */
-const V={view:(()=>{try{return localStorage.getItem('jdView')||'client'}catch(e){return 'client'}})(),ev:0,who:'',client:'',q:'',st:HQST.get(),bk:'',wk:'2026-12-14'};
+const V={view:(()=>{try{return localStorage.getItem('jdView')||'client'}catch(e){return 'client'}})(),ev:'',who:'',client:'',q:'',st:HQST.get(),bk:'',wk:'2026-12-14'};
 const wkDays=()=>[...Array(7)].map((_,i)=>addD(V.wk,i));
 function inWeek(ev){const w=wkDays();return ev.days.some(d=>d.d>=w[0]&&d.d<=w[6])}
 function match(ev,skip){if(!inWeek(ev))return false;
-  if(V.q){const t=(HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
+  if(V.q){const t=(ev.event+' '+HQ.fill(ev.client)+' '+HQ.fill(ev.name)+' '+ev.venue+' '+ev.hon+' '+ev.days.flatMap(d=>d.crew.map(c=>c.name)).join(' ')).toLowerCase();if(!t.includes(V.q))return false}
   if(skip!=='st'&&V.st.length&&!V.st.includes(ev.state))return false;
   if(skip!=='bk'&&V.bk&&evState(ev)!==V.bk)return false;return true}
 function header(){const w=wkDays();
@@ -292,16 +298,24 @@ function render(){header();const L=EV.filter(e=>match(e));$('tot').textContent=L
     <div class="leg"><span><i style="background:#3fa66b"></i>All confirmed</span><span><i style="background:#f0a23a"></i>Waiting</span><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#8b5cf6"></i>On site</span><span><i style="background:#93b4fb"></i>Completed</span><span>· circles: crew by Connecteam answer, dashed = open spot</span></div>
     <div class="jcal"><div class="cg">${h}</div></div></div></div>`}
 
+/* Event Name of each job (from the booking form); several clients can have jobs in the same event */
+const EVN={'HON-24790':'Sydney Christmas Trade Expo 2026','HON-24846':'Sydney Christmas Trade Expo 2026',
+  'HON-24780':'{{event_tennis}}','HON-24845':'{{event_tennis}}',
+  'HON-24760':'Christmas at Westfield 2026','HON-24808':'Christmas at Westfield 2026','HON-24830':'Christmas at Westfield 2026',
+  'HON-24839':'End of Year Gala 2026','HON-24767':'State Library Summer Pop-up','HON-24826':'AusRAIL 2027'};
+EV.forEach(e=>e.event=EVN[e.hon]?HQ.fill(EVN[e.hon]):'');
 /* views by event and by crew member: same left list + week grid as the client view */
 const PST={conf:'ready',unc:'wait',dec:'short',comp:'done',site:'onsite'};
 const byStart=(a,b)=>a.days[0].d.localeCompare(b.days[0].d)||a.days[0].s.localeCompare(b.days[0].s);
 const legend=`<div class="leg"><span><i style="background:#3fa66b"></i>All confirmed</span><span><i style="background:#f0a23a"></i>Waiting</span><span><i style="background:#e0533d"></i>Short</span><span><i style="background:#8b5cf6"></i>On site</span><span><i style="background:#93b4fb"></i>Completed</span><span>· circles: crew by Connecteam answer, dashed = open spot</span></div>`;
 function renderAlt(L,badge,h,w){let left,hint;const cellsOf=f=>w.map(d=>`<div class="cell ${d===todayS?'today':''}">${f(d)}</div>`).join('');
-  if(V.view==='event'){const es=L.slice().sort(byStart);if(V.ev&&!es.some(e=>e.id===V.ev))V.ev=0;
-    left=`<div class="cl-l"><div class="cl-h">Event · ${es.length}</div><div class="cl all ${V.ev?'':'on'}" data-sel=""><b>All events</b><small>${es.length} events${badge(es)}</small></div>`+
-      es.map(e=>`<div class="cl ${e.id===V.ev?'on':''}" data-sel="${e.id}"><span class="cn2">${esc(HQ.fill(e.client))}</span><b>${esc(HQ.fill(e.name))}</b><small>${e.state} · ${e.hon}${badge([e])}</small></div>`).join('')+'</div>';
-    const sh=V.ev?es.filter(e=>e.id===V.ev):es;sh.forEach(e=>h+=row(e,true));
-    hint=V.ev?`<b>${esc(HQ.fill(sh[0].name))}</b> this week`:`${es.length} event${es.length>1?'s':''} this week, by start date`}
+  if(V.view==='event'){const NO='— No event —',G={};L.slice().sort(byStart).forEach(e=>(G[e.event||NO]=G[e.event||NO]||[]).push(e));
+    const names=Object.keys(G).sort((a,b)=>a===NO?1:b===NO?-1:a.localeCompare(b));if(V.ev&&!G[V.ev])V.ev='';
+    const nCl=es=>new Set(es.map(e=>e.client)).size;
+    left=`<div class="cl-l"><div class="cl-h">Event · ${names.filter(n=>n!==NO).length}</div><div class="cl all ${V.ev?'':'on'}" data-sel=""><b>All events</b><small>${L.length} jobs${badge(L)}</small></div>`+
+      names.map(n=>{const es=G[n],e0=es[0],vs=[...new Set(es.map(e=>e.venue))];return `<div class="cl ${n===V.ev?'on':''}" data-sel="${esc(n)}"><b>${esc(n)}</b><span class="evsub">${n===NO?'Jobs not linked to an event':esc(vs.join(' · '))+' · '+[...new Set(es.map(e=>e.state))].join('/')}</span><small>${nCl(es)} client${nCl(es)>1?'s':''} · ${es.length} job${es.length>1?'s':''}${badge(es)}</small><div class="evcl">${[...new Set(es.map(e=>e.client))].map(c=>`<span>${esc(HQ.fill(c))}</span>`).join('')}</div></div>`}).join('')+'</div>';
+    (V.ev?[V.ev]:names).forEach(n=>{const es=G[n];h+=`<div class="grp">🎪 ${esc(n)}<small>${nCl(es)} client${nCl(es)>1?'s':''} · ${es.length} job${es.length>1?'s':''}</small></div>`+es.map(e=>row(e,true)).join('')});
+    hint=V.ev?`<b>${esc(V.ev)}</b>: every client with a job in this event this week`:`${names.filter(n=>n!==NO).length} events this week · each shows every client with a job in it`}
   else{const P={},OP=[];
     L.forEach(ev=>ev.days.forEach(d=>{if(!w.includes(d.d))return;d.crew.forEach(c=>{(P[c.name]=P[c.name]||{name:c.name,sh:[]}).sh.push({ev,d,c})});
       const open=d.ask-d.crew.filter(c=>c.st!=='dec').length;if(open>0)OP.push({ev,d,open})}));
@@ -338,7 +352,7 @@ function dayHtml(ev,d,pre){const ds=dayState(d),ok=d.crew.filter(x=>x.st!=='dec'
         </tbody></table>${pay?`<div class="dy-f"><span>Hours <b>${wk.toFixed(1)} h</b></span>${al?`<span>Meal &amp; travel <b>${money(al)}</b></span>`:''}<span>To be paid <b>${money(pay)}</b></span></div>`:''}</div>`}
 let CUR=null;
 function openJob(id,focusDay){CUR=()=>openJob(id);const ev=EV.find(e=>e.id===id),c=counts(ev),f=ev.days[0].d,l=ev.days[ev.days.length-1].d;
-  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">${esc(HQ.fill(ev.client))} · ${ev.state} · ${ev.hon}</div><h2>${esc(HQ.fill(ev.name))}</h2></div><a class="btn sm" href="job.html?hon=${ev.hon}" title="Open the full job page" style="flex:none;align-self:center">Job page ↗</a><button class="x" onclick="closeDr()">✕</button>`;
+  $('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px">${ev.event?'🎪 '+esc(ev.event)+' · ':''}${esc(HQ.fill(ev.client))} · ${ev.state} · ${ev.hon}</div><h2>${esc(HQ.fill(ev.name))}</h2></div><a class="btn sm" href="job.html?hon=${ev.hon}" title="Open the full job page" style="flex:none;align-self:center">Job page ↗</a><button class="x" onclick="closeDr()">✕</button>`;
   const total=ev.days.reduce((a,d)=>a+d.crew.reduce((b,x)=>b+xPay(x),0),0);
   $('drB').innerHTML=`<div class="chips"><span class="chip2"><b>${ev.days.length}</b> day${ev.days.length>1?'s':''} · ${DM(f)}${f!==l?' → '+DM(l):''}</span><span class="chip2">${ev.state}</span><span class="chip2">asked <b>${c.ask}</b></span><span class="chip2">booked <b>${c.bk}</b></span><span class="chip2">confirmed <b>${c.cf}</b></span>${c.short?`<span class="chip2 r">short <b>${c.short}</b> across the job</span>`:''}${total?`<span class="chip2">to be paid <b>${money(total)}</b></span>`:''}</div>
     <div class="bk"><b>Booking</b> — ${esc(ev.venue)} · ${esc(ev.addr)}<br><b>PM</b> — ${esc(ev.pm)}<br>${ev.miss.length?`<span class="miss">⚠ <b>Still missing</b> — ${ev.miss.join(', ')}</span>`:'<span style="color:#15803d">✓ Nothing missing</span>'}
@@ -383,7 +397,7 @@ $('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(
 $('thisWk').onclick=()=>{V.wk='2026-12-14';render()};
 $('view').addEventListener('click',e=>{const wb=e.target.closest('[data-wk]');if(wb){openClient(wb.dataset.wk);return}
   const c=e.target.closest('[data-cl]');if(c){V.client=c.dataset.cl;render();return}
-  const sl=e.target.closest('[data-sel]');if(sl){if(V.view==='event')V.ev=+sl.dataset.sel||0;else V.who=sl.dataset.sel;render();return}
+  const sl=e.target.closest('[data-sel]');if(sl){if(V.view==='event')V.ev=sl.dataset.sel;else V.who=sl.dataset.sel;render();return}
   const j=e.target.closest('[data-ev]');if(j)openJob(+j.dataset.ev,j.dataset.day)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
 render();
