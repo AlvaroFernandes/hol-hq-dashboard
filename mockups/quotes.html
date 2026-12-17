@@ -115,9 +115,10 @@ textarea.input{resize:vertical;line-height:1.45}
 .vme{color:var(--red);font-size:12.5px;margin-top:8px;min-height:16px}
 .vmf{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:#fafbfc}
 .vbox{border:1px solid #f0dcb4;border-radius:10px;overflow:hidden;margin-bottom:18px;background:#fffaf1}
-.vl{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #f3e6cc;font-size:13px} .vl:last-child{border-bottom:0}
+.vl{display:grid;grid-template-columns:26px 1fr auto auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #f3e6cc;font-size:13px} .vl:last-child{border-bottom:0}
 .vl .vn{width:22px;height:22px;border-radius:50%;background:#fdf0dc;color:#a16c1d;display:grid;place-items:center;font-size:11px;font-weight:700} .vl small{display:block;font-size:11px;color:var(--ink-3)}
 .vl.vt{background:#fff;font-weight:600}
+.vac{display:flex;gap:4px} .vac button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink-2)} .vac button:hover{border-color:var(--ink)} .vac .del{color:var(--red)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40}
 </style></head>
 <body data-page="quotes">
@@ -154,7 +155,7 @@ textarea.input{resize:vertical;line-height:1.45}
     <div class="vmv"><span>$</span><input class="input" id="vmA" type="number" step="0.01" min="0" placeholder="0.00"></div>
     <div class="vme" id="vmE"></div>
   </div>
-  <div class="vmf"><button class="btn ghost" onclick="closeVar()">Cancel</button><button class="btn primary" onclick="saveVar()">＋ Add variation</button></div>
+  <div class="vmf"><button class="btn ghost" onclick="closeVar()">Cancel</button><button class="btn primary" id="vmS" onclick="saveVar()">＋ Add variation</button></div>
 </div></div>
 
 <script src="assets/shell.js?v=46"></script>
@@ -239,16 +240,17 @@ Q.forEach(q=>{if(q.items)return;q.items=q.lines.map(l=>[l[2]+'× '+l[0]+' · '+l
 function totals(q){const sub=q.items.reduce((a,x)=>a+(+x[1]||0),0);return{sub,gst:sub*.1,tot:sub*1.1}}
 /* variations (kept in localStorage so the Variations page sees them) */
 const VKEY='hq-quote-vars';
-(()=>{let st={};try{st=JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){}Q.forEach(q=>{q.vars=(q.vars||[]).concat(st[q.no]||[])})})();
-function saveVars(){const st={};Q.forEach(q=>{const extra=q.vars.filter(v=>v.mine);if(extra.length)st[q.no]=extra});localStorage.setItem(VKEY,JSON.stringify(st))}
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){}Q.forEach(q=>{q.vars=st[q.no]?st[q.no]:(q.vars||[]);if(st[q.no])q.vchg=1})})();
+function saveVars(){const st={};Q.forEach(q=>{if(q.vchg)st[q.no]=q.vars});localStorage.setItem(VKEY,JSON.stringify(st))}
 const vsum=q=>q.vars.reduce((t,v)=>t+(+v.a||0),0);
-function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>Added ${fmtD(v.date)}</small></span><b>${money(+v.a)}</b></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
-let vQ=null;
-function openVar(q){vQ=q;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value='';$('vmA').value='';$('vmE').textContent='';$('vmN').textContent='Variation '+(q.vars.length+1);$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
+function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>Added ${fmtD(v.date)}${v.edited?' · edited '+fmtD(v.edited):''}</small></span><b>${money(+v.a)}</b><span class="vac"><button onclick="openVar(Q.find(x=>x.no==='${q.no}'),${n})" title="Edit variation">✎ Edit</button><button class="del" onclick="delVar('${q.no}',${n})" title="Remove variation">✕</button></span></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
+let vQ=null,vN=-1;
+function openVar(q,n=-1){vQ=q;vN=n;const v=n>=0?q.vars[n]:null;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value=v?v.d:'';$('vmA').value=v?v.a:'';$('vmE').textContent='';$('vmN').textContent=v?'Edit variation '+(n+1):'Variation '+(q.vars.length+1);$('vmS').textContent=v?'✓ Save changes':'＋ Add variation';$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
 function closeVar(){$('vM').hidden=true}
 function saveVar(){const d=$('vmD').value.trim(),a=Math.round((parseFloat($('vmA').value)||0)*100)/100;
   if(!d||!a){$('vmE').textContent='Add a description and a value.';return}
-  vQ.vars.push({d,a,date:todayS,mine:1});saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast('＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
+  const ed=vN>=0;if(ed)Object.assign(vQ.vars[vN],{d,a,edited:todayS});else vQ.vars.push({d,a,date:todayS});vQ.vchg=1;saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast(ed?'✓ Variation '+(vN+1)+' on '+vQ.no+' updated · '+money(a)+' ex GST':'＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
+function delVar(no,n){const q=Q.find(x=>x.no===no),v=q.vars[n];q.vars.splice(n,1);q.vchg=1;saveVars();render();view(q);toast('✕ Variation removed from '+no+' · '+money(+v.a))}
 const nItems=q=>{const n=q.items.filter(x=>x[0]||x[1]).length;return n+' item'+(n===1?'':'s')};
 function dateRange(q){return fmtD(q.d1)}
 function waitDays(q){return q.sent?days(q.sent,todayS):0}

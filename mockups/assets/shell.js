@@ -36,7 +36,7 @@
       { id: 'missing', label: 'Missing info', href: 'missing.html', count: 10, group: 'Missing info' },
       { id: 'docs', label: 'Documents', href: 'docs.html', count: 3, group: 'Quotes & docs' },
       { id: 'quotes', label: 'Quotes', href: 'quotes.html', count: 4, group: 'Quotes & docs' },
-      { id: 'variations', label: 'Variations', href: 'variations.html', count: 3, group: 'Quotes & docs' },
+      { id: 'variations', label: 'Variations', href: 'variations.html', count: 2, group: 'Quotes & docs' },
       { id: 'capacity', label: 'Crew capacity', href: 'capacity.html', group: 'Crew' },
       { id: 'clients', label: 'Clients & rates', href: 'clients.html', group: 'Clients & rates' } ]},
     { id: 'booking', label: 'Booking Team', icon: 'target', href: 'board.html', pages: [
