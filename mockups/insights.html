@@ -15,6 +15,13 @@
 .rng input{border:0;font:inherit;font-size:13px;color:var(--ink);background:none;padding:3px 4px}
 .rng span{color:var(--ink-3)} .rng button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink-2);padding:2px 6px;border-radius:6px} .rng button:hover{background:var(--line-2)} .rng button:disabled{opacity:.3;cursor:default}
 .seg button.cus{font-style:italic}
+.lg{display:flex;gap:18px;font-size:12px;color:var(--ink-3);margin-bottom:6px} .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cols.ym{height:200px} .cols.ym > div{justify-content:center} .cols.ym i{max-width:22px}
+.cols i.py{background:#a3a9c2} .cols i.cy{background:#e9a93a}
+.ucs svg{width:100%;height:210px;display:block} .ucs text{font-size:11px;fill:var(--ink-3)}
+.yt{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px} .yt th{background:#f1f2f7;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 10px;text-align:right} .yt th:first-child,.yt td:first-child{text-align:left}
+.yt td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:right;font-variant-numeric:tabular-nums} .yt tr.y td:first-child{font-weight:750} .yt td.t{font-weight:750}
+.yt tr.v td{font-size:12.5px;color:var(--ink-2)} .yt td.up{background:#e3f1e8;color:#1f6b40;font-weight:600} .yt td.dn{background:#fbe7e4;color:#b42318;font-weight:600} .yt td.fl{background:#fdf3e2}
 .ik8{grid-template-columns:repeat(4,minmax(0,1fr))} @media (max-width:1000px){.ik8{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kb{border-left:4px solid var(--kc)} .kb .k-val{font-size:clamp(22px,2vw,30px)} .kb .k-sub{line-height:1.45}
 </style></head>
@@ -45,6 +52,18 @@
       <div class="card-b"><div class="cols" id="chart"></div><div class="xl" id="chartX"></div><div class="faint" id="chartT" style="font-size:12px;margin-top:8px"></div></div></div>
     <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px" id="mcl"></span></div>
       <div class="card-b stack" style="gap:11px;font-size:13px" id="mc"></div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🧰 Bookings per month</h2><span class="faint" style="font-size:12.5px;margin-left:10px">person-shifts</span><span class="right faint" style="font-size:12px" id="bmL"></span></div>
+    <div class="card-b"><div class="lg" id="bmLg"></div><div class="cols ym" id="bmC"></div><div class="xl" id="bmX"></div>
+      <table class="yt" id="bmT"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>👷 Unique crew per month</h2><span class="faint" style="font-size:12.5px;margin-left:10px">yearly total = unique people across the whole year</span><span class="right faint" style="font-size:12px" id="ucL"></span></div>
+    <div class="card-b"><div class="lg" id="ucLg"></div><div id="ucC"></div>
+      <table class="yt" id="ucT"></table></div>
   </div>
 
   <div class="card">
@@ -117,7 +136,31 @@
     $('mc').innerHTML=CL.map(c=>[c,Math.round(19+r()*16)]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row" style="justify-content:space-between"><span>${c}</span><b class="num">${v}%</b></div><div class="bar"><i class="${v>=30?'g':v>=26?'':v>=23?'a':'r'}" style="width:${v*2.5}%"></i></div></div>`).join('');
     const sc=Math.max(.15,Math.min(6,n/30));
     $('jp').innerHTML=JOBS.map(([j,c])=>{const h=Math.round((12+r()*290)*sc*2)/2,ch=h*(62+r()*14),m=15+r()*22,cost=ch*(1-m/100);return[j,c,h,ch,cost,m]}).sort((a,b)=>a[5]-b[5]).slice(0,5)
-      .map(([j,c,h,ch,cost,m])=>`<tr><td><b>${j}</b></td><td>${c}</td><td class="r">${h}</td><td class="r">$${Math.round(ch).toLocaleString('en-AU')}</td><td class="r">$${Math.round(cost).toLocaleString('en-AU')}</td><td class="r" style="${m<20?'color:var(--red);font-weight:600':m<24?'color:var(--amber);font-weight:600':m>=32?'color:var(--green);font-weight:600':''}">${Math.round(m)}%</td></tr>`).join('')}
+      .map(([j,c,h,ch,cost,m])=>`<tr><td><b>${j}</b></td><td>${c}</td><td class="r">${h}</td><td class="r">$${Math.round(ch).toLocaleString('en-AU')}</td><td class="r">$${Math.round(cost).toLocaleString('en-AU')}</td><td class="r" style="${m<20?'color:var(--red);font-weight:600':m<24?'color:var(--amber);font-weight:600':m>=32?'color:var(--green);font-weight:600':''}">${Math.round(m)}%</td></tr>`).join('');yearly()}
+  /* year vs previous year: bookings (bars) and unique crew (line) */
+  function yearly(){const Y=to.getFullYear(),P=Y-1,lastM=Y<TODAY.getFullYear()?11:TODAY.getMonth();
+    const gen=(y,base,k)=>{const r=rnd(hash('y'+y+k)),g=1+(y-2025)*0.18;return MS.map((m,i)=>{if(y===TODAY.getFullYear()&&i>TODAY.getMonth())return null;const season=[.55,.75,.95,.8,1.05,.9,.88,1.08,.98,1.15,1.1,.7][i],part=(y===TODAY.getFullYear()&&i===TODAY.getMonth())?TODAY.getDate()/31:1;return Math.round(base*g*season*(0.85+r()*0.3)*part)})};
+    const bk={[P]:gen(P,1500,'b'),[Y]:gen(Y,1500,'b')},uc={[P]:gen(P,230,'u'),[Y]:gen(Y,230,'u')};
+    const sum=a=>a.reduce((t,v)=>t+(v||0),0),N=v=>v==null?'—':Math.round(v).toLocaleString('en-AU');
+    const uniq=a=>{const v=a.filter(x=>x!=null);return v.length?Math.round(Math.max(...v)*(1.4+v.length*0.13)):null};
+    const vr=(a,b)=>a==null||b==null||!b?null:(a-b)/b*100;
+    function table(id,d,tot){const cm0=Y===TODAY.getFullYear()?TODAY.getMonth():-1,head=`<tr><th>Year</th>${MS.map((m,i)=>`<th>${m}${i===cm0?'*':''}</th>`).join('')}<th>Total</th></tr>`;
+      const row=y=>`<tr class="y"><td>${y}</td>${d[y].map(v=>`<td>${N(v)}</td>`).join('')}<td class="t">${N(tot(d[y]))}</td></tr>`;
+      const cm=Y===TODAY.getFullYear()?TODAY.getMonth():-1,fr=TODAY.getDate()/31,pp=d[P].map((v,i)=>i===cm?v*fr:v);
+      const vv=d[Y].map((v,i)=>vr(v,pp[i])),vt=vr(tot(d[Y]),tot(pp)),c=v=>v==null?'<td>—</td>':`<td class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(0)}%</td>`;
+      $(id).innerHTML=head+row(P)+row(Y)+`<tr class="v"><td>Var % ${String(Y).slice(2)} vs ${String(P).slice(2)}</td>${vv.map(c).join('')}${c(vt)}</tr>`+(cm>=0?`<tr><td colspan="14" class="faint" style="text-align:left;font-size:11.5px;border:0">* ${MS[cm]} ${Y} runs to ${TODAY.getDate()} ${MS[cm]}: the % compares it with the same days of ${MS[cm]} ${P}.</td></tr>`:'')}
+    const lg=`<span><i style="background:#a3a9c2"></i>${P}</span><span><i style="background:#e9a93a"></i>${Y}</span>`;
+    $('bmLg').innerHTML=lg;$('ucLg').innerHTML=lg;$('bmL').textContent=$('ucL').textContent=Y+' vs '+P;
+    const mx=Math.max(...bk[P],...bk[Y].map(v=>v||0));
+    $('bmC').innerHTML=MS.map((m,i)=>`<div><i class="py" title="${m} ${P}: ${N(bk[P][i])}" style="height:${((bk[P][i]||0)/mx*96).toFixed(1)}%"></i><i class="cy" title="${m} ${Y}: ${N(bk[Y][i])}" style="height:${((bk[Y][i]||0)/mx*96).toFixed(1)}%"></i></div>`).join('');
+    $('bmX').innerHTML=MS.map(m=>`<span>${m}</span>`).join('');
+    table('bmT',bk,sum);
+    /* line chart */
+    const W=1200,H=210,pl=40,pr=20,pt=14,pb=28,mu=Math.max(...uc[P],...uc[Y].map(v=>v||0))*1.1,X=i=>pl+(W-pl-pr)*i/11,Yv=v=>pt+(H-pt-pb)*(1-v/mu);
+    const line=(a,col)=>{const pts=a.map((v,i)=>v==null?null:[X(i),Yv(v)]).filter(Boolean);return `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+a.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Yv(v)}" r="4" fill="#fff" stroke="${col}" stroke-width="2"><title>${MS[i]}: ${N(v)}</title></circle>`).join('')};
+    const grid=[0,.25,.5,.75,1].map(f=>{const v=mu*f;return `<line x1="${pl}" x2="${W-pr}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#eceef3"/><text x="${pl-8}" y="${Yv(v)+4}" text-anchor="end">${Math.round(v)}</text>`}).join('');
+    $('ucC').className='ucs';$('ucC').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${MS.map((m,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${m}</text>`).join('')}${line(uc[P],'#a3a9c2')}${line(uc[Y],'#e9a93a')}</svg>`;
+    table('ucT',uc,uniq)}
   $('per').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!=='custom')setPer(b.dataset.p)});
   const step=k=>{if(per==='custom'){const n=days(from,to);from=add(from,k*n);to=add(to,k*n);draw();return}
     const ref=per==='week'?add(from,7*k):per==='month'?new Date(from.getFullYear(),from.getMonth()+k,1,12):per==='quarter'?new Date(from.getFullYear(),from.getMonth()+3*k,1,12):new Date(from.getFullYear()+k,0,1,12);setPer(per,ref)};
