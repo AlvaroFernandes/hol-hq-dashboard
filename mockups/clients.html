@@ -11,9 +11,9 @@
   </div>
   <div class="grid" style="grid-template-columns:320px minmax(0,1fr)">
     <div class="card">
-      <div class="card-b" style="padding-bottom:8px"><input class="input" placeholder="Search clients…"></div>
-      <div class="list">
-        <a style="background:var(--brand-2)"><div class="grow"><div class="title">{{client_brightside}}</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
+      <div class="card-b" style="padding-bottom:8px"><input class="input" id="clQ" placeholder="Search clients…"></div>
+      <div class="list" id="clL">
+        <a><div class="grow"><div class="title">{{client_brightside}}</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
         <a><div class="grow"><div class="title">{{client_expolink}}</div><div class="sub">11 jobs · VIC</div></div><span class="faint num">27%</span></a>
         <a><div class="grow"><div class="title">{{client_valuemart}}</div><div class="sub">6 jobs · VIC QLD</div></div><span class="faint num">24%</span></a>
         <a><div class="grow"><div class="title">{{client_crowdline}}</div><div class="sub">5 jobs · NSW</div></div><span class="faint num">29%</span></a>
@@ -24,28 +24,43 @@
     </div>
     <div class="stack">
       <div class="card"><div class="card-b row" style="gap:20px">
-        <div class="avatar" style="width:48px;height:48px;font-size:16px;background:var(--ink)">DW</div>
-        <div><h2 style="font-size:18px">{{client_brightside}}</h2><div class="muted">Retail displays &amp; exhibitions · Sydney · client since 2021</div></div>
-        <div class="row" style="margin-left:auto"><span class="chip">Net 30</span><span class="chip">PO required</span><span class="chip green">Good payer</span></div>
+        <div class="avatar" id="clAv" style="width:48px;height:48px;font-size:16px;background:var(--ink);color:#fff"></div>
+        <div><h2 style="font-size:18px" id="clN"></h2><div class="muted" id="clD"></div></div>
+        <div class="row" style="margin-left:auto" id="clC"></div>
       </div></div>
-      <div class="card"><div class="card-h"><h2>Contacts &amp; rules</h2></div><div class="card-b grid g2" style="font-size:13px">
-        <div><span class="label">Bookings contact</span>Ops coordinator · bookings inbox</div>
-        <div><span class="label">Accounts contact</span>Accounts payable inbox</div>
-        <div style="grid-column:1/-1"><span class="label">Rules</span>Always include a meeting point · Steel caps required on all sites · Night shifts need a PM</div>
-      </div></div>
+      <div class="card"><div class="card-h"><h2>Contacts &amp; rules</h2></div><div id="clCR" class="card-b grid g2" style="font-size:13px"></div></div>
       <div class="card">
         <div class="card-h"><h2>Rate card</h2><span class="right"><button class="btn sm">Edit</button></span></div>
         <table>
           <thead><tr><th>Role</th><th class="r">Weekday</th><th class="r">Saturday</th><th class="r">Sunday</th><th class="r">Night (after 22:00)</th><th class="r">Min hours</th></tr></thead>
-          <tbody class="num">
-            <tr><td>Labour</td><td class="r">$58</td><td class="r">$72</td><td class="r">$92</td><td class="r">$68</td><td class="r">4</td></tr>
-            <tr><td>Custom Builder</td><td class="r">$69</td><td class="r">$86</td><td class="r">$110</td><td class="r">$80</td><td class="r">4</td></tr>
-            <tr><td>Project Manager</td><td class="r">$84</td><td class="r">$105</td><td class="r">$134</td><td class="r">$96</td><td class="r">5</td></tr>
-          </tbody>
+          <tbody class="num" id="clR"></tbody>
         </table>
       </div>
     </div>
   </div>
 </main>
+<style>#clL a{cursor:pointer} #clL a.on{background:var(--brand-2)}</style>
+<script type="text/hq">
+(function(){const $=id=>document.getElementById(id);
+  const P=[
+    {d:'Retail displays & exhibitions · Sydney · client since 2021',c:[['Net 30',''],['PO required',''],['Good payer','green']],b:'Ops coordinator · bookings inbox',a:'Accounts payable inbox',r:'Always include a meeting point · Steel caps required on all sites · Night shifts need a PM',m:1},
+    {d:'Exhibition stands · Melbourne · client since 2019',c:[['Net 14',''],['Good payer','green']],b:'Project lead · events inbox',a:'Finance inbox',r:'Bump-in crews arrive 15 min early · Hi-vis on the show floor',m:1.05},
+    {d:'Retail stores · Melbourne & Brisbane · client since 2023',c:[['Net 30',''],['PO required',''],['Pays late','amber']],b:'Store operations · store manager on the day',a:'Accounts payable inbox',r:'Work after store close only · Sign in at the service desk',m:.95},
+    {d:'Event production · Sydney · client since 2022',c:[['Net 30',''],['Good payer','green']],b:'Production manager · bookings inbox',a:'Accounts inbox',r:'Black clothing for show calls · No phones on stage',m:1.02},
+    {d:'Builders & fit-outs · Melbourne · client since 2020',c:[['Net 45',''],['PO required',''],['Pays late','amber']],b:'Site supervisor · site phone',a:'Contracts admin inbox',r:'White card required · Steel caps & long sleeves on site',m:.92},
+    {d:'Conference & event agency · Sydney · client since 2024',c:[['Net 30',''],['Good payer','green']],b:'Event coordinator · events inbox',a:'Finance inbox',r:'Smart casual at the venue · Use the loading dock entrance',m:1.08},
+    {d:'Expo stands · Sydney · client since 2018',c:[['Net 14',''],['Good payer','green']],b:'Operations manager · ops inbox',a:'Accounts inbox',r:'Bring own tools · Forklift licence needed for some shifts',m:1.04}];
+  const R=[['Labour',58,72,92,68,4],['Custom Builder',69,86,110,80,4],['Project Manager',84,105,134,96,5]];
+  const A=[...$('clL').querySelectorAll('a')];A.forEach((a,i)=>a.dataset.i=i);
+  const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  function show(i){const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
+    $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=p.d;
+    $('clC').innerHTML=p.c.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join('');
+    $('clCR').innerHTML=`<div><span class="label">Bookings contact</span>${p.b}</div><div><span class="label">Accounts contact</span>${p.a}</div><div style="grid-column:1/-1"><span class="label">Rules</span>${p.r}</div>`;
+    $('clR').innerHTML=R.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td class="r">$${Math.round(v*p.m)}</td>`).join('')}<td class="r">${r[5]}</td></tr>`).join('')}
+  $('clL').addEventListener('click',e=>{const a=e.target.closest('a');if(a)show(+a.dataset.i)});
+  $('clQ').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();A.forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'':'none')});
+  show(0)})();
+</script>
 <script src="assets/shell.js?v=43"></script>
 </body></html>
