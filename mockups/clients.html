@@ -45,6 +45,7 @@
     <div class="sec"><div class="sec-t"><span class="n">1</span>Client</div><div class="f2">
       <div class="fld" style="grid-column:1/-1" id="ncNf"><span class="label req">Client name</span><input class="input" id="ncN" placeholder="e.g. Harbour Displays"></div>
       <div class="fld"><span class="label req">ABN</span><input class="input" id="ncAbn" placeholder="00 000 000 000"></div>
+      <div class="fld" id="ncTyF"><span class="label req">Client type</span><div class="seg2 ncs1" id="ncTy" style="width:max-content"><button type="button">Expo</button><button type="button">Shopfitting</button><button type="button">Other</button></div></div>
       <div class="fld" style="grid-column:1/-1"><span class="label req">Address</span><input class="input" id="ncAd" placeholder="e.g. 12 Harbour St, Sydney NSW 2000"></div>
       <div class="fld"><span class="label req">State</span><div class="seg2 ncs" id="ncSt" style="width:max-content"><button type="button" class="on">NSW</button><button type="button">VIC</button><button type="button">QLD</button><button type="button">National</button></div><span class="hint">Pick one or more, or National</span></div>
     </div></div>
@@ -86,6 +87,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
 .fld .hint{font-size:11px;color:var(--ink-3);margin-top:4px} .label.req::after{content:' *';color:var(--red)} .fld.err .input{border-color:var(--red)}
 .rf{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px} .rf.cur{border-color:#2f7a4f;background:#f3faf5} .rfi{font-size:20px} .rfn{font-weight:650;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ncdrop{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font-size:13px;color:var(--ink-2);cursor:pointer;background:#fafbfc} .ncdrop small{color:var(--ink-3)} .ncdrop.over{border-color:#2f5bd3;background:#eef3ff} .ncdrop.has{border-style:solid;border-color:#2f7a4f;background:#f3faf5;color:var(--ink)} .fld.err .ncdrop{border-color:var(--red)}
+.fld.err .seg2{box-shadow:0 0 0 1.5px var(--red)}
 .rl{display:flex;gap:6px;flex-wrap:wrap}
 .drawer .input{transition:border-color .15s} .drawer .fld.err .input{border-color:var(--red);background:#fff7f7}
 .ncr{width:100%;font-size:13px} .ncr td,.ncr th{padding:6px 6px} .ncr input{width:70px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font:inherit;text-align:right}
@@ -112,7 +114,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   $('clUpF').onchange=e=>{const f=e.target.files[0];if(!f)return;const p=P[curI%P.length];p.files.unshift({n:f.name,kb:Math.max(1,Math.round(f.size/1024)),d:'Thu 17 Dec 2026',by:'You'});rfShow(p,'');e.target.value=''};
   $('clRf').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){const t=document.createElement('div');t.textContent=b.dataset.rt;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
   function show(i){curI=i;const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
-    $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=p.d;
+    $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=(p.ty||(p.rc==='Special'?'Other':p.rc))+' · '+p.d;
     $('clC').innerHTML=[p.pay==='Quote'?'📝 Quote':'🕘 Hourly',p.c.some(x=>x[0]==='PO required')?'PO required':'',p.ss?'Subcontractor Statement':'',p.sw?'SWMS':''].filter(Boolean).map(t=>`<span class="chip">${t}</span>`).join('');
     $('clCR').innerHTML=`<div><span class="label">Bookings contact</span>${p.b}</div><div><span class="label">Accounts contact</span>${p.a}</div><div style="grid-column:1/-1"><span class="label">Rules</span><div class="rl"><span class="chip">${p.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span><span class="chip ${p.ss?'amber':''}">Subcontractor Statement · ${p.ss?'required':'not needed'}</span><span class="chip ${p.sw?'amber':''}">SWMS · ${p.sw?'required':'not needed'}</span></div></div>`;
     rfShow(p,n)}
@@ -127,12 +129,12 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   const RCV={Expo:1.05,Shopfitting:1,Special:1.1};
   const ncRates=()=>{};
   let ncF=null;const ncSetF=f=>{ncF=f;$('ncFf').classList.remove('err');if(f)$('ncMsg').textContent='';$('ncDropT').innerHTML=f?`📄 <b>${f.name.replace(/</g,'&lt;')}</b> · ${Math.max(1,Math.round(f.size/1024))} KB <u>change</u>`:'⬆ Drop the rate card file here, or <u>browse</u><br><small>The exact file that was sent to the client · PDF, Excel or Word</small>';$('ncDrop').classList.toggle('has',!!f)};
-  const ncOpen=()=>{ncSetF(null);$('ncFile').value='';$('ncFf').classList.remove('err');document.querySelectorAll('.drawer .input:not([readonly]),.drawer textarea').forEach(x=>x.value='');document.querySelectorAll('.drawer .fld.err').forEach(f=>f.classList.remove('err'));$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
+  const ncOpen=()=>{ncSetF(null);$('ncFile').value='';$('ncFf').classList.remove('err');document.querySelectorAll('.drawer .input:not([readonly]),.drawer textarea').forEach(x=>x.value='');document.querySelectorAll('.drawer .fld.err').forEach(f=>f.classList.remove('err'));$('ncTy').querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
   const ncClose=()=>document.body.classList.remove('nc-open');
   $('ncBtn').onclick=ncOpen;$('ncScrim').onclick=ncClose;document.querySelectorAll('[data-ncx]').forEach(b=>b.onclick=ncClose);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClose()});
   $('ncSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nat=b.textContent==='National';$('ncSt').querySelectorAll('button').forEach(x=>{if(x!==b&&(nat||x.textContent==='National'))x.classList.remove('on')});b.classList.toggle('on');if(!$('ncSt').querySelector('.on'))b.classList.add('on')});
-  document.querySelectorAll('.ncs1').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g.id==='ncRc')ncRates()}));
+  document.querySelectorAll('.ncs1').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g.id==='ncRc')ncRates();if(g.id==='ncTy')$('ncTyF').classList.remove('err')}));
   document.querySelectorAll('.drawer .input').forEach(x=>x.addEventListener('input',()=>x.closest('.fld').classList.remove('err')));
   $('ncFile').onchange=e=>ncSetF(e.target.files[0]||null);
   $('ncDrop').addEventListener('dragover',e=>{e.preventDefault();$('ncDrop').classList.add('over')});$('ncDrop').addEventListener('dragleave',()=>$('ncDrop').classList.remove('over'));
@@ -140,12 +142,13 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   $('ncSave').onclick=()=>{const n=$('ncN').value.trim();
     const REQ=['ncN','ncAbn','ncAd','ncB','ncBe','ncA','ncAe'];let bad=null;
     REQ.forEach(id=>{const x=$(id),v=x.value.trim(),ok=v&&(x.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));x.closest('.fld').classList.toggle('err',!ok);if(!ok&&!bad)bad=x});
-    if(bad){$('ncMsg').textContent='Fill in every field in Client and Contacts';bad.focus();return}
+    const ty=$('ncTy').querySelector('.on');$('ncTyF').classList.toggle('err',!ty);
+    if(bad||!ty){$('ncMsg').textContent='Fill in every field in Client and Contacts';bad&&bad.focus();return}
     if(!ncF){$('ncFf').classList.add('err');$('ncMsg').textContent='Upload the rate card sent to the client';return}
     const st=[...$('ncSt').querySelectorAll('.on')].map(b=>b.textContent),rc=$('ncRc').querySelector('.on').textContent,po=$('ncPo').querySelector('.on').textContent==='Yes';
     const c=[['Net 7','']];if(po)c.push(['PO required','']);c.push(['New','green']);
     const on=id=>$(id).querySelector('.on').textContent;
-    P.push({rc,d:[$('ncAd').value.trim(),'ABN '+$('ncAbn').value.trim(),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()+' · '+$('ncBe').value.trim(),a:$('ncA').value.trim()+' · '+$('ncAe').value.trim(),pay:on('ncPay'),ss:on('ncSs')==='Required'?1:0,sw:on('ncSw')==='Required'?1:0,m:RCV[rc],files:[{n:ncF.name,kb:Math.max(1,Math.round(ncF.size/1024)),d:'Thu 17 Dec 2026',by:'You'}]});
+    P.push({rc,ty:ty.textContent,d:[$('ncAd').value.trim(),'ABN '+$('ncAbn').value.trim(),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()+' · '+$('ncBe').value.trim(),a:$('ncA').value.trim()+' · '+$('ncAe').value.trim(),pay:on('ncPay'),ss:on('ncSs')==='Required'?1:0,sw:on('ncSw')==='Required'?1:0,m:RCV[rc],files:[{n:ncF.name,kb:Math.max(1,Math.round(ncF.size/1024)),d:'Thu 17 Dec 2026',by:'You'}]});
     const a=document.createElement('a');a.innerHTML=`<div class="grow"><div class="title"></div><div class="sub">0 jobs · ${st.join(' ')}</div></div><span class="faint num">—</span>`;a.querySelector('.title').textContent=n;
     $('clL').prepend(a);A.unshift(a);P.unshift(P.pop());A.forEach((x,i)=>x.dataset.i=i);
     ncClose();ft='All';q='';$('clQ').value='';filt();show(0)};
