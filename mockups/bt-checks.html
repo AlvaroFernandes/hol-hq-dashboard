@@ -169,7 +169,7 @@ function render(){filters();
   document.getElementById('ckdays').innerHTML=days.map(d=>{const J=L.filter(j=>j.d===d).sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'));
     const col=(st,lab,cls)=>{const x=J.filter(j=>st==='Other'?isOther(j):j.st===st);return `<div class="ckcol"><h4 class="${cls}">${lab}</h4>${x.length?x.map(card).join(''):'<span class="ckdash">—</span>'}</div>`};
     return `<div class="ckday"><div class="ckday-h ${d===TODAY?'today':''}">${wd(d)}, ${String(d).padStart(2,'0')} Dec${d===TODAY?' · today':''} <span>· ${J.length} job${J.length>1?'s':''}</span></div>
-      <div class="ckcols">${col('NSW','NSW','nsw')}${col('VIC','VIC','vic')}${col('QLD','QLD','qld')}${col('Other','OTHER STATE','none')}</div></div>`}).join('')||'<div class="empty">No jobs match these filters</div>'}
+      ${(()=>{const C=[['NSW','NSW','nsw'],['VIC','VIC','vic'],['QLD','QLD','qld'],['Other','OTHER STATE','none']].filter(c=>!F.st.length||F.st.includes(c[0]));return `<div class="ckcols" style="grid-template-columns:repeat(${C.length},minmax(0,1fr))">${C.map(c=>col(...c)).join('')}</div>`})()}</div>`}).join('')||'<div class="empty">No jobs match these filters</div>'}
 document.addEventListener('click',e=>{
   const st=e.target.closest('#fState button');if(st){F.st=HQST.toggle(st.dataset.st);render();return}
   const sh=e.target.closest('#fShow button');if(sh){F.show=F.show===sh.dataset.show?'':sh.dataset.show;render();return}
