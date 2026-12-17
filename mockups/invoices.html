@@ -7,7 +7,7 @@
 <main class="page">
   <div class="page-head">
     <div><h1>Invoices</h1><p>Finished jobs that need an invoice, and invoices waiting on payment.</p></div>
-    <div class="actions" style="align-items:center;gap:12px"><div class="weeknav" id="wkNav"><span data-w="-1" title="Previous week">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1" id="wkNext" title="Next week">›</span></div><button class="btn">Export</button><button class="btn dark">Create 9 invoices in Xero</button></div>
+    <div class="actions" style="align-items:center;gap:12px"><div class="weeknav" id="wkNav"><span data-w="-1" title="Previous week">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1" id="wkNext" title="Next week">›</span></div><button class="btn" data-x="Hands On">🧾 Xero file Hands On</button><button class="btn" data-x="HO Installations">🧾 Xero file HO Installations</button></div>
   </div>
 
   <div class="grid ik6" style="margin-bottom:16px">
@@ -49,6 +49,7 @@
     $('kA').textContent='$'+inc.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});const m=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});$('kAs').textContent='GST '+m(inc-w.ex);$('kX').textContent=m(w.ex);$('kXs').textContent='before GST';
     const np=[3,2,4,1,2][Math.abs(off)%5];$('kP').textContent=np;$('kPs').textContent=np?'client needs a PO · ask before sending':'all have a PO'}
   $('wkNav').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(!s)return;const d=+s.dataset.w;if(d>0&&off>=0)return;off+=d;render()});
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const t=document.createElement('div');t.textContent=`⬇ Downloading the Xero file for ${b.dataset.x} · ${$('wkLab').textContent} (mockup)`;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)});
   render()})();
 </script>
 <script src="assets/shell.js?v=45"></script>
