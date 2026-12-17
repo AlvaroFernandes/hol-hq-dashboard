@@ -92,7 +92,7 @@
     .app{transition:grid-template-columns .18s ease}
     .app.nav-mini{grid-template-columns:68px 1fr}
     .app.nav-mini .sidebar{padding-left:10px;padding-right:10px;overflow-x:hidden}
-    .app.nav-mini .lbl,.app.nav-mini .caret,.app.nav-mini .subm,.app.nav-mini .logo>div:not(.badge),.app.nav-mini .me .mel{display:none!important}
+    .app.nav-mini .sidebar .lbl,.app.nav-mini .caret,.app.nav-mini .subm,.app.nav-mini .logo>div:not(.badge),.app.nav-mini .me .mel{display:none!important}
     .app.nav-mini .nav a{justify-content:center;padding:10px 0;gap:0}
     .app.nav-mini .logo{justify-content:center} .app.nav-mini .me{justify-content:center;padding-left:0;padding-right:0}
     .navbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);font-size:16px;flex:0 0 auto}
