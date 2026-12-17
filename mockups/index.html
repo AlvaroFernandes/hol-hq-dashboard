@@ -4,7 +4,7 @@
 <script src="assets/data.js?v=1"></script>
 <link rel="stylesheet" href="assets/app.css?v=8"></head>
 <body data-page="home">
-<main class="page">
+<main class="page" style="max-width:none">
 
   <div class="page-head" style="align-items:center">
     <div class="hello"><h1>Good morning</h1><p>Tuesday 15 December · Week of Mon 14 – Sun 20 Dec</p></div>
@@ -16,8 +16,8 @@
 
   <div class="nochk" id="noChk" hidden></div>
 
-  <!-- Today's jobs + Needs attention -->
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 340px;align-items:start;margin-bottom:22px">
+  <!-- Today's jobs -->
+  <div style="margin-bottom:22px">
     <div class="card">
       <div class="card-h" style="border:0;padding-bottom:6px;align-items:flex-start">
         <div><h2 style="font-size:16px">Today's jobs</h2><div class="muted" style="font-size:12.5px;margin-top:2px">Tuesday 15 Dec · 5 jobs · sorted by start time · all states</div></div>
@@ -34,18 +34,6 @@
       </table>
     </div>
 
-    <div class="card card-b">
-      <div class="row" style="justify-content:space-between"><h2 style="font-size:16px">Needs attention</h2><span class="pill red">8 jobs</span></div>
-      <div class="muted" style="font-size:12.5px;margin:2px 0 10px">This week's jobs with an issue, soonest first</div>
-      <div class="attn">
-        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">(client TBC)</span><b>Férias {{staff_ella_first}}</b><small class="red">Not in Connecteam · location, start time &amp; crew missing</small></div><span class="chev">›</span></a>
-        <a href="job.html"><span class="d red"><em>Today</em>15</span><div class="grow"><span class="cl">{{client_valuemart}}</span><b>Pimpama · Bin Removal</b><small class="red">No address · start time Asana 08:00 vs Connecteam 08:30 · 0/1 confirmed</small></div><span class="chev">›</span></a>
-        <a href="job.html"><span class="d amber"><em>Today</em>15</span><div class="grow"><span class="cl">{{client_ridgeway}}</span><b>{{site_pharmacy}} – Metal Fixture Install</b><small class="amber">Start time Asana 07:00 vs Connecteam 06:15 · shift notes missing</small></div><span class="chev">›</span></a>
-        <a href="job.html"><span class="d red"><em>Wed</em>16</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>{{client_brightside_short}} Warehouse – General Labour</b><small class="red">Short 1 crew · 1× Labour, 07:30</small></div><span class="chev">›</span></a>
-        <a href="job.html"><span class="d red"><em>Thu</em>17</span><div class="grow"><span class="cl">{{client_brightside}}</span><b>J31185 – {{brand_aurora}} 8x3 stage 2</b><small class="red">Short 2 crew · no meeting point</small></div><span class="chev">›</span></a>
-      </div>
-      <a class="link" href="jobs.html" style="display:block;margin-top:10px;font-size:13px">See all 8 in Jobs →</a>
-    </div>
   </div>
 
   <!-- Day tabs + filters -->
