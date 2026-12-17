@@ -13,7 +13,7 @@
   <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h2>✉ Sent their invoice for WE 13/12?</h2></div>
     <div class="card-b">
-      <div class="seg2 icf" id="icF"></div>
+      <div class="icbar"><div class="seg2 icf" id="icF"></div><input class="icq" id="icQ" type="search" placeholder="🔎 Search a name…"></div>
       <div class="icl" id="icL"></div>
       <details class="ico"><summary>📁 <span id="icOutN">3</span> documents read from outside WE 13/12's folder (the Inbox or the month's folder) — not this pay run's to place. File them in the week's folder to count them.</summary><div id="icOut"></div></details>
     </div>
@@ -31,6 +31,7 @@
 .seg2{display:inline-flex;flex-wrap:wrap;background:var(--line-2);border-radius:9px;padding:2px;gap:2px}
 .seg2 button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
 .seg2 button b{color:var(--ink);margin-left:3px} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.icbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .icq{margin-left:auto;min-width:260px;border:1px solid var(--line);background:#f3f4f8;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px}
 .icl{margin-top:12px;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
 .icr{display:grid;grid-template-columns:22px 260px minmax(0,1fr) 100px auto 96px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
 .icr .ok{color:#2f7a4f;font-weight:800} .icr .no{color:#c0392b;font-weight:800} .icr .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,13 +60,15 @@
     const sent=![8,19,27,38,46].includes(k);C.push({n,sent,f:sent?`#INV-${String(k+3).padStart(4,'0')} · ${FL(k)} · ${D[k%5]}${k%11===4?' · the last of 2 sent':''}`:'',amt:[420,1156,1260,160,720,2241.25,315,1987.5,693,260,180][k%11]+(k%3)*15,hand:sent&&k%4!==3,off:sent&&[5,23,41].includes(k),note:''})}
   C.sort((a,b)=>a.n.localeCompare(b.n));
   const money=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
-  let flt='all';
+  let flt='all',iq='';
   const F=[['ns','× Not sent',c=>!c.sent],['s','✓ Sent',c=>c.sent],['all','Everyone',()=>1],['nh','☐ Not checked by hand',c=>!c.hand],['off','🕘 Sent, not on this week’s crew',c=>c.off],['h','✋ Checked by hand',c=>c.hand]];
   function rF(){$('icF').innerHTML=F.map(([k,l,fn])=>`<button data-k="${k}" class="${k===flt?'on':''}">${l} <b>${C.filter(fn).length}${k==='h'?' / '+C.length:''}</b></button>`).join('')}
   function rL(){const fn=F.find(x=>x[0]===flt)[2];
-    $('icL').innerHTML=C.map((c,i)=>fn(c)?`<div class="icr"><span class="${c.sent?'ok':'no'}">${c.sent?'✓':'✕'}</span><span class="nm">${c.n}</span><span class="fl ${c.sent?'':'none'}">${c.sent?c.f:'nothing from them yet'}${c.off?'<span class="tag">not on this week’s crew</span>':''}</span><span class="am">${money(c.amt)}</span>
+    const shown=C.filter(c=>fn(c)&&(!iq||c.n.toLowerCase().includes(iq)));
+    $('icL').innerHTML=(shown.length?'':'<div class="faint" style="padding:14px 4px">No one matches this search.</div>')+C.map((c,i)=>fn(c)&&(!iq||c.n.toLowerCase().includes(iq))?`<div class="icr"><span class="${c.sent?'ok':'no'}">${c.sent?'✓':'✕'}</span><span class="nm">${c.n}</span><span class="fl ${c.sent?'':'none'}">${c.sent?c.f:'nothing from them yet'}${c.off?'<span class="tag">not on this week’s crew</span>':''}</span><span class="am">${money(c.amt)}</span>
       <span class="bt"><button class="s ${c.hand&&c.sent?'on':''}" data-a="s" data-i="${i}">✓ Sent</button><button class="n ${c.hand&&!c.sent?'on':''}" data-a="n" data-i="${i}">✗ Not sent</button><button data-a="note" data-i="${i}">💬 Note</button></span><span class="hand">${c.hand?'✋ Accounts':''}</span>
       ${c.edit?`<div class="note"><input id="nt${i}" value="${c.note.replace(/"/g,'&quot;')}" placeholder="Add a note…"><button class="btn sm" data-a="ok" data-i="${i}">Save</button></div>`:c.note?`<div class="nt">💬 ${c.note.replace(/</g,'&lt;')}</div>`:''}</div>`:'').join('')}
+  $('icQ').addEventListener('input',e=>{iq=e.target.value.trim().toLowerCase();rL()});
   $('icF').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flt=b.dataset.k;rF();rL()}});
   $('icL').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=C[+b.dataset.i],a=b.dataset.a;
     if(a==='s'||a==='n'){c.sent=a==='s';c.hand=true;if(!c.sent)c.f='';else if(!c.f)c.f='marked sent by Accounts';toast(`✋ ${c.n} marked ${c.sent?'sent':'not sent'}`)}
