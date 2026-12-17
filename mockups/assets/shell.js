@@ -84,6 +84,7 @@
   app.className = 'app';
   const MINI = (() => { try { return localStorage.getItem('hq-nav-mini') === '1'; } catch (e) { return false; } })();
   if (MINI) app.classList.add('nav-mini');
+  if (area && area.id === 'accounts') app.classList.add('full-w');
   if (!document.getElementById('navMiniCss')) { const st = document.createElement('style'); st.id = 'navMiniCss'; st.textContent = `
     .app{transition:grid-template-columns .18s ease}
     .app.nav-mini{grid-template-columns:68px 1fr}
@@ -94,7 +95,7 @@
     .navbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2);font-size:16px;flex:0 0 auto}
     .navbtn:hover{background:#f3f4f6}
     .main>.page{margin-left:auto;margin-right:auto}
-    .app.nav-mini .main>.page{max-width:none}`; document.head.appendChild(st); }
+    .app.nav-mini .main>.page,.app.full-w .main>.page{max-width:none}`; document.head.appendChild(st); }
   app.innerHTML = `
     <aside class="sidebar">
       <div class="logo"><div class="badge">HO</div><div><b>HANDS ON</b><small>Company HQ</small></div></div>
