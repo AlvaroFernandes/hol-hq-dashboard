@@ -32,8 +32,12 @@
       </div></div>
       <div class="card"><div class="card-h"><h2>Contacts &amp; rules</h2></div><div id="clCR" class="card-b grid g2" style="font-size:13px"></div></div>
       <div class="card">
-        <div class="card-h"><h2>Rate card</h2><span class="right"><button class="btn sm" id="clUp">⬆ Upload new version</button><input type="file" id="clUpF" accept=".pdf,.xlsx,.xls,.doc,.docx" hidden></span></div>
-        <div class="card-b" id="clRf"></div>
+        <div class="card-h"><h2>Rate card</h2><span class="right" style="display:flex;gap:6px"><button class="btn sm" id="clVf">📄 View file</button><button class="btn sm" id="clUp">⬆ Upload new version</button><input type="file" id="clUpF" accept=".pdf,.xlsx,.xls,.doc,.docx" hidden></span></div>
+        <table>
+          <thead><tr><th>Role</th><th class="r">Weekday</th><th class="r">Saturday</th><th class="r">Sunday</th><th class="r">Night (after 22:00)</th><th class="r">Min hours</th></tr></thead>
+          <tbody class="num" id="clR"></tbody>
+        </table>
+        <div class="faint" id="clRf" style="font-size:12px;padding:10px 16px;border-top:1px solid var(--line)"></div>
       </div>
     </div>
   </div>
@@ -106,13 +110,14 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   const R=[['Labour',58,72,92,68,4],['Custom Builder',69,86,110,80,4],['Project Manager',84,105,134,96,5]];
   const A=[...$('clL').querySelectorAll('a')];A.forEach((a,i)=>a.dataset.i=i);
   const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  function rfShow(p,n){if(!p.files)p.files=[{n:`Rate card – ${n} – ${p.rc} 2026.pdf`,kb:184,d:'Mon 12 Jan 2026',by:'Account Manager'},{n:`Rate card – ${n} – ${p.rc} 2025.pdf`,kb:176,d:'Tue 14 Jan 2025',by:'Account Manager'}];
-    const [cur,...old]=p.files,row=(f,c)=>`<div class="rf ${c?'cur':''}"><span class="rfi">📄</span><div style="flex:1;min-width:0"><div class="rfn">${f.n.replace(/</g,'&lt;')}</div><div class="faint" style="font-size:12px">${c?'Current · ':''}sent ${f.d} · ${f.by} · ${f.kb} KB</div></div><button class="btn sm" data-rt="Opening ${f.n.replace(/"/g,'')} (mockup)">👁 View</button><button class="btn sm" data-rt="Downloading ${f.n.replace(/"/g,'')} (mockup)">⬇</button></div>`;
-    $('clRf').innerHTML=`<div class="faint" style="font-size:12.5px;margin-bottom:10px">Rate card · <b>${p.rc}</b> — the file that was sent to the client. Rates are never typed in by hand.</div>`+row(cur,1)+(old.length?`<div class="sec-t" style="margin:14px 0 6px">Earlier versions</div>`+old.map(f=>row(f,0)).join(''):'')}
+  function rfShow(p,n){if(!p.files)p.files=[{n:`Rate card – ${n} – ${p.rc} 2026.pdf`,kb:184,d:'Mon 12 Jan 2026',by:'Account Manager'}];
+    const rt=p.rt||R.map(r=>[r[0],...r.slice(1,5).map(v=>Math.round(v*p.m)),r[5]]);
+    $('clR').innerHTML=rt.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td class="r">$${v}</td>`).join('')}<td class="r">${r[5]}</td></tr>`).join('');
+    const f=p.files[0];$('clRf').innerHTML=`📄 From the file sent to the client: <b>${f.n.replace(/</g,'&lt;')}</b> · sent ${f.d} · ${f.by}${p.files.length>1?` · ${p.files.length-1} earlier version${p.files.length>2?'s':''}`:''}`}
   let curI=0;
   $('clUp').onclick=()=>$('clUpF').click();
   $('clUpF').onchange=e=>{const f=e.target.files[0];if(!f)return;const p=P[curI%P.length];p.files.unshift({n:f.name,kb:Math.max(1,Math.round(f.size/1024)),d:'Thu 17 Dec 2026',by:'You'});rfShow(p,'');e.target.value=''};
-  $('clRf').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){const t=document.createElement('div');t.textContent=b.dataset.rt;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
+  $('clVf').onclick=()=>{const f=P[curI%P.length].files[0];const b={dataset:{rt:'Opening '+f.n+' (mockup)'}};const t=document.createElement('div');t.textContent=b.dataset.rt;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)};
   function show(i){curI=i;const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
     $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=(p.ty||(p.rc==='Special'?'Other':p.rc))+' · '+p.d;
     $('clC').innerHTML=[p.pay==='Quote'?'📝 Quote':'🕘 Hourly',p.c.some(x=>x[0]==='PO required')?'PO required':'',p.ss?'Subcontractor Statement':'',p.sw?'SWMS':''].filter(Boolean).map(t=>`<span class="chip">${t}</span>`).join('');
