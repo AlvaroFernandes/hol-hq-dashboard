@@ -6,23 +6,171 @@
 <body data-page="reports">
 <main class="page">
   <div class="page-head">
-    <div><h1>Reports</h1></div>
-    <div class="actions"><span class="select">Week: <b>14 – 20 Dec</b></span></div>
+    <div><h1>Reports</h1><p>Project reports for each client's jobs this week: what was sent, what still has to go, and quoted jobs that don't need one.</p></div>
+    <div class="actions" style="align-items:center;gap:12px"><div class="weeknav" id="wkNav"><span data-w="-1" title="Previous week">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1" id="wkNext" title="Next week">›</span></div></div>
   </div>
-  <div class="grid g3 rpg">
-    <div class="card rp"><div class="rp-i">💵</div><b>Payroll summary</b><p>Hours and pay per contractor, by company and state.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Payroll summary.xlsx (mockup)">⬇ Excel</button><button class="btn sm" data-t="Downloading Payroll summary.pdf (mockup)">⬇ PDF</button></div></div>
-    <div class="card rp"><div class="rp-i">🧾</div><b>Xero bills</b><p>Bills ticked and sent to Xero, with GST split.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Xero bills.csv (mockup)">⬇ CSV</button></div></div>
-    <div class="card rp"><div class="rp-i">Δ</div><b>Invoice vs Time Clock</b><p>Every difference found this week and how it was decided.</p><div class="rp-a"><button class="btn sm" data-t="Downloading differences.xlsx (mockup)">⬇ Excel</button></div></div>
-    <div class="card rp"><div class="rp-i">⎘</div><b>Client invoicing</b><p>Jobs invoiced, not invoiced yet, sent and overdue.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Client invoicing.xlsx (mockup)">⬇ Excel</button></div></div>
-    <div class="card rp"><div class="rp-i">↗</div><b>Margin by job</b><p>Charged vs paid for each job and client.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Margin by job.xlsx (mockup)">⬇ Excel</button></div></div>
-    <div class="card rp"><div class="rp-i">🕘</div><b>Hours by state</b><p>Scheduled and actual hours for NSW, VIC and QLD.</p><div class="rp-a"><button class="btn sm" data-t="Downloading Hours by state.xlsx (mockup)">⬇ Excel</button></div></div>
+
+  <div class="grid ik4" style="margin-bottom:16px">
+    <div class="card kpi"><div class="k-label">All reports</div><div class="k-val num" id="kR"></div><div class="k-sub" id="kRs"></div></div>
+    <div class="card kpi"><div class="k-label">Sent</div><div class="k-val num" id="kS" style="color:#2f7a4f"></div><div class="k-sub" id="kSs"></div></div>
+    <div class="card kpi"><div class="k-label">Not sent</div><div class="k-val num" id="kN" style="color:#a16c1d"></div><div class="k-sub" id="kNs"></div></div>
+    <div class="card kpi"><div class="k-label">Not needed</div><div class="k-val num" id="kQ" style="color:var(--ink-3)"></div><div class="k-sub" id="kQs"></div></div>
+  </div>
+
+
+  <div class="card" style="margin-bottom:16px"><div class="fh">
+    <span class="lab">Pay</span><div class="seg2" id="fPay"></div>
+    <span class="sep"></span>
+    <span class="lab">Company</span><div class="seg2" id="fCo"></div>
+    <span class="sep"></span>
+    <span class="lab">Report</span><div class="seg2" id="fXe"></div>
+  </div></div>
+
+  <div class="card rs">
+    <div class="card-h"><h2 id="ivT"></h2><span class="right" style="display:flex;gap:6px"><button class="btn sm dark" id="ivX" disabled>✉ Send reports</button><button class="btn sm" id="ivMin">▸ Minimise all</button><button class="btn sm" id="ivAll">▾ Open all</button></span></div>
+    <table>
+      <thead><tr><th style="width:22px"></th><th style="width:26px"><input type="checkbox" id="ivAllCk" title="Select all"></th><th>Client</th><th>Company</th><th>Pay</th><th class="r">Reports</th><th class="r">Sent</th><th class="r">Not sent</th><th>Report status</th></tr></thead>
+      <tbody id="ivB"></tbody>
+    </table>
   </div>
 </main>
+<div class="rpm" id="rpM"><div class="rpd">
+  <div class="rpbar"><label>Invoice # <input id="rpNo"></label><label>Week label <input id="rpWk"></label><label>Reference <input id="rpRef" placeholder="(job reference)"></label><span style="flex:1"></span><button class="btn" id="rpSend">✉ Send to client</button><button class="btn" id="rpPdf">🖨 Print / Save PDF</button><button class="btn" id="rpX" title="Close">✕</button></div>
+  <div class="rpscroll"><div class="rpdoc" id="rpDoc"></div></div>
+</div></div>
 <style>
-.rpg{gap:14px} .rp{padding:18px} .rp-i{font-size:22px;margin-bottom:6px} .rp b{font-size:15px} .rp p{color:var(--ink-2);font-size:13px;margin:4px 0 12px} .rp-a{display:flex;gap:6px}
-</style>
+.rpm{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-start;justify-content:center;z-index:70;padding:28px 20px;overflow:auto}
+.rpd{background:#f3f4f8;border-radius:14px;width:1180px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
+.rpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.rpbar input{border:1px solid var(--line);background:#f3f4f8;border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;color:var(--ink);margin-left:6px;width:150px}
+#rpPdf{background:linear-gradient(#e9a93a,#d8902a);border-color:#c98420;color:#fff;font-weight:700}
+.rpscroll{padding:18px}
+.rpdoc{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:28px 30px;color:#1f2a44;font-size:12.5px}
+.rp-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e9a93a;padding-bottom:16px}
+.rp-logo{font-size:34px;font-weight:800;letter-spacing:.04em;color:#1f2f5c;border-top:5px solid #e9a93a;border-bottom:5px solid #e9a93a;padding:2px 0;line-height:1.15}
+.rp-title{text-align:right} .rp-title h3{font-size:26px;letter-spacing:.28em;color:#1f2f5c;margin:6px 0 6px;font-weight:700} .rp-title div{font-size:11.5px;letter-spacing:.08em;color:#6b7590;text-transform:uppercase} .rp-title b{color:#1f2f5c} .rp-title .d{color:#e9a93a;margin:0 6px}
+.rp-meta{display:grid;grid-template-columns:130px 1fr;gap:6px 0;margin:20px 0 18px;font-size:13.5px} .rp-meta span{font-size:11px;letter-spacing:.08em;color:#6b7590;text-transform:uppercase;padding-top:2px} .rp-meta .cl{font-weight:700;font-size:15px;color:#1f2f5c}
+.rp-t{width:100%;border-collapse:collapse;font-size:12.5px} .rp-t th{background:#1f2f5c;color:#fff;text-align:left;font-size:11px;letter-spacing:.04em;padding:9px 7px;text-transform:uppercase;white-space:nowrap} .rp-t th.r,.rp-t td.r{text-align:right}
+.rp-t td{padding:8px 7px;border-bottom:1px solid #e6e9f0;vertical-align:top} .rp-t tr.dy td{background:#eef1f8;font-weight:700;color:#1f2f5c;font-size:11.5px;border-top:1.5px solid #1f2f5c}
+.rp-t td.tt{font-weight:700;color:#1f2f5c;white-space:nowrap} .rp-t tr.pk td{border-top:1.5px solid #1f2f5c;border-bottom:1.5px solid #1f2f5c;font-weight:650}
+.rp-tot{margin:18px 0 0 auto;width:310px;font-size:13px} .rp-tot div{display:flex;justify-content:space-between;padding:6px 10px} .rp-tot span{font-size:11px;letter-spacing:.06em;color:#4b5570;text-transform:uppercase;font-weight:600}
+.rp-tot .g{background:#1f2f5c;color:#fff;font-weight:800;font-size:15px;padding:10px} .rp-tot .g span{color:#fff}
+.rp-foot{display:flex;justify-content:space-between;margin-top:22px;padding-top:10px;border-top:1px solid #e6e9f0;font-size:10.5px;letter-spacing:.12em;color:#8b93a8;text-transform:uppercase} .rp-foot b{color:#1f2f5c}
+.fh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px} .fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em} .fh .sep{width:1px;height:22px;background:var(--line)}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px} .seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rs table{width:100%;border-collapse:collapse;font-size:13px}
+.rs th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;background:#f7f8fa;border-bottom:1px solid var(--line)} .rs th.r,.rs td.r{text-align:right}
+.rs td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.rs tr.jr{cursor:pointer} .rs tr.jr.sel td{background:#eef3ff} .rs .ck{width:16px;height:16px;cursor:pointer} #ivX:disabled{opacity:.4;cursor:default} .rs tr.jr:hover td{background:#fafbff} .rs tr.jr.open td{background:#f5f8ff;border-bottom-color:transparent}
+.rs .chev{display:inline-block;color:var(--ink-3);transition:transform .15s;font-size:11px} .rs tr.open .chev{transform:rotate(90deg)}
+.cot{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px} .cot.hol{background:#fdf0dc;color:#a16c1d} .cot.hoi{background:#e8eefc;color:#2f5bd3}
+.pyt{font-size:12px;font-weight:650;color:var(--ink-2)}
+.acc>td{background:#f5f8ff;padding:0 12px 14px}
+.ja{background:#fff;border:1px solid #d9e3fb;border-radius:14px;overflow:hidden;margin-top:2px}
+.ja+.ja{margin-top:10px}
+.ja-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#f1f3f8;padding:11px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+.ja-h b{font-size:14px;text-transform:uppercase;letter-spacing:.02em} .ja-h .m{color:var(--ink-3)} .ja-h .no{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ja-h .tot{margin-left:auto} .ja-h .tot b{text-transform:none;letter-spacing:0;color:#a16c1d}
+.ja-t{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-2)}
+.ja-t .st{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;background:#eef0f5;color:var(--ink-2)} .ja-t .st.ok{background:#e8f4ec;color:#2f7a4f} .ja-t .st.po{background:#fbe9e7;color:#c0392b}
+.mb{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;font-weight:650;padding:5px 10px;cursor:pointer;white-space:nowrap} .mb:hover{border-color:var(--ink)} .mb.done{background:#e6f4ea;border-color:#bfe3ca;color:#15803d}
+.lt{width:100%;border-collapse:collapse;font-size:12.5px} .lt th{background:#fafbfc} .lt td{padding:7px 12px}
+.vin{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;background:#fff} .vin.r{text-align:right} .vin:focus{outline:2px solid #e9a93a;border-color:#e9a93a} .vdl{color:var(--ink-3);margin-right:4px}
+.lt tr.vr td{background:#fffaf1} .vx{border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;color:#b91c1c}
+.lt tr.day td{background:#fdf6ea;border-top:1.5px solid #e2b867;font-weight:650;font-size:12.5px}
+.lt .tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:6px;background:#eef0f5;color:var(--ink-2)} .lt .tg.ok{background:#e8f4ec;color:#2f7a4f}
+.ik4{grid-template-columns:repeat(4,minmax(0,1fr))} @media (max-width:900px){.ik4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rpt{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap} .rpt.s{background:#e8f4ec;color:#2f7a4f} .rpt.n{background:#fdf0dc;color:#a16c1d} .rpt.q{background:#eef0f5;color:var(--ink-3)}
+#wkNext.off{opacity:.35;cursor:default}</style>
 <script type="text/hq">
-document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){const t=document.createElement('div');t.textContent=b.dataset.t;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
+(function(){const $=id=>document.getElementById(id);const MON=new Date('2026-12-14T00:00');let off=0;
+  const fmt=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
+  function render(){const a=new Date(MON);a.setDate(a.getDate()+off*7);const b=new Date(a);b.setDate(b.getDate()+6);$('wkLab').textContent=fmt(a)+' – '+fmt(b);$('wkNext').classList.toggle('off',off>=0);
+    const all=INV.flatMap(x=>x.inv);let t=all.length,q=all.filter(v=>v.rs==='nn').length,sn=all.filter(v=>v.rs==='sent').length,ns=t-q-sn;
+    if(off!==0){const k=Math.abs(off)%4;t=[19,23,17,21][k];q=[5,6,4,7][k];sn=t-q;ns=0}
+    $('kR').textContent=t;$('kRs').textContent=(t-q)+' hourly jobs · '+q+' quoted';
+    $('kS').textContent=sn;$('kSs').textContent=off===0?'emailed to the client':'all sent';
+    $('kN').textContent=ns;$('kNs').textContent=ns?'still to send this week':'nothing waiting';
+    $('kQ').textContent=q;$('kQs').textContent='quoted jobs · no report needed'}
+  $('wkNav').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(!s)return;const d=+s.dataset.w;if(d>0&&off>=0)return;off+=d;render()});
+
+  /* invoices by client (accordion) */
+  const CL=[['{{client_valuemart}}','hol','Hourly'],['{{client_brightside}}','hol','Hourly'],['{{client_summit}}','hoi','Quote'],['{{client_crowdline}}','hol','Hourly'],['{{client_ridgeway}}','hoi','Hourly'],['{{client_expolink}}','hol','Quote'],['{{client_pxg}}','hoi','Hourly'],['{{client_northwind}}','hol','Hourly'],['{{client_inkwell}}','hoi','Quote']];
+  const JOBS=['Racking packup','Store fit-out','Stand build – Hall 2','Warehouse – general labour','Showroom fit-out','Expo bump out','Event bump in'];
+  const PPL=[['Lucas Moreira','Project Manager',74.74],['Mateus Ribeiro','Installer Shopfitting',59.43],['Isabela Gomes','Labour Experienced',46.32],['Rafael Souza','Installer Experienced',59.43],['Bruna Barros','Labour Experienced',46.32],['Thiago Lopes','Custom Builder',59.43]];
+  const DAYS=[['2026-12-07','Monday'],['2026-12-08','Tuesday'],['2026-12-09','Wednesday'],['2026-12-10','Thursday']];
+  const INV=CL.map((c,ci)=>{const n=1+ci%3;return{c:c[0],co:c[1],pay:c[2],inv:Array.from({length:n},(_,k)=>{const days=DAYS.slice(0,2+(ci+k)%3),ppl=PPL.slice(0,2+(ci*2+k)%4);
+      const lines=[];days.forEach(([d,dn],di)=>ppl.forEach((p,pi)=>{const h=[12.5,11,10.5,12][(pi+di)%4];lines.push({d,dn,n:p[0],pos:p[1],t:h>=12?'05:00–17:00':'06:30–17:00',h,r:p[2],tr:pi%2===0,chk:(pi+di)%5!==4})}));
+      if(c[2]==='Quote')lines.length=0;
+      const ex=c[2]==='Quote'?[4800,7250,3900][k%3]:lines.reduce((t,l)=>t+l.h*l.r,0)+(k===0?120:0);
+      return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,q:ex,vars:[],lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
+  /* report status per job: quoted jobs don't need a report */
+  INV.forEach((x,ci)=>x.inv.forEach((v,k)=>{v.rs=x.pay==='Quote'?'nn':((ci+k)%3===1?'not':'sent');if(v.rs==='sent')v.sentAt=['Mon 14 Dec','Tue 15 Dec','Wed 16 Dec'][(ci+k)%3]}));
+  const m2=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let fPay='All',fCo='All',fXe='All',open=-1,all=false;const SEL=new Set();
+  const CO={All:'All',hol:'Hands On',hoi:'HO Installations'},RS={'Sent':'sent','Not sent':'not','Not needed':'nn'};
+  function seg(id,opts,cur,cnt){$(id).innerHTML=opts.map(o=>`<button data-v="${o}" class="${o===cur?'on':''}">${CO[o]||o}<em>${cnt(o)}</em></button>`).join('')}
+  const okP=(x,v=fPay)=>v==='All'||x.pay===v,okC=(x,v=fCo)=>v==='All'||x.co===v,okX=(x,v=fXe)=>v==='All'||x.inv.some(r=>r.rs===RS[v]),okA=x=>okP(x)&&okC(x)&&okX(x);
+  const shown=x=>x.inv.map((v,k)=>[v,k]).filter(([v])=>fXe==='All'||v.rs===RS[fXe]);
+  const toSend=x=>x.inv.filter(v=>v.rs==='not').length;
+  function rInv(){const vis=INV.map((x,i)=>[x,i]).filter(([x])=>okA(x));
+    seg('fPay',['All','Hourly','Quote'],fPay,o=>INV.filter(x=>okP(x,o)&&okC(x)&&okX(x)).length);
+    seg('fCo',['All','hol','hoi'],fCo,o=>INV.filter(x=>okC(x,o)&&okP(x)&&okX(x)).length);
+    seg('fXe',['All','Sent','Not sent','Not needed'],fXe,o=>INV.filter(x=>okX(x,o)&&okP(x)&&okC(x)).length);
+    const nr=vis.reduce((t,[x])=>t+shown(x).length,0),nn=vis.reduce((t,[x])=>t+toSend(x),0);
+    $('ivT').innerHTML=`📑 Reports by client <span class="faint" style="font-weight:500;font-size:13px">· ${vis.length} client${vis.length===1?'':'s'} · ${nr} report${nr===1?'':'s'} · ${nn} to send</span>`;
+    $('ivB').innerHTML=vis.map(([x,i])=>{const S=x.inv.filter(v=>v.rs==='sent').length,N=toSend(x),Q=x.inv.filter(v=>v.rs==='nn').length,o=all||open===i;
+      const st=Q===x.inv.length?'<span class="rpt q">— Not needed · quoted</span>':N?`<span class="rpt n">✉ ${N} to send</span>`:'<span class="rpt s">✓ All sent</span>';
+      const row=`<tr class="jr ${o?'open':''} ${SEL.has(i)?'sel':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><input type="checkbox" class="ck" data-c="${i}" ${SEL.has(i)?'checked':''} ${N?'':'disabled title="Nothing to send"'}></td><td><b>${x.c}</b></td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${Q===x.inv.length?'<span class="faint">—</span>':S}</td><td class="r">${N?`<b style="color:#a16c1d">${N}</b>`:'<span class="faint">0</span>'}</td><td>${st}</td></tr>`;
+      return row+(o?`<tr class="acc"><td colspan="9">${shown(x).map(([v,k])=>acc(x,i,v,k)).join('')}</td></tr>`:'')}).join('')||'<tr><td colspan="9" class="faint" style="padding:16px">No clients for this filter.</td></tr>';
+    const selV=vis.filter(([x,i])=>SEL.has(i)),n=selV.reduce((t,[x])=>t+toSend(x),0);$('ivX').disabled=!n;$('ivX').textContent=n?`✉ Send ${n} report${n===1?'':'s'} (${selV.length} client${selV.length===1?'':'s'})`:'✉ Send reports';
+    const can=vis.filter(([x])=>toSend(x));$('ivAllCk').checked=can.length>0&&can.every(([x,i])=>SEL.has(i));$('ivAllCk').indeterminate=!$('ivAllCk').checked&&selV.length>0}
+  function acc(x,i,v,k){let body='';
+    if(v.rs==='nn')body=`<div style="padding:12px 16px;font-size:13px">📝 Quoted job — charged at the quoted price, so <b>no project report is needed</b>.</div>`;
+    else{let cur='';const rows=[];
+      if(v.park)rows.push(`<tr><td>${v.lines[0].d}</td><td>${v.lines[0].dn}</td><td></td><td>${Math.min(4,v.lines.length)} ×</td><td class="faint">Parking allowance</td><td class="r">—</td></tr>`);
+      v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="6">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h</td></tr>`)}
+        rows.push(`<tr><td>${l.d}</td><td>${l.dn}</td><td>${l.n}</td><td>${l.pos}</td><td>${l.t}${l.tr?'<span class="tg">+1h travel</span>':''}${l.chk?'<span class="tg ok">✓ Daily check</span>':''}</td><td class="r"><b>${l.h.toFixed(2)}</b></td></tr>`)});
+      body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
+    const tag=v.rs==='sent'?`<span class="st ok">✓ Sent · ${v.sentAt}</span>`:v.rs==='not'?'<span class="st" style="background:#fdf0dc;color:#a16c1d">✉ Not sent</span>':'<span class="st">— Not needed · quoted job</span>';
+    const hrs=v.lines.reduce((t,l)=>t+l.h,0),ppl=new Set(v.lines.map(l=>l.n)).size;
+    return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span>${v.rs==='nn'?'':`<span class="tot faint" style="font-weight:600">${ppl} people · ${hrs.toFixed(2)}h</span>`}</div>
+      <div class="ja-t">${tag}<span style="flex:1"></span>${v.rs==='nn'?'':`<button class="mb" data-a="rp" data-i="${i}" data-k="${k}">📄 View report</button><button class="mb ${v.rs==='sent'?'':'dark'}" data-a="em" data-i="${i}" data-k="${k}" style="${v.rs==='sent'?'':'background:var(--ink);color:#fff;border-color:var(--ink)'}">${v.rs==='sent'?'↻ Send again':'✉ Send report'}</button>`}</div>${body}</div>`}
+  const tst=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:80';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
+  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='rp'){openRep(+b.dataset.i,+b.dataset.k);return}const x=INV[+b.dataset.i],v=x.inv[+b.dataset.k];
+      if(a==='em'){const again=v.rs==='sent';v.rs='sent';v.sentAt='Thu 17 Dec';render();tst((again?'↻ Report sent again to ':'✉ Report sent to ')+x.c.replace(/<[^>]*>/g,'')+' · '+v.no+' (mockup)')}rInv();return}
+    const ck=e.target.closest('.ck');if(ck){ck.checked?SEL.add(+ck.dataset.c):SEL.delete(+ck.dataset.c);rInv();return}
+    if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
+  $('fPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.v;rInv()}});
+  $('fXe').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fXe=b.dataset.v;rInv()}});
+  $('fCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCo=b.dataset.v;rInv()}});
+  $('ivAllCk').onchange=e=>{INV.forEach((x,i)=>{if(okA(x)&&toSend(x))e.target.checked?SEL.add(i):SEL.delete(i)});rInv()};
+  $('ivX').onclick=()=>{const ids=[...SEL].filter(i=>okA(INV[i]));let n=0;ids.forEach(i=>{INV[i].inv.forEach(v=>{if(v.rs==='not'){v.rs='sent';v.sentAt='Thu 17 Dec';n++}});SEL.delete(i)});if(!n)return;render();rInv();tst(`✉ ${n} report${n===1?'':'s'} sent to the clients (mockup)`)};
+  $('ivMin').onclick=()=>{all=false;open=-1;rInv()};$('ivAll').onclick=()=>{all=true;rInv()};
+
+  /* project report modal */
+  let rpCur=null;
+  function openRep(i,k){const x=INV[i],v=x.inv[k];rpCur={x,v};
+    $('rpNo').value=v.no;$('rpWk').value=v.wk||({'WE 06/12':'11. 30th November - 06th December','WE 29/11':'10. 23rd - 29th November'}[x.pw]||'12. 07th - 13th December');$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
+  function rpDraw(){const {x,v}=rpCur,esc=t=>t.replace(/</g,'&lt;'),no=esc($('rpNo').value),wk=esc($('rpWk').value);v.wk=$('rpWk').value;v.ref=$('rpRef').value;
+    const cl=x.c,ref=esc(v.ref)||(cl+' – '+v.job),job=v.job;let rows='';
+    if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.q)}</td><td class="r tt">${m2(v.q)}</td></tr>`+v.vars.map(z=>`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Variation${z.d?' – '+z.d.replace(/</g,'&lt;'):''}</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Variation</td><td class="r">${m2(z.a||0)}</td><td class="r tt">${m2(z.a||0)}</td></tr>`).join('');
+    else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
+        const [st,fi]=l.t.split('–'),dd=l.d.split('-');rows+=`<tr><td>${dd[2]}/${dd[1]}/${dd[0]}</td><td>${l.dn}</td><td>${cl} – ${job} - BUMP IN</td><td>${l.n}</td><td>${st}:00</td><td>${fi}:00</td><td>0:30:00</td><td>${l.tr?'1:00:00':'0:00:00'}</td><td class="r">${l.h.toFixed(2)}</td><td>${l.pos==='Project Manager'?l.pos:l.pos.split(' ')[0]}</td><td class="r">${m2(l.r)}</td><td class="r tt">${m2(l.h*l.r)}</td></tr>`});
+      if(v.park){const n=Math.min(4,v.lines.length);rows+=`<tr class="pk"><td></td><td></td><td>${cl} – ${job}</td><td>Parking</td><td></td><td></td><td></td><td></td><td class="r">${n.toFixed(2)}</td><td>Parking</td><td class="r">$30.00</td><td class="r tt">${m2(n*30)}</td></tr>`}}
+    $('rpDoc').innerHTML=`<div class="rp-top"><div class="rp-logo">HANDS ON</div><div class="rp-title"><h3>PROJECT REPORT</h3><div><b>${no}</b><span class="d">●</span>${wk}</div></div></div>
+      <div class="rp-meta"><span>Client:</span><div class="cl">${cl}</div><span>Week:</span><div>${wk}</div><span>Reference:</span><div>${ref}</div><span>Invoice number:</span><div>${no}</div></div>
+      <table class="rp-t"><thead><tr><th>Date</th><th>Week day</th><th>Job</th><th>Name</th><th>Start time</th><th>Finish time</th><th>Break</th><th>Travel time</th><th class="r">Hours to pay</th><th>Position</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="rp-tot"><div><span>Total (excl. GST)</span>${m2(v.ex)}</div><div><span>GST</span>${m2(v.ex*.1)}</div><div class="g"><span>Total (incl. GST)</span>${m2(v.ex*1.1)}</div></div>
+      <div class="rp-foot"><b>Hands On</b><span>Project report · ${no} · ${cl}</span></div>`}
+  ['rpNo','rpWk','rpRef'].forEach(id=>$(id).addEventListener('input',rpDraw));
+  $('rpX').onclick=()=>$('rpM').style.display='none';$('rpM').addEventListener('click',e=>{if(e.target.id==='rpM')$('rpM').style.display='none'});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rpM').style.display='none'});
+  $('rpSend').onclick=()=>{const {x,v}=rpCur;v.rs='sent';v.sentAt='Thu 17 Dec';$('rpM').style.display='none';render();rInv();tst('✉ Report '+v.no+' sent to the client (mockup)')};
+  $('rpPdf').onclick=()=>tst('🖨 Saving the project report as PDF (mockup)');
+  rInv();
+  render()})();
 </script>
 <script src="assets/shell.js?v=47"></script>
 </body></html>
