@@ -50,7 +50,7 @@
       <div class="fld"><span class="label">ABN</span><input class="input" id="ncAbn" placeholder="00 000 000 000"></div>
       <div class="fld"><span class="label">Industry</span><input class="input" id="ncInd" placeholder="e.g. Retail displays & exhibitions"></div>
       <div class="fld"><span class="label">City</span><input class="input" id="ncCity" placeholder="e.g. Sydney"></div>
-      <div class="fld"><span class="label req">State</span><div class="seg2 ncs" id="ncSt" style="width:max-content"><button type="button" class="on">NSW</button><button type="button">VIC</button><button type="button">QLD</button><button type="button">Other</button></div><span class="hint">Pick one or more</span></div>
+      <div class="fld"><span class="label req">State</span><div class="seg2 ncs" id="ncSt" style="width:max-content"><button type="button" class="on">NSW</button><button type="button">VIC</button><button type="button">QLD</button><button type="button">National</button></div><span class="hint">Pick one or more, or National</span></div>
     </div></div>
     <div class="sec"><div class="sec-t"><span class="n">2</span>Contacts</div><div class="f2">
       <div class="fld"><span class="label">Bookings contact</span><input class="input" id="ncB" placeholder="Name or role"></div>
@@ -120,7 +120,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   const ncClose=()=>document.body.classList.remove('nc-open');
   $('ncBtn').onclick=ncOpen;$('ncScrim').onclick=ncClose;document.querySelectorAll('[data-ncx]').forEach(b=>b.onclick=ncClose);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClose()});
-  $('ncSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');if(!$('ncSt').querySelector('.on'))b.classList.add('on')});
+  $('ncSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nat=b.textContent==='National';$('ncSt').querySelectorAll('button').forEach(x=>{if(x!==b&&(nat||x.textContent==='National'))x.classList.remove('on')});b.classList.toggle('on');if(!$('ncSt').querySelector('.on'))b.classList.add('on')});
   document.querySelectorAll('.ncs1').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g.id==='ncRc')ncRates()}));
   $('ncSave').onclick=()=>{const n=$('ncN').value.trim();if(!n){$('ncNf').classList.add('err');$('ncMsg').textContent='Add the client name';$('ncN').focus();return}
     const st=[...$('ncSt').querySelectorAll('.on')].map(b=>b.textContent),rc=$('ncRc').querySelector('.on').textContent,po=$('ncPo').querySelector('.on').textContent==='Yes';
