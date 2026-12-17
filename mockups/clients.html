@@ -32,11 +32,8 @@
       </div></div>
       <div class="card"><div class="card-h"><h2>Contacts &amp; rules</h2></div><div id="clCR" class="card-b grid g2" style="font-size:13px"></div></div>
       <div class="card">
-        <div class="card-h"><h2>Rate card</h2><span class="right"><button class="btn sm">Edit</button></span></div>
-        <table>
-          <thead><tr><th>Role</th><th class="r">Weekday</th><th class="r">Saturday</th><th class="r">Sunday</th><th class="r">Night (after 22:00)</th><th class="r">Min hours</th></tr></thead>
-          <tbody class="num" id="clR"></tbody>
-        </table>
+        <div class="card-h"><h2>Rate card</h2><span class="right"><button class="btn sm" id="clUp">⬆ Upload new version</button><input type="file" id="clUpF" accept=".pdf,.xlsx,.xls,.doc,.docx" hidden></span></div>
+        <div class="card-b" id="clRf"></div>
       </div>
     </div>
   </div>
@@ -64,8 +61,9 @@
       <div class="fld" style="grid-column:1/-1"><span class="label">Rules</span><textarea id="ncR" placeholder="e.g. Steel caps on all sites · Always include a meeting point"></textarea></div>
     </div></div>
     <div class="sec"><div class="sec-t"><span class="n">4</span>Rate card</div>
-      <div class="fld" style="margin-bottom:10px"><span class="label req">Rate card</span><div class="seg2 ncs1" id="ncRc" style="width:max-content"><button type="button">Expo</button><button type="button" class="on">Shopfitting</button><button type="button">Special</button></div><span class="hint">Rates fill in from the chosen card · Special lets you set your own</span></div>
-      <table class="ncr"><thead><tr><th style="text-align:left">Role</th><th>Weekday</th><th>Sat</th><th>Sun</th><th>Night</th><th>Min h</th></tr></thead><tbody id="ncRt"></tbody></table>
+      <div class="fld" style="margin-bottom:10px"><span class="label req">Rate card</span><div class="seg2 ncs1" id="ncRc" style="width:max-content"><button type="button">Expo</button><button type="button" class="on">Shopfitting</button><button type="button">Special</button></div></div>
+      <div class="fld" id="ncFf"><span class="label req">Rate card sent to the client</span>
+        <label class="ncdrop" id="ncDrop"><input type="file" id="ncFile" accept=".pdf,.xlsx,.xls,.doc,.docx" hidden><span id="ncDropT">⬆ Drop the rate card file here, or <u>browse</u><br><small>The exact file that was sent to the client · PDF, Excel or Word</small></span></label></div>
     </div>
   </div>
   <div class="dr-f"><button class="btn" data-ncx>Cancel</button><span class="faint" id="ncMsg" style="font-size:12.5px;margin-left:8px"></span><button class="btn primary" id="ncSave" style="margin-left:auto">Create client</button></div>
@@ -85,6 +83,8 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px} .fld{display:flex;flex-direction:column}
 .fld .input,.fld select,.fld textarea{padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink);width:100%} .fld textarea{resize:vertical;min-height:64px}
 .fld .hint{font-size:11px;color:var(--ink-3);margin-top:4px} .label.req::after{content:' *';color:var(--red)} .fld.err .input{border-color:var(--red)}
+.rf{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px} .rf.cur{border-color:#2f7a4f;background:#f3faf5} .rfi{font-size:20px} .rfn{font-weight:650;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncdrop{display:block;border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font-size:13px;color:var(--ink-2);cursor:pointer;background:#fafbfc} .ncdrop small{color:var(--ink-3)} .ncdrop.over{border-color:#2f5bd3;background:#eef3ff} .ncdrop.has{border-style:solid;border-color:#2f7a4f;background:#f3faf5;color:var(--ink)} .fld.err .ncdrop{border-color:var(--red)}
 .ncr{width:100%;font-size:13px} .ncr td,.ncr th{padding:6px 6px} .ncr input{width:70px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font:inherit;text-align:right}
 .ncs button.on{background:var(--ink);color:#fff}
 </style>
@@ -101,11 +101,18 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   const R=[['Labour',58,72,92,68,4],['Custom Builder',69,86,110,80,4],['Project Manager',84,105,134,96,5]];
   const A=[...$('clL').querySelectorAll('a')];A.forEach((a,i)=>a.dataset.i=i);
   const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
-  function show(i){const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
+  function rfShow(p,n){if(!p.files)p.files=[{n:`Rate card – ${n} – ${p.rc} 2026.pdf`,kb:184,d:'Mon 12 Jan 2026',by:'Account Manager'},{n:`Rate card – ${n} – ${p.rc} 2025.pdf`,kb:176,d:'Tue 14 Jan 2025',by:'Account Manager'}];
+    const [cur,...old]=p.files,row=(f,c)=>`<div class="rf ${c?'cur':''}"><span class="rfi">📄</span><div style="flex:1;min-width:0"><div class="rfn">${f.n.replace(/</g,'&lt;')}</div><div class="faint" style="font-size:12px">${c?'Current · ':''}sent ${f.d} · ${f.by} · ${f.kb} KB</div></div><button class="btn sm" data-rt="Opening ${f.n.replace(/"/g,'')} (mockup)">👁 View</button><button class="btn sm" data-rt="Downloading ${f.n.replace(/"/g,'')} (mockup)">⬇</button></div>`;
+    $('clRf').innerHTML=`<div class="faint" style="font-size:12.5px;margin-bottom:10px">Rate card · <b>${p.rc}</b> — the file that was sent to the client. Rates are never typed in by hand.</div>`+row(cur,1)+(old.length?`<div class="sec-t" style="margin:14px 0 6px">Earlier versions</div>`+old.map(f=>row(f,0)).join(''):'')}
+  let curI=0;
+  $('clUp').onclick=()=>$('clUpF').click();
+  $('clUpF').onchange=e=>{const f=e.target.files[0];if(!f)return;const p=P[curI%P.length];p.files.unshift({n:f.name,kb:Math.max(1,Math.round(f.size/1024)),d:'Thu 17 Dec 2026',by:'You'});rfShow(p,'');e.target.value=''};
+  $('clRf').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){const t=document.createElement('div');t.textContent=b.dataset.rt;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
+  function show(i){curI=i;const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
     $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=p.d;
     $('clC').innerHTML=`<span class="chip brand">Rate card · ${p.rc}</span>`+p.c.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join('');
     $('clCR').innerHTML=`<div><span class="label">Bookings contact</span>${p.b}</div><div><span class="label">Accounts contact</span>${p.a}</div><div style="grid-column:1/-1"><span class="label">Rules</span>${p.r}</div>`;
-    $('clR').innerHTML=(p.rt||R.map(r=>[r[0],...r.slice(1,5).map(v=>Math.round(v*p.m)),r[5]])).map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td class="r">$${v}</td>`).join('')}<td class="r">${r[5]}</td></tr>`).join('')}
+    rfShow(p,n)}
   $('clL').addEventListener('click',e=>{const a=e.target.closest('a');if(a)show(+a.dataset.i)});
   let q='',ft='All';const RC=['All','Expo','Shopfitting','Special'];
   function filt(){A.forEach((a,i)=>a.style.display=(a.textContent.toLowerCase().includes(q)&&(ft==='All'||P[i%P.length].rc===ft))?'':'none');
@@ -115,17 +122,22 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   $('clF').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ft=b.dataset.t;filt()}});
   /* new client drawer */
   const RCV={Expo:1.05,Shopfitting:1,Special:1.1};
-  const ncRates=()=>{const t=$('ncRc').querySelector('.on').textContent,m=RCV[t],sp=t==='Special';$('ncRt').innerHTML=R.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td style="text-align:center">$<input type="number" value="${Math.round(v*m)}" ${sp?'':'readonly style="background:#f6f7fa"'}></td>`).join('')}<td style="text-align:center"><input type="number" value="${r[5]}" style="width:50px${sp?'':';background:#f6f7fa'}" ${sp?'':'readonly'}></td></tr>`).join('')};
-  const ncOpen=()=>{document.querySelectorAll('.drawer .input:not([readonly]),.drawer textarea').forEach(x=>x.value='');$('ncNf').classList.remove('err');$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
+  const ncRates=()=>{};
+  let ncF=null;const ncSetF=f=>{ncF=f;$('ncFf').classList.remove('err');if(f)$('ncMsg').textContent='';$('ncDropT').innerHTML=f?`📄 <b>${f.name.replace(/</g,'&lt;')}</b> · ${Math.max(1,Math.round(f.size/1024))} KB <u>change</u>`:'⬆ Drop the rate card file here, or <u>browse</u><br><small>The exact file that was sent to the client · PDF, Excel or Word</small>';$('ncDrop').classList.toggle('has',!!f)};
+  const ncOpen=()=>{ncSetF(null);$('ncFile').value='';$('ncFf').classList.remove('err');document.querySelectorAll('.drawer .input:not([readonly]),.drawer textarea').forEach(x=>x.value='');$('ncNf').classList.remove('err');$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
   const ncClose=()=>document.body.classList.remove('nc-open');
   $('ncBtn').onclick=ncOpen;$('ncScrim').onclick=ncClose;document.querySelectorAll('[data-ncx]').forEach(b=>b.onclick=ncClose);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClose()});
   $('ncSt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const nat=b.textContent==='National';$('ncSt').querySelectorAll('button').forEach(x=>{if(x!==b&&(nat||x.textContent==='National'))x.classList.remove('on')});b.classList.toggle('on');if(!$('ncSt').querySelector('.on'))b.classList.add('on')});
   document.querySelectorAll('.ncs1').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g.id==='ncRc')ncRates()}));
+  $('ncFile').onchange=e=>ncSetF(e.target.files[0]||null);
+  $('ncDrop').addEventListener('dragover',e=>{e.preventDefault();$('ncDrop').classList.add('over')});$('ncDrop').addEventListener('dragleave',()=>$('ncDrop').classList.remove('over'));
+  $('ncDrop').addEventListener('drop',e=>{e.preventDefault();$('ncDrop').classList.remove('over');ncSetF(e.dataTransfer.files[0]||null)});
   $('ncSave').onclick=()=>{const n=$('ncN').value.trim();if(!n){$('ncNf').classList.add('err');$('ncMsg').textContent='Add the client name';$('ncN').focus();return}
+    if(!ncF){$('ncFf').classList.add('err');$('ncMsg').textContent='Upload the rate card sent to the client';return}
     const st=[...$('ncSt').querySelectorAll('.on')].map(b=>b.textContent),rc=$('ncRc').querySelector('.on').textContent,po=$('ncPo').querySelector('.on').textContent==='Yes';
     const c=[['Net 7','']];if(po)c.push(['PO required','']);c.push(['New','green']);
-    P.push({rc,d:[$('ncInd').value.trim()||'Client',$('ncCity').value.trim()||st.join(' '),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()||'—',a:$('ncA').value.trim()||'—',r:$('ncR').value.trim()||'No rules yet',m:RCV[rc],rt:[...$('ncRt').querySelectorAll('tr')].map((tr,i)=>[R[i][0],...[...tr.querySelectorAll('input')].map(x=>+x.value||0)])});
+    P.push({rc,d:[$('ncInd').value.trim()||'Client',$('ncCity').value.trim()||st.join(' '),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()||'—',a:$('ncA').value.trim()||'—',r:$('ncR').value.trim()||'No rules yet',m:RCV[rc],files:[{n:ncF.name,kb:Math.max(1,Math.round(ncF.size/1024)),d:'Thu 17 Dec 2026',by:'You'}]});
     const a=document.createElement('a');a.innerHTML=`<div class="grow"><div class="title"></div><div class="sub">0 jobs · ${st.join(' ')}</div></div><span class="faint num">—</span>`;a.querySelector('.title').textContent=n;
     $('clL').prepend(a);A.unshift(a);P.unshift(P.pop());A.forEach((x,i)=>x.dataset.i=i);
     ncClose();ft='All';q='';$('clQ').value='';filt();show(0)};
