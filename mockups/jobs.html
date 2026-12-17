@@ -250,6 +250,7 @@ kbd{font:11px ui-monospace,monospace;background:#fff;border:1px solid var(--line
 .rcal .rb-t{font-size:12px} .rcal .rb-from,.rcal .rb-meta,.rcal .rb-ft{margin-left:0} .rcal .rb-flag{margin-left:0}
 .rcal .rb-top{gap:6px} .rcal .rb-n{min-width:20px;height:18px;font-size:10.5px}
 .rcal .rb-ft{margin-top:8px;flex-wrap:wrap;row-gap:2px}
+.rcal .dh .p.em{background:#e8f0fe;color:#1d4ed8;margin-left:4px} .rcal .dh .p.em.z{background:var(--line-2);color:var(--ink-3)}
 .rcal .dh.today{background:#eef3ff} .rcal .dh.today .w,.rcal .dh.today .n{color:var(--blue)}
 .rb-cap{margin-top:9px;font-size:11px;color:var(--ink-2)}
 .rb-cap .l{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;white-space:nowrap} .rb-cap .l span{overflow:hidden;text-overflow:ellipsis} .rb-cap .l b{font-weight:700}
@@ -949,8 +950,10 @@ function rbRender(){const all=rbList(),L=all.filter(x=>HQST.ok(RB.st,x.r.state))
   const sort=a=>a.sort((x,y)=>RB.o==='rcv'?x.r.at.localeCompare(y.r.at):((x.r.v.d1||'9')+(x.r.v.s1||'99')).localeCompare((y.r.v.d1||'9')+(y.r.v.s1||'99'))||x.r.at.localeCompare(y.r.at));
   document.getElementById('rb').innerHTML=wk.map(d=>{const iso=rbIso(d),n=rbDays(rbToday,iso),c=sort(L.filter(x=>x.r.at.startsWith(iso)));
     const cls=n===0?'normal today':'normal',lab=c.length+' request'+(c.length===1?'':'s');
+    /* emails received that day (sample): every request came from an email, plus replies, updates and other mail */
+    const we=d.getDay()%6===0,hs=[...iso].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%9973,7),em=c.length+(we?hs%3:4+hs%9);
     const w=d.toLocaleDateString('en-AU',{weekday:'short'})+(n===0?' · today':n===-1?' · yesterday':'');
-    return `<div class="col2"><div class="dh ${cls}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${lab}</span></div>
+    return `<div class="col2"><div class="dh ${cls}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${lab}</span><span class="p em ${em?'':'z'}" title="${em} email${em===1?'':'s'} received in the inbox on this day">✉ ${em} email${em===1?'':'s'}</span></div>
       <div class="body">${c.map(rbCard).join('')||'<div class="empty-day">No requests</div>'}</div></div>`}).join('');
   document.querySelectorAll('a[href="jobs.html"] .count').forEach(c=>c.textContent=all.length)}
 document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=rbD(RB.w);d.setDate(d.getDate()+7*b.dataset.w);if(rbDays(rbToday,rbIso(d))>-6)return;RB.w=rbIso(d);rbRender()});
