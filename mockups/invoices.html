@@ -19,23 +19,44 @@
     <div class="card kpi"><div class="k-label">Invoices without PO</div><div class="k-val num" id="kP" style="color:#a16c1d"></div><div class="k-sub" id="kPs"></div></div>
   </div>
 
-  <div class="ptabs"><a class="on" href="#">Not invoiced yet <span class="count">13</span></a><a href="#">Sent <span class="count">22</span></a><a href="#">Overdue <span class="count">3</span></a><a href="#">Paid</a><a href="#">Accounts emails</a></div>
+  <div class="card" style="margin-bottom:16px"><div class="fh">
+    <span class="lab">Pay</span><div class="seg2" id="fPay"></div>
+    <span class="sep"></span>
+    <span class="lab">Company</span><div class="seg2" id="fCo"></div>
+  </div></div>
 
-  <div class="card">
+  <div class="card rs">
+    <div class="card-h"><h2 id="ivT"></h2><span class="right" style="display:flex;gap:6px"><button class="btn sm" id="ivMin">▸ Minimise all</button><button class="btn sm" id="ivAll">▾ Open all</button></span></div>
     <table>
-      <thead><tr><th style="width:28px"><input type="checkbox" checked></th><th>Job</th><th>Client</th><th>Finished</th><th class="r">Hours</th><th class="r">Amount</th><th>Status</th></tr></thead>
-      <tbody class="num">
-        <tr><td><input type="checkbox" checked></td><td><b>J30990</b> Optiver @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">142.5</td><td class="r"><b>$9,840</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>J31122</b> IBM @ NeurIPS</td><td>{{client_pxg}}</td><td>Tue 08 Dec</td><td class="r">96.0</td><td class="r"><b>$6,620</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>GSE-NIPS</b> NeurIPS ICC Sydney</td><td>{{client_summit}}</td><td>Mon 07 Dec</td><td class="r">64.0</td><td class="r"><b>$4,416</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox" checked></td><td><b>J6606</b> Datadog Stand</td><td>{{client_eyecatch}}</td><td>Mon 07 Dec</td><td class="r">56.0</td><td class="r"><b>$3,864</b></td><td><span class="chip green">Ready</span></td></tr>
-        <tr><td><input type="checkbox"></td><td><b>{{code_ridgeway_sun}}</b> {{site_pharmacy}}</td><td>{{client_ridgeway}}</td><td>Mon 07 Dec</td><td class="r">16.0</td><td class="r faint">~$1,104</td><td><span class="chip amber">1 timesheet in review</span></td></tr>
-        <tr><td><input type="checkbox"></td><td><b>TRS-RP</b> Racking Packup</td><td>{{client_valuemart}}</td><td>Mon 07 Dec</td><td class="r">48.0</td><td class="r faint">~$3,312</td><td><span class="chip red">no PO number</span></td></tr>
-      </tbody>
+      <thead><tr><th style="width:22px"></th><th>Client</th><th>Company</th><th>Pay</th><th class="r">Invoices</th><th class="r">ex GST</th><th class="r">GST</th><th class="r">Total</th><th>Status</th></tr></thead>
+      <tbody id="ivB"></tbody>
     </table>
   </div>
 </main>
-<style>.ik6{grid-template-columns:repeat(6,minmax(0,1fr))} .ik6 .k-val{font-size:clamp(20px,1.7vw,28px)} @media (max-width:1200px){.ik6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+<style>
+.fh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px} .fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em} .fh .sep{width:1px;height:22px;background:var(--line)}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px} .seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.rs table{width:100%;border-collapse:collapse;font-size:13px}
+.rs th{text-align:left;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;background:#f7f8fa;border-bottom:1px solid var(--line)} .rs th.r,.rs td.r{text-align:right}
+.rs td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.rs tr.jr{cursor:pointer} .rs tr.jr:hover td{background:#fafbff} .rs tr.jr.open td{background:#f5f8ff;border-bottom-color:transparent}
+.rs .chev{display:inline-block;color:var(--ink-3);transition:transform .15s;font-size:11px} .rs tr.open .chev{transform:rotate(90deg)}
+.cot{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px} .cot.hol{background:#fdf0dc;color:#a16c1d} .cot.hoi{background:#e8eefc;color:#2f5bd3}
+.pyt{font-size:12px;font-weight:650;color:var(--ink-2)}
+.acc>td{background:#f5f8ff;padding:0 12px 14px}
+.ja{background:#fff;border:1px solid #d9e3fb;border-radius:14px;overflow:hidden;margin-top:2px}
+.ja+.ja{margin-top:10px}
+.ja-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:#f1f3f8;padding:11px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+.ja-h b{font-size:14px;text-transform:uppercase;letter-spacing:.02em} .ja-h .m{color:var(--ink-3)} .ja-h .no{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ja-h .tot{margin-left:auto} .ja-h .tot b{text-transform:none;letter-spacing:0;color:#a16c1d}
+.ja-t{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line-2)}
+.ja-t .st{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;background:#eef0f5;color:var(--ink-2)} .ja-t .st.ok{background:#e8f4ec;color:#2f7a4f} .ja-t .st.po{background:#fbe9e7;color:#c0392b}
+.mb{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;font-weight:650;padding:5px 10px;cursor:pointer;white-space:nowrap} .mb:hover{border-color:var(--ink)} .mb.done{background:#e6f4ea;border-color:#bfe3ca;color:#15803d}
+.lt{width:100%;border-collapse:collapse;font-size:12.5px} .lt th{background:#fafbfc} .lt td{padding:7px 12px}
+.lt tr.day td{background:#fdf6ea;border-top:1.5px solid #e2b867;font-weight:650;font-size:12.5px}
+.lt .tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:6px;background:#eef0f5;color:var(--ink-2)} .lt .tg.ok{background:#e8f4ec;color:#2f7a4f}
+.ik6{grid-template-columns:repeat(6,minmax(0,1fr))} .ik6 .k-val{font-size:clamp(20px,1.7vw,28px)} @media (max-width:1200px){.ik6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #wkNext.off{opacity:.35;cursor:default}</style>
 <script type="text/hq">
 (function(){const $=id=>document.getElementById(id);const MON=new Date('2026-12-14T00:00');let off=0;
@@ -49,6 +70,47 @@
     $('kA').textContent='$'+inc.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});const m=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});$('kAs').textContent='GST '+m(inc-w.ex);$('kX').textContent=m(w.ex);$('kXs').textContent='before GST';
     const np=[3,2,4,1,2][Math.abs(off)%5];$('kP').textContent=np;$('kPs').textContent=np?'client needs a PO · ask before sending':'all have a PO'}
   $('wkNav').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(!s)return;const d=+s.dataset.w;if(d>0&&off>=0)return;off+=d;render()});
+
+  /* invoices by client (accordion) */
+  const CL=[['{{client_valuemart}}','hol','Hourly'],['{{client_brightside}}','hol','Hourly'],['{{client_summit}}','hoi','Quote'],['{{client_crowdline}}','hol','Hourly'],['{{client_ridgeway}}','hoi','Hourly'],['{{client_expolink}}','hol','Quote'],['{{client_pxg}}','hoi','Hourly']];
+  const JOBS=['Racking packup','Store fit-out','Stand build – Hall 2','Warehouse – general labour','Showroom fit-out','Expo bump out','Event bump in'];
+  const PPL=[['Lucas Moreira','Project Manager',74.74],['Mateus Ribeiro','Installer Shopfitting',59.43],['Isabela Gomes','Labour Experienced',46.32],['Rafael Souza','Installer Experienced',59.43],['Bruna Barros','Labour Experienced',46.32],['Thiago Lopes','Custom Builder',59.43]];
+  const DAYS=[['2026-12-07','Monday'],['2026-12-08','Tuesday'],['2026-12-09','Wednesday'],['2026-12-10','Thursday']];
+  const INV=CL.map((c,ci)=>{const n=1+ci%3;return{c:c[0],co:c[1],pay:c[2],inv:Array.from({length:n},(_,k)=>{const days=DAYS.slice(0,2+(ci+k)%3),ppl=PPL.slice(0,2+(ci*2+k)%4);
+      const lines=[];days.forEach(([d,dn],di)=>ppl.forEach((p,pi)=>{const h=[12.5,11,10.5,12][(pi+di)%4];lines.push({d,dn,n:p[0],pos:p[1],t:h>=12?'05:00–17:00':'06:30–17:00',h,r:p[2],tr:pi%2===0,chk:(pi+di)%5!==4})}));
+      if(c[2]==='Quote')lines.length=0;
+      const ex=c[2]==='Quote'?[4800,7250,3900][k%3]:lines.reduce((t,l)=>t+l.h*l.r,0)+(k===0?120:0);
+      return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
+  const m2=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let fPay='All',fCo='All',open=-1,all=false;
+  const CO={All:'All',hol:'Hands On',hoi:'HO Installations'};
+  function seg(id,opts,cur,cnt){$(id).innerHTML=opts.map(o=>`<button data-v="${o}" class="${o===cur?'on':''}">${CO[o]||o}<em>${cnt(o)}</em></button>`).join('')}
+  function rInv(){const vis=INV.map((x,i)=>[x,i]).filter(([x])=>(fPay==='All'||x.pay===fPay)&&(fCo==='All'||x.co===fCo));
+    seg('fPay',['All','Hourly','Quote'],fPay,o=>INV.filter(x=>(o==='All'||x.pay===o)&&(fCo==='All'||x.co===fCo)).length);
+    seg('fCo',['All','hol','hoi'],fCo,o=>INV.filter(x=>(o==='All'||x.co===o)&&(fPay==='All'||x.pay===fPay)).length);
+    const ni=vis.reduce((t,[x])=>t+x.inv.length,0),tex=vis.reduce((t,[x])=>t+x.inv.reduce((a,v)=>a+v.ex,0),0);
+    $('ivT').innerHTML=`🧾 Invoices by client <span class="faint" style="font-weight:500;font-size:13px">· ${vis.length} client${vis.length===1?'':'s'} · ${ni} invoice${ni===1?'':'s'} · ${m2(tex)} ex GST · ${m2(tex*1.1)} incl</span>`;
+    $('ivB').innerHTML=vis.map(([x,i])=>{const ex=x.inv.reduce((a,v)=>a+v.ex,0),ap=x.inv.filter(v=>v.st==='Approved').length,np=x.inv.filter(v=>!v.po).length,o=all||open===i;
+      const row=`<tr class="jr ${o?'open':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><b>${x.c}</b></td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${m2(ex)}</td><td class="r faint">${m2(ex*.1)}</td><td class="r"><b>${m2(ex*1.1)}</b></td><td>${ap===x.inv.length?'<span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ all approved</span>':`<span class="faint">${ap} / ${x.inv.length} approved</span>`}${np?' <span class="cot" style="background:#fbe9e7;color:#c0392b">⚠ no PO</span>':''}</td></tr>`;
+      return row+(o?`<tr class="acc"><td colspan="9">${x.inv.map((v,k)=>acc(x,i,v,k)).join('')}</td></tr>`:'')}).join('')||'<tr><td colspan="9" class="faint" style="padding:16px">No clients for this filter.</td></tr>'}
+  function acc(x,i,v,k){let body='';
+    if(x.pay==='Quote')body=`<div style="padding:12px 16px;font-size:13px">📝 Quoted job — charged at the quoted price: <b>${m2(v.ex)}</b> ex GST. <span class="faint">No hourly lines.</span></div>`;
+    else{let cur='';const rows=[];
+      if(v.park)rows.push(`<tr><td>${v.lines[0].d}</td><td>${v.lines[0].dn}</td><td></td><td>${Math.min(4,v.lines.length)} ×</td><td class="faint">Parking allowance</td><td class="r">—</td><td class="r">$30.00</td><td class="r"><b>${m2(Math.min(4,v.lines.length)*30)}</b></td></tr>`);
+      v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="8">📅 ${l.dn} ${+l.d.slice(8)} Dec · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`)}
+        rows.push(`<tr><td>${l.d}</td><td>${l.dn}</td><td>${l.n}</td><td>${l.pos}</td><td>${l.t}${l.tr?'<span class="tg">+1h travel</span>':''}${l.chk?'<span class="tg ok">✓ Daily check</span>':''}</td><td class="r"><b>${l.h.toFixed(2)}</b></td><td class="r">${m2(l.r)}</td><td class="r"><b>${m2(l.h*l.r)}</b></td></tr>`)});
+      body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
+    return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span><span class="tot">ex GST <b style="color:var(--ink)">${m2(v.ex)}</b> · GST ${m2(v.ex*.1)} · <b>${m2(v.ex*1.1)}</b> incl</span></div>
+      <div class="ja-t"><span class="st ${v.st==='Approved'?'ok':''}">${v.st==='Approved'?'✓ Approved':'Draft'}</span>${v.po?'':'<span class="st po">⚠ No PO number</span>'}<span style="flex:1"></span>
+        <button class="mb ${v.st==='Approved'?'done':''}" data-a="ap" data-i="${i}" data-k="${k}">✓ Approve</button><button class="mb" data-a="t" data-t="Opening the job report (mockup)">📄 Report</button><button class="mb ${v.sent?'done':''}" data-a="em" data-i="${i}" data-k="${k}">${v.sent?'✓ Emailed':'✉ Email client'}</button></div>${body}</div>`}
+  const tst=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
+  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='t'){tst(b.dataset.t);return}const v=INV[+b.dataset.i].inv[+b.dataset.k];
+      if(a==='ap'){v.st=v.st==='Approved'?'Draft':'Approved'}if(a==='em'){if(!v.po){tst('⚠ Add the PO number before emailing this client');return}v.sent=true;tst('✉ Invoice emailed to the client (mockup)')}rInv();return}
+    if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
+  $('fPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.v;rInv()}});
+  $('fCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCo=b.dataset.v;rInv()}});
+  $('ivMin').onclick=()=>{all=false;open=-1;rInv()};$('ivAll').onclick=()=>{all=true;rInv()};
+  rInv();
   document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const t=document.createElement('div');t.textContent=`⬇ Downloading the Xero file for ${b.dataset.x} · ${$('wkLab').textContent} (mockup)`;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)});
   render()})();
 </script>
