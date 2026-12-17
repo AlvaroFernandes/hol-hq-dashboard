@@ -59,7 +59,7 @@
       <div class="fld"><span class="label">Accounts email</span><input class="input" type="email" id="ncAe" placeholder="accounts@…"></div>
     </div></div>
     <div class="sec"><div class="sec-t"><span class="n">3</span>Terms &amp; rules</div><div class="f2">
-      <div class="fld"><span class="label">Payment terms</span><select id="ncT"><option>Net 14</option><option selected>Net 30</option><option>Net 45</option></select></div>
+      <div class="fld"><span class="label">Payment terms</span><input class="input" id="ncT" value="Net 7" readonly style="background:#f6f7fa"><span class="hint">Always Net 7 for every client</span></div>
       <div class="fld"><span class="label">PO required</span><div class="seg2 ncs1" id="ncPo" style="width:max-content"><button type="button">Yes</button><button type="button" class="on">No</button></div></div>
       <div class="fld" style="grid-column:1/-1"><span class="label">Rules</span><textarea id="ncR" placeholder="e.g. Steel caps on all sites · Always include a meeting point"></textarea></div>
     </div></div>
@@ -91,13 +91,13 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
 <script type="text/hq">
 (function(){const $=id=>document.getElementById(id);
   const P=[
-    {rc:'Shopfitting',d:'Retail displays & exhibitions · Sydney · client since 2021',c:[['Net 30',''],['PO required',''],['Good payer','green']],b:'Ops coordinator · bookings inbox',a:'Accounts payable inbox',r:'Always include a meeting point · Steel caps required on all sites · Night shifts need a PM',m:1},
-    {rc:'Expo',d:'Exhibition stands · Melbourne · client since 2019',c:[['Net 14',''],['Good payer','green']],b:'Project lead · events inbox',a:'Finance inbox',r:'Bump-in crews arrive 15 min early · Hi-vis on the show floor',m:1.05},
-    {rc:'Shopfitting',d:'Retail stores · Melbourne & Brisbane · client since 2023',c:[['Net 30',''],['PO required',''],['Pays late','amber']],b:'Store operations · store manager on the day',a:'Accounts payable inbox',r:'Work after store close only · Sign in at the service desk',m:.95},
-    {rc:'Special',d:'Event production · Sydney · client since 2022',c:[['Net 30',''],['Good payer','green']],b:'Production manager · bookings inbox',a:'Accounts inbox',r:'Black clothing for show calls · No phones on stage',m:1.02},
-    {rc:'Shopfitting',d:'Builders & fit-outs · Melbourne · client since 2020',c:[['Net 45',''],['PO required',''],['Pays late','amber']],b:'Site supervisor · site phone',a:'Contracts admin inbox',r:'White card required · Steel caps & long sleeves on site',m:.92},
-    {rc:'Expo',d:'Conference & event agency · Sydney · client since 2024',c:[['Net 30',''],['Good payer','green']],b:'Event coordinator · events inbox',a:'Finance inbox',r:'Smart casual at the venue · Use the loading dock entrance',m:1.08},
-    {rc:'Expo',d:'Expo stands · Sydney · client since 2018',c:[['Net 14',''],['Good payer','green']],b:'Operations manager · ops inbox',a:'Accounts inbox',r:'Bring own tools · Forklift licence needed for some shifts',m:1.04}];
+    {rc:'Shopfitting',d:'Retail displays & exhibitions · Sydney · client since 2021',c:[['Net 7',''],['PO required',''],['Good payer','green']],b:'Ops coordinator · bookings inbox',a:'Accounts payable inbox',r:'Always include a meeting point · Steel caps required on all sites · Night shifts need a PM',m:1},
+    {rc:'Expo',d:'Exhibition stands · Melbourne · client since 2019',c:[['Net 7',''],['Good payer','green']],b:'Project lead · events inbox',a:'Finance inbox',r:'Bump-in crews arrive 15 min early · Hi-vis on the show floor',m:1.05},
+    {rc:'Shopfitting',d:'Retail stores · Melbourne & Brisbane · client since 2023',c:[['Net 7',''],['PO required',''],['Pays late','amber']],b:'Store operations · store manager on the day',a:'Accounts payable inbox',r:'Work after store close only · Sign in at the service desk',m:.95},
+    {rc:'Special',d:'Event production · Sydney · client since 2022',c:[['Net 7',''],['Good payer','green']],b:'Production manager · bookings inbox',a:'Accounts inbox',r:'Black clothing for show calls · No phones on stage',m:1.02},
+    {rc:'Shopfitting',d:'Builders & fit-outs · Melbourne · client since 2020',c:[['Net 7',''],['PO required',''],['Pays late','amber']],b:'Site supervisor · site phone',a:'Contracts admin inbox',r:'White card required · Steel caps & long sleeves on site',m:.92},
+    {rc:'Expo',d:'Conference & event agency · Sydney · client since 2024',c:[['Net 7',''],['Good payer','green']],b:'Event coordinator · events inbox',a:'Finance inbox',r:'Smart casual at the venue · Use the loading dock entrance',m:1.08},
+    {rc:'Expo',d:'Expo stands · Sydney · client since 2018',c:[['Net 7',''],['Good payer','green']],b:'Operations manager · ops inbox',a:'Accounts inbox',r:'Bring own tools · Forklift licence needed for some shifts',m:1.04}];
   const R=[['Labour',58,72,92,68,4],['Custom Builder',69,86,110,80,4],['Project Manager',84,105,134,96,5]];
   const A=[...$('clL').querySelectorAll('a')];A.forEach((a,i)=>a.dataset.i=i);
   const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
@@ -116,7 +116,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   /* new client drawer */
   const RCV={Expo:1.05,Shopfitting:1,Special:1.1};
   const ncRates=()=>{const t=$('ncRc').querySelector('.on').textContent,m=RCV[t],sp=t==='Special';$('ncRt').innerHTML=R.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td style="text-align:center">$<input type="number" value="${Math.round(v*m)}" ${sp?'':'readonly style="background:#f6f7fa"'}></td>`).join('')}<td style="text-align:center"><input type="number" value="${r[5]}" style="width:50px${sp?'':';background:#f6f7fa'}" ${sp?'':'readonly'}></td></tr>`).join('')};
-  const ncOpen=()=>{document.querySelectorAll('.drawer .input,.drawer textarea').forEach(x=>x.value='');$('ncNf').classList.remove('err');$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
+  const ncOpen=()=>{document.querySelectorAll('.drawer .input:not([readonly]),.drawer textarea').forEach(x=>x.value='');$('ncNf').classList.remove('err');$('ncMsg').textContent='';ncRates();document.body.classList.add('nc-open');setTimeout(()=>$('ncN').focus(),250)};
   const ncClose=()=>document.body.classList.remove('nc-open');
   $('ncBtn').onclick=ncOpen;$('ncScrim').onclick=ncClose;document.querySelectorAll('[data-ncx]').forEach(b=>b.onclick=ncClose);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')ncClose()});
@@ -124,7 +124,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   document.querySelectorAll('.ncs1').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g.id==='ncRc')ncRates()}));
   $('ncSave').onclick=()=>{const n=$('ncN').value.trim();if(!n){$('ncNf').classList.add('err');$('ncMsg').textContent='Add the client name';$('ncN').focus();return}
     const st=[...$('ncSt').querySelectorAll('.on')].map(b=>b.textContent),rc=$('ncRc').querySelector('.on').textContent,po=$('ncPo').querySelector('.on').textContent==='Yes';
-    const c=[[$('ncT').value,'']];if(po)c.push(['PO required','']);c.push(['New','green']);
+    const c=[['Net 7','']];if(po)c.push(['PO required','']);c.push(['New','green']);
     P.push({rc,d:[$('ncInd').value.trim()||'Client',$('ncCity').value.trim()||st.join(' '),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()||'—',a:$('ncA').value.trim()||'—',r:$('ncR').value.trim()||'No rules yet',m:RCV[rc],rt:[...$('ncRt').querySelectorAll('tr')].map((tr,i)=>[R[i][0],...[...tr.querySelectorAll('input')].map(x=>+x.value||0)])});
     const a=document.createElement('a');a.innerHTML=`<div class="grow"><div class="title"></div><div class="sub">0 jobs · ${st.join(' ')}</div></div><span class="faint num">—</span>`;a.querySelector('.title').textContent=n;
     $('clL').prepend(a);A.unshift(a);P.unshift(P.pop());A.forEach((x,i)=>x.dataset.i=i);
