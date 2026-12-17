@@ -33,7 +33,28 @@
     </table>
   </div>
 </main>
+<div class="rpm" id="rpM"><div class="rpd">
+  <div class="rpbar"><label>Invoice # <input id="rpNo"></label><label>Week label <input id="rpWk"></label><label>Reference <input id="rpRef" placeholder="(job reference)"></label><span style="flex:1"></span><button class="btn" id="rpPdf">🖨 Print / Save PDF</button><button class="btn" id="rpX" title="Close">✕</button></div>
+  <div class="rpscroll"><div class="rpdoc" id="rpDoc"></div></div>
+</div></div>
 <style>
+.rpm{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:flex-start;justify-content:center;z-index:70;padding:28px 20px;overflow:auto}
+.rpd{background:#f3f4f8;border-radius:14px;width:1180px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden}
+.rpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.rpbar input{border:1px solid var(--line);background:#f3f4f8;border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;color:var(--ink);margin-left:6px;width:150px}
+#rpPdf{background:linear-gradient(#e9a93a,#d8902a);border-color:#c98420;color:#fff;font-weight:700}
+.rpscroll{padding:18px}
+.rpdoc{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:28px 30px;color:#1f2a44;font-size:12.5px}
+.rp-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e9a93a;padding-bottom:16px}
+.rp-logo{font-size:34px;font-weight:800;letter-spacing:.04em;color:#1f2f5c;border-top:5px solid #e9a93a;border-bottom:5px solid #e9a93a;padding:2px 0;line-height:1.15}
+.rp-title{text-align:right} .rp-title h3{font-size:26px;letter-spacing:.28em;color:#1f2f5c;margin:6px 0 6px;font-weight:700} .rp-title div{font-size:11.5px;letter-spacing:.08em;color:#6b7590;text-transform:uppercase} .rp-title b{color:#1f2f5c} .rp-title .d{color:#e9a93a;margin:0 6px}
+.rp-meta{display:grid;grid-template-columns:130px 1fr;gap:6px 0;margin:20px 0 18px;font-size:13.5px} .rp-meta span{font-size:11px;letter-spacing:.08em;color:#6b7590;text-transform:uppercase;padding-top:2px} .rp-meta .cl{font-weight:700;font-size:15px;color:#1f2f5c}
+.rp-t{width:100%;border-collapse:collapse;font-size:12.5px} .rp-t th{background:#1f2f5c;color:#fff;text-align:left;font-size:11px;letter-spacing:.04em;padding:9px 7px;text-transform:uppercase;white-space:nowrap} .rp-t th.r,.rp-t td.r{text-align:right}
+.rp-t td{padding:8px 7px;border-bottom:1px solid #e6e9f0;vertical-align:top} .rp-t tr.dy td{background:#eef1f8;font-weight:700;color:#1f2f5c;font-size:11.5px;border-top:1.5px solid #1f2f5c}
+.rp-t td.tt{font-weight:700;color:#1f2f5c;white-space:nowrap} .rp-t tr.pk td{border-top:1.5px solid #1f2f5c;border-bottom:1.5px solid #1f2f5c;font-weight:650}
+.rp-tot{margin:18px 0 0 auto;width:310px;font-size:13px} .rp-tot div{display:flex;justify-content:space-between;padding:6px 10px} .rp-tot span{font-size:11px;letter-spacing:.06em;color:#4b5570;text-transform:uppercase;font-weight:600}
+.rp-tot .g{background:#1f2f5c;color:#fff;font-weight:800;font-size:15px;padding:10px} .rp-tot .g span{color:#fff}
+.rp-foot{display:flex;justify-content:space-between;margin-top:22px;padding-top:10px;border-top:1px solid #e6e9f0;font-size:10.5px;letter-spacing:.12em;color:#8b93a8;text-transform:uppercase} .rp-foot b{color:#1f2f5c}
 .fh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px} .fh .lab{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em} .fh .sep{width:1px;height:22px;background:var(--line)}
 .seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px} .seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
 .seg2 button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px;font-size:11.5px} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -104,9 +125,9 @@
       body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
     return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span><span class="tot">ex GST <b style="color:var(--ink)">${m2(v.ex)}</b> · GST ${m2(v.ex*.1)} · <b>${m2(v.ex*1.1)}</b> incl</span></div>
       <div class="ja-t"><span class="st ${v.st==='Approved'?'ok':''}">${v.st==='Approved'?'✓ Approved':'Draft'}</span>${v.po?'':'<span class="st po">⚠ No PO number</span>'}<span style="flex:1"></span>
-        <button class="mb ${v.st==='Approved'?'done':''}" data-a="ap" data-i="${i}" data-k="${k}">✓ Approve</button><button class="mb" data-a="t" data-t="Opening the job report (mockup)">📄 Report</button><button class="mb ${v.sent?'done':''}" data-a="em" data-i="${i}" data-k="${k}">${v.sent?'✓ Emailed':'✉ Email client'}</button></div>${body}</div>`}
+        <button class="mb ${v.st==='Approved'?'done':''}" data-a="ap" data-i="${i}" data-k="${k}">✓ Approve</button><button class="mb" data-a="rp" data-i="${i}" data-k="${k}">📄 Report</button><button class="mb ${v.sent?'done':''}" data-a="em" data-i="${i}" data-k="${k}">${v.sent?'✓ Emailed':'✉ Email client'}</button></div>${body}</div>`}
   const tst=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
-  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='t'){tst(b.dataset.t);return}const v=INV[+b.dataset.i].inv[+b.dataset.k];
+  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='t'){tst(b.dataset.t);return}if(a==='rp'){openRep(+b.dataset.i,+b.dataset.k);return}const v=INV[+b.dataset.i].inv[+b.dataset.k];
       if(a==='ap'){v.st=v.st==='Approved'?'Draft':'Approved'}if(a==='em'){if(!v.po){tst('⚠ Add the PO number before emailing this client');return}v.sent=true;tst('✉ Invoice emailed to the client (mockup)')}rInv();return}
     const ck=e.target.closest('.ck');if(ck){ck.checked?SEL.add(+ck.dataset.c):SEL.delete(+ck.dataset.c);rInv();return}
     if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
@@ -116,6 +137,26 @@
   $('ivX').onclick=()=>{const ids=[...SEL].filter(i=>{const x=INV[i];return(fPay==='All'||x.pay===fPay)&&(fCo==='All'||x.co===fCo)});if(!ids.length)return;
     const n=ids.reduce((t,i)=>t+INV[i].inv.length,0);ids.forEach(i=>{INV[i].xd=1;SEL.delete(i)});rInv();tst(`⬆ ${n} invoice${n===1?'':'s'} exported to Xero (mockup)`)};
   $('ivMin').onclick=()=>{all=false;open=-1;rInv()};$('ivAll').onclick=()=>{all=true;rInv()};
+
+  /* project report modal */
+  let rpCur=null;
+  function openRep(i,k){const x=INV[i],v=x.inv[k];rpCur={x,v};
+    $('rpNo').value=v.no;$('rpWk').value=v.wk||'12. 07th - 13th December';$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
+  function rpDraw(){const {x,v}=rpCur,esc=t=>t.replace(/</g,'&lt;'),no=esc($('rpNo').value),wk=esc($('rpWk').value);v.wk=$('rpWk').value;v.ref=$('rpRef').value;
+    const cl=x.c,ref=esc(v.ref)||(cl+' – '+v.job),job=v.job;let rows='';
+    if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.ex)}</td><td class="r tt">${m2(v.ex)}</td></tr>`;
+    else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} Dec · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
+        const [st,fi]=l.t.split('–'),dd=l.d.split('-');rows+=`<tr><td>${dd[2]}/${dd[1]}/${dd[0]}</td><td>${l.dn}</td><td>${cl} – ${job} - BUMP IN</td><td>${l.n}</td><td>${st}:00</td><td>${fi}:00</td><td>0:30:00</td><td>${l.tr?'1:00:00':'0:00:00'}</td><td class="r">${l.h.toFixed(2)}</td><td>${l.pos==='Project Manager'?l.pos:l.pos.split(' ')[0]}</td><td class="r">${m2(l.r)}</td><td class="r tt">${m2(l.h*l.r)}</td></tr>`});
+      if(v.park){const n=Math.min(4,v.lines.length);rows+=`<tr class="pk"><td></td><td></td><td>${cl} – ${job}</td><td>Parking</td><td></td><td></td><td></td><td></td><td class="r">${n.toFixed(2)}</td><td>Parking</td><td class="r">$30.00</td><td class="r tt">${m2(n*30)}</td></tr>`}}
+    $('rpDoc').innerHTML=`<div class="rp-top"><div class="rp-logo">HANDS ON</div><div class="rp-title"><h3>PROJECT REPORT</h3><div><b>${no}</b><span class="d">●</span>${wk}</div></div></div>
+      <div class="rp-meta"><span>Client:</span><div class="cl">${cl}</div><span>Week:</span><div>${wk}</div><span>Reference:</span><div>${ref}</div><span>Invoice number:</span><div>${no}</div></div>
+      <table class="rp-t"><thead><tr><th>Date</th><th>Week day</th><th>Job</th><th>Name</th><th>Start time</th><th>Finish time</th><th>Break</th><th>Travel time</th><th class="r">Hours to pay</th><th>Position</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="rp-tot"><div><span>Total (excl. GST)</span>${m2(v.ex)}</div><div><span>GST</span>${m2(v.ex*.1)}</div><div class="g"><span>Total (incl. GST)</span>${m2(v.ex*1.1)}</div></div>
+      <div class="rp-foot"><b>Hands On</b><span>Project report · ${no} · ${cl}</span></div>`}
+  ['rpNo','rpWk','rpRef'].forEach(id=>$(id).addEventListener('input',rpDraw));
+  $('rpX').onclick=()=>$('rpM').style.display='none';$('rpM').addEventListener('click',e=>{if(e.target.id==='rpM')$('rpM').style.display='none'});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rpM').style.display='none'});
+  $('rpPdf').onclick=()=>tst('🖨 Saving the project report as PDF (mockup)');
   rInv();
   document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const t=document.createElement('div');t.textContent=`⬇ Downloading the Xero file for ${b.dataset.x} · ${$('wkLab').textContent} (mockup)`;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)});
   render()})();
