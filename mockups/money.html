@@ -32,7 +32,7 @@
 
   <div class="card" style="overflow-x:auto">
     <table class="ivt">
-      <thead><tr><th>🧾</th><th>Name</th><th>State</th><th>Mailbox · Paid by</th><th class="r">🕘 Time Clock</th><th class="r">📥 Invoice (ex GST)</th><th class="r">Dif</th><th>Status</th><th>Cause · Fix</th><th>Pay</th><th style="text-align:center">Reason · Comment</th></tr></thead>
+      <thead><tr><th>🧾</th><th>Name</th><th>State</th><th>Mailbox · Paid by</th><th class="r">🕘 Time Clock</th><th class="r">📥 Invoice (ex GST)</th><th class="r">Dif</th><th>Status · Fix</th><th>Pay</th><th style="text-align:center">Reason · Comment</th></tr></thead>
       <tbody class="num" id="ivB"></tbody>
     </table>
     <div class="side-empty" id="ivE" style="display:none">No invoices for this filter.</div>
@@ -51,7 +51,8 @@
 .ivf button{border:1.5px solid var(--line);background:#eef0f5;border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;color:var(--ink-2);cursor:pointer}
 .ivf button b{color:var(--ink)} .ivf button.gr{color:#2f7a4f} .ivf button.rd{color:#c0392b} .ivf button.am{color:#a16c1d}
 .ivf button.on{border-color:#a16c1d;background:#fff;box-shadow:0 0 0 1px #a16c1d} .ivf button.co{font-weight:650;color:var(--ink)}
-.ivt{font-size:13px;min-width:1600px} .ivt td:nth-child(2){white-space:nowrap} .ivt td:nth-child(5),.ivt td:nth-child(6),.ivt td:nth-child(7){white-space:nowrap} .ivt td:nth-child(8){min-width:170px} .ivt td:nth-child(9){min-width:250px;max-width:280px} .ivt td:nth-child(10){min-width:230px} .ivt td:nth-child(11){min-width:110px;text-align:center}
+.ivt{font-size:13px;min-width:1400px} .ivt td:nth-child(2){white-space:nowrap} .ivt td:nth-child(5),.ivt td:nth-child(6),.ivt td:nth-child(7){white-space:nowrap} .ivt td:nth-child(8){min-width:170px;white-space:nowrap} .ivt td:nth-child(9){min-width:230px} .ivt td:nth-child(10){min-width:110px;text-align:center}
+.sfp{display:inline-block;border-radius:8px;padding:4px 10px;font-weight:700;font-size:12.5px} .sfp.gr{background:#e8f4ec;color:#2f7a4f} .sfp.rd{background:#fbe9e7;color:#c0392b} .sfp.am{background:#fbf1e1;color:#a16c1d} .sff{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-top:5px}
 .ivt .ivn{font-weight:650;border-bottom:1.5px dotted var(--ink-3)} .ivt .st-NSW{color:#2f5bd3} .ivt .st-VIC{color:#a16c1d} .ivt .st-QLD{color:#2f7a4f}
 .ivt .mb{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px;white-space:nowrap} .ivt .pby{font:inherit;font-weight:650;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:170px}
 .ivt .cmt{display:inline-block;margin-top:4px;background:#e8eefc;color:#2f5bd3;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:650}
@@ -108,8 +109,10 @@
     const rows=inCo.filter(r=>fs==='all'||r.st===fs).sort((a,b)=>ord==='az'?a.n.localeCompare(b.n):(RK[a.st]-RK[b.st])||((b.d>0)-(a.d>0))||Math.abs(b.d)-Math.abs(a.d)||a.n.localeCompare(b.n));
     $('ivB').innerHTML=rows.map((r,i)=>{const tcA=r.tc*RATE,ivA=r.inv==null?null:r.inv*RATE,dif=ivA==null?null:ivA-tcA;
       const sel=`<select class="pby">${CO.map(c=>`<option${c===r.co?' selected':''}>${c}</option>`).join('')}</select>`;
-      const S={match:['gr','✓ Invoice = Time Clock','all days match'],round:['gr','≈ Same total','days split differently'],differ:['rd','Δ Invoice ≠ Time Clock','1 day differ: hours'],notsent:['am','× Not sent','no invoice yet']}[r.st];
-      const C=r.st==='notsent'?['am','✉ Chase the invoice','Send a reminder before the cut-off.']:r.st==='differ'?(r.d>0?['rd','↑ More hours than the Time Clock','Pay the Time Clock and ✉ email them the days that differ.']:['am','↓ Charged less than worked','Pay the invoice, and ✉ tell them what they missed (they can invoice it).']):['gr','✓ Pay the invoice',r.st==='round'?'Same hours and rate, days split differently.':''];
+      const h=Math.abs(r.d),SF={match:['gr','✓ Matches','Pay invoice','Invoice = Time Clock, all days match'],round:['gr','≈ Same total','Pay invoice','Same hours and rate, days split differently'],
+        notsent:['am','× Not sent','✉ Chase','No invoice yet. Send a reminder before the cut-off.'],
+        over:['rd',`↑ Over by ${h}h`,'Pay Time Clock · ✉ email','More hours than the Time Clock. Pay the Time Clock and email them the days that differ.'],
+        under:['am',`↓ Under by ${h}h`,'Pay invoice · ✉ tell them','Charged less than worked. Pay the invoice and tell them what they missed (they can invoice it).']}[r.st==='differ'?(r.d>0?'over':'under'):r.st];
       if(r.pm===undefined){r.pm=r.st==='notsent'?null:(r.st==='differ'&&r.d>0?'tc':'inv')}
       const pay=r.pm==='inv'?ivA:r.pm==='tc'?tcA:r.pm==='other'?r.other:null,xr=pay!=null&&r.st!=='notsent'&&(r.st!=='differ'||r.em),ix=IV.indexOf(r),H=hist(r);
       return `<tr><td>🧾</td><td><span class="ivn">${r.n}</span> ▸</td><td><b class="st-${r.stt}">${r.stt}</b></td>
@@ -117,8 +120,7 @@
         <td class="r"><b>${$$(tcA)}</b><div class="faint">${r.tc.toFixed(2)}h · ${r.sh} shift${r.sh>1?'s':''}</div>${r.cm?`<span class="cmt">💬 ${r.cm}</span>`:''}</td>
         <td class="r">${ivA==null?'<span class="faint">—</span>':`<b>${$$(ivA)}</b> <span class="faint">${r.no}</span>`}</td>
         <td class="r">${dif==null?'<span class="faint">—</span>':dif?`<b style="color:${dif>0?'#c0392b':'#a16c1d'}">${dif>0?'+':'−'}${$$(Math.abs(dif))}</b>`:'<span class="faint">$0.00</span>'}</td>
-        <td><div class="${S[0]}" style="font-weight:700">${S[1]}</div><div class="${S[0]}">${S[2]}</div></td>
-        <td><div class="cz ${C[0]}">${C[1]}</div>${C[2]?`<div class="faint" style="margin-top:4px">${C[2]}</div>`:''}</td>
+        <td title="${SF[3]}"><span class="sfp ${SF[0]}">${SF[1]}</span><div class="sff">→ ${SF[2]}</div></td>
         <td class="pay"><div class="pv">${pay==null?'<span class="faint">— choose below</span>':`<b>${$$(pay)}</b>`}</div>${xr?`<div class="gr" style="font-size:12px">🧾 in Xero 16/12 · ${31+i%3} - WE 13/12/2026</div>`:''}
           <div class="pb"><button data-p="inv" data-i="${ix}" class="${r.pm==='inv'?'on':''}" ${ivA==null?'disabled':''}>Pay as invoice <b>${ivA==null?'—':$$(ivA)}</b></button><button data-p="tc" data-i="${ix}" class="${r.pm==='tc'?'on':''}">Pay as timeclock <b>${$$(tcA)}</b></button>${r.edit?`<span class="po"><input type="number" step="0.01" min="0" id="po${ix}" value="${r.other??''}" placeholder="$"><button data-p="ok" data-i="${ix}">✓</button></span>`:`<button data-p="other" data-i="${ix}" class="${r.pm==='other'?'on':''}">Pay another amount${r.pm==='other'?` <b>${$$(r.other)}</b>`:''}</button>`}</div></td>
         <td style="text-align:center"><button class="cmb" data-h="${ix}" title="Comments">💬${H.length?` <b>${H.length}</b>`:''}</button>${H.length?`<div class="faint" style="font-size:11.5px;margin-top:4px">${H[H.length-1].t.length>22?H[H.length-1].t.slice(0,22)+'…':H[H.length-1].t}</div>`:''}</td></tr>`}).join('');
