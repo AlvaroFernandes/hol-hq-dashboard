@@ -77,6 +77,8 @@
 .ja-t .st{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;background:#eef0f5;color:var(--ink-2)} .ja-t .st.ok{background:#e8f4ec;color:#2f7a4f} .ja-t .st.po{background:#fbe9e7;color:#c0392b}
 .mb{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;font-weight:650;padding:5px 10px;cursor:pointer;white-space:nowrap} .mb:hover{border-color:var(--ink)} .mb.done{background:#e6f4ea;border-color:#bfe3ca;color:#15803d}
 .lt{width:100%;border-collapse:collapse;font-size:12.5px} .lt th{background:#fafbfc} .lt td{padding:7px 12px}
+.vin{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;background:#fff} .vin.r{text-align:right} .vin:focus{outline:2px solid #e9a93a;border-color:#e9a93a} .vdl{color:var(--ink-3);margin-right:4px}
+.lt tr.vr td{background:#fffaf1} .vx{border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;cursor:pointer;color:#b91c1c}
 .lt tr.day td{background:#fdf6ea;border-top:1.5px solid #e2b867;font-weight:650;font-size:12.5px}
 .lt .tg{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 6px;margin-left:6px;background:#eef0f5;color:var(--ink-2)} .lt .tg.ok{background:#e8f4ec;color:#2f7a4f}
 .ik6{grid-template-columns:repeat(6,minmax(0,1fr))} .ik6 .k-val{font-size:clamp(20px,1.7vw,28px)} @media (max-width:1200px){.ik6{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -103,7 +105,7 @@
       const lines=[];days.forEach(([d,dn],di)=>ppl.forEach((p,pi)=>{const h=[12.5,11,10.5,12][(pi+di)%4];lines.push({d,dn,n:p[0],pos:p[1],t:h>=12?'05:00–17:00':'06:30–17:00',h,r:p[2],tr:pi%2===0,chk:(pi+di)%5!==4})}));
       if(c[2]==='Quote')lines.length=0;
       const ex=c[2]==='Quote'?[4800,7250,3900][k%3]:lines.reduce((t,l)=>t+l.h*l.r,0)+(k===0?120:0);
-      return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
+      return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,q:ex,vars:[],lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
   /* carried from past weeks (not sent to Xero yet) */
   [[7,'WE 06/12',7],[8,'WE 29/11',14]].forEach(([i,w,dd])=>{INV[i].pw=w;INV[i].inv.forEach(v=>v.lines.forEach(l=>{const t=new Date(l.d+'T12:00:00');t.setDate(t.getDate()-dd);l.d=t.toISOString().slice(0,10)}))});
   INV[3].xd='15 Dec, 4:10 pm';INV[6].xd='15 Dec, 4:10 pm';
@@ -124,7 +126,10 @@
     const selV=vis.filter(([x,i])=>SEL.has(i)),n=selV.reduce((t,[x])=>t+x.inv.length,0);$('ivX').disabled=!selV.length;$('ivX').textContent=selV.length?`⬆ Export ${n} invoice${n===1?'':'s'} to Xero (${selV.length} client${selV.length===1?'':'s'})`:'⬆ Export to Xero';
     $('ivAllCk').checked=vis.length>0&&vis.every(([x,i])=>SEL.has(i));$('ivAllCk').indeterminate=!$('ivAllCk').checked&&selV.length>0}
   function acc(x,i,v,k){let body='';
-    if(x.pay==='Quote')body=`<div style="padding:12px 16px;font-size:13px">📝 Quoted job — charged at the quoted price: <b>${m2(v.ex)}</b> ex GST. <span class="faint">No hourly lines.</span></div>`;
+    if(x.pay==='Quote')body=`<table class="lt"><thead><tr><th style="width:44%">Description</th><th>Type</th><th class="r">Value (ex GST)</th><th style="width:40px"></th></tr></thead><tbody>
+      <tr><td><b>${x.c} – ${v.job}</b></td><td><span class="tg" style="margin:0">📝 Quoted price</span></td><td class="r"><b>${m2(v.q)}</b></td><td></td></tr>
+      ${v.vars.map((z,n)=>`<tr class="vr"><td><input class="vin" placeholder="Describe the variation…" value="${z.d.replace(/"/g,'&quot;')}" data-i="${i}" data-k="${k}" data-n="${n}" data-f="d"></td><td><span class="tg" style="margin:0;background:#fdf0dc;color:#a16c1d">＋ Variation ${n+1}</span></td><td class="r"><span class="vdl">$</span><input class="vin r" type="number" step="0.01" placeholder="0.00" value="${z.a||''}" data-i="${i}" data-k="${k}" data-n="${n}" data-f="a" style="width:120px"></td><td><button class="vx" data-a="vdel" data-i="${i}" data-k="${k}" data-n="${n}" title="Remove variation">✕</button></td></tr>`).join('')}
+      ${v.vars.length?`<tr><td colspan="2" class="faint">Quote ${m2(v.q)} + ${v.vars.length} variation${v.vars.length===1?'':'s'}</td><td class="r"><b>${m2(v.ex)}</b></td><td></td></tr>`:''}</tbody></table>`;
     else{let cur='';const rows=[];
       if(v.park)rows.push(`<tr><td>${v.lines[0].d}</td><td>${v.lines[0].dn}</td><td></td><td>${Math.min(4,v.lines.length)} ×</td><td class="faint">Parking allowance</td><td class="r">—</td><td class="r">$30.00</td><td class="r"><b>${m2(Math.min(4,v.lines.length)*30)}</b></td></tr>`);
       v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="8">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`)}
@@ -132,13 +137,17 @@
       body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
     return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span><span class="tot">ex GST <b style="color:var(--ink)">${m2(v.ex)}</b> · GST ${m2(v.ex*.1)} · <b>${m2(v.ex*1.1)}</b> incl</span></div>
       <div class="ja-t"><span class="st ${v.st==='Approved'?'ok':''}">${v.st==='Approved'?'✓ Approved':'Draft'}</span>${v.po?'':'<span class="st po">⚠ No PO number</span>'}<span style="flex:1"></span>
-        <button class="mb ${v.st==='Approved'?'done':''}" data-a="ap" data-i="${i}" data-k="${k}">✓ Approve</button><button class="mb" data-a="rp" data-i="${i}" data-k="${k}">📄 Report</button><button class="mb ${v.sent?'done':''}" data-a="em" data-i="${i}" data-k="${k}">${v.sent?'✓ Emailed':'✉ Email client'}</button></div>${body}</div>`}
+        <button class="mb ${v.st==='Approved'?'done':''}" data-a="ap" data-i="${i}" data-k="${k}">✓ Approve</button>${x.pay==='Quote'?`<button class="mb" data-a="var" data-i="${i}" data-k="${k}">＋ Add variation</button>`:`<button class="mb" data-a="rp" data-i="${i}" data-k="${k}">📄 Report</button>`}<button class="mb ${v.sent?'done':''}" data-a="em" data-i="${i}" data-k="${k}">${v.sent?'✓ Emailed':'✉ Email client'}</button></div>${body}</div>`}
   const tst=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
   $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='t'){tst(b.dataset.t);return}if(a==='rp'){openRep(+b.dataset.i,+b.dataset.k);return}const v=INV[+b.dataset.i].inv[+b.dataset.k];
+      if(a==='var'){v.vars.push({d:'',a:0});rInv();const f=[...document.querySelectorAll(`.vin[data-i="${b.dataset.i}"][data-k="${b.dataset.k}"][data-f="d"]`)].pop();f&&f.focus();return}
+      if(a==='vdel'){v.vars.splice(+b.dataset.n,1);v.ex=v.q+v.vars.reduce((t,z)=>t+(z.a||0),0);rInv();return}
       if(a==='ap'){v.st=v.st==='Approved'?'Draft':'Approved'}if(a==='em'){if(!v.po){tst('⚠ Add the PO number before emailing this client');return}v.sent=true;tst('✉ Invoice emailed to the client (mockup)')}rInv();return}
     const ck=e.target.closest('.ck');if(ck){ck.checked?SEL.add(+ck.dataset.c):SEL.delete(+ck.dataset.c);rInv();return}
     if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
   $('fPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.v;rInv()}});
+  $('ivB').addEventListener('change',e=>{const f=e.target.closest('.vin');if(!f)return;const v=INV[+f.dataset.i].inv[+f.dataset.k],z=v.vars[+f.dataset.n];
+    if(f.dataset.f==='d')z.d=f.value.trim();else z.a=Math.round((parseFloat(f.value)||0)*100)/100;v.ex=v.q+v.vars.reduce((t,y)=>t+(y.a||0),0);rInv()});
   $('fXe').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fXe=b.dataset.v;rInv()}});
   $('fCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCo=b.dataset.v;rInv()}});
   $('ivAllCk').onchange=e=>{INV.forEach((x,i)=>{if(okA(x))e.target.checked?SEL.add(i):SEL.delete(i)});rInv()};
@@ -152,7 +161,7 @@
     $('rpNo').value=v.no;$('rpWk').value=v.wk||({'WE 06/12':'11. 30th November - 06th December','WE 29/11':'10. 23rd - 29th November'}[x.pw]||'12. 07th - 13th December');$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
   function rpDraw(){const {x,v}=rpCur,esc=t=>t.replace(/</g,'&lt;'),no=esc($('rpNo').value),wk=esc($('rpWk').value);v.wk=$('rpWk').value;v.ref=$('rpRef').value;
     const cl=x.c,ref=esc(v.ref)||(cl+' – '+v.job),job=v.job;let rows='';
-    if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.ex)}</td><td class="r tt">${m2(v.ex)}</td></tr>`;
+    if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.q)}</td><td class="r tt">${m2(v.q)}</td></tr>`+v.vars.map(z=>`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Variation${z.d?' – '+z.d.replace(/</g,'&lt;'):''}</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Variation</td><td class="r">${m2(z.a||0)}</td><td class="r tt">${m2(z.a||0)}</td></tr>`).join('');
     else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
         const [st,fi]=l.t.split('–'),dd=l.d.split('-');rows+=`<tr><td>${dd[2]}/${dd[1]}/${dd[0]}</td><td>${l.dn}</td><td>${cl} – ${job} - BUMP IN</td><td>${l.n}</td><td>${st}:00</td><td>${fi}:00</td><td>0:30:00</td><td>${l.tr?'1:00:00':'0:00:00'}</td><td class="r">${l.h.toFixed(2)}</td><td>${l.pos==='Project Manager'?l.pos:l.pos.split(' ')[0]}</td><td class="r">${m2(l.r)}</td><td class="r tt">${m2(l.h*l.r)}</td></tr>`});
       if(v.park){const n=Math.min(4,v.lines.length);rows+=`<tr class="pk"><td></td><td></td><td>${cl} – ${job}</td><td>Parking</td><td></td><td></td><td></td><td></td><td class="r">${n.toFixed(2)}</td><td>Parking</td><td class="r">$30.00</td><td class="r tt">${m2(n*30)}</td></tr>`}}
