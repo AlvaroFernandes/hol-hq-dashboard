@@ -68,6 +68,7 @@ body.lg-open .lg{transform:none}
 .rcal .rb-t{font-size:12px} .rcal .rb-from,.rcal .rb-meta,.rcal .rb-ft{margin-left:0} .rcal .rb-flag{margin-left:0}
 .rcal .rb-top{gap:6px} .rcal .rb-n{min-width:20px;height:18px;font-size:10.5px}
 .rcal .rb-ft{margin-top:8px;flex-wrap:wrap;row-gap:2px}
+.rcal .dh .p.em{background:#e8f0fe;color:#1d4ed8;margin-left:4px} .rcal .dh .p.em.z{background:var(--line-2);color:var(--ink-3)}
 .rcal .dh.today{background:#eef3ff} .rcal .dh.today .w,.rcal .dh.today .n{color:var(--blue)}
 .rb-cap{margin-top:9px;font-size:11px;color:var(--ink-2)}
 .rb-cap .l{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;white-space:nowrap} .rb-cap .l span{overflow:hidden;text-overflow:ellipsis} .rb-cap .l b{font-weight:700}
@@ -214,7 +215,9 @@ function calendar(){const all=U,L=all.filter(u=>HQST.ok(RB.st,u.state));
   const sort=a=>a.sort((x,y)=>RB.o==='rcv'?x.at.localeCompare(y.at):(x.d1+x.s1).localeCompare(y.d1+y.s1)||x.at.localeCompare(y.at));
   document.getElementById('cal').innerHTML=wk.map(d=>{const iso=rbIso(d),n=rbDays(rbToday,iso),c=sort(L.filter(u=>u.at.startsWith(iso)));
     const w=d.toLocaleDateString('en-AU',{weekday:'short'})+(n===0?' · today':n===-1?' · yesterday':'');
-    return `<div class="col2"><div class="dh ${n===0?'normal today':'normal'}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${c.length} update${c.length===1?'':'s'}</span></div>
+    /* emails received that day (sample, same total on Requests and Updates) */
+    const we=d.getDay()%6===0,hs=[...iso].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%9973,7),em=Math.max(c.length,we?hs%3:10+hs%9);
+    return `<div class="col2"><div class="dh ${n===0?'normal today':'normal'}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${c.length} update${c.length===1?'':'s'}</span><span class="p em ${em?'':'z'}" title="${em} email${em===1?'':'s'} received in the inbox on this day">✉ ${em} email${em===1?'':'s'}</span></div>
       <div class="body">${c.map(card).join('')||'<div class="empty-day">No updates</div>'}</div></div>`}).join('')}
 document.getElementById('wkNav').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const d=rbD(RB.w);d.setDate(d.getDate()+7*b.dataset.w);if(rbDays(rbToday,rbIso(d))>-6)return;RB.w=rbIso(d);calendar()});
 document.getElementById('orderSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;RB.o=b.dataset.o;try{localStorage.setItem('upOrder',RB.o)}catch(x){}calendar()});

@@ -950,8 +950,8 @@ function rbRender(){const all=rbList(),L=all.filter(x=>HQST.ok(RB.st,x.r.state))
   const sort=a=>a.sort((x,y)=>RB.o==='rcv'?x.r.at.localeCompare(y.r.at):((x.r.v.d1||'9')+(x.r.v.s1||'99')).localeCompare((y.r.v.d1||'9')+(y.r.v.s1||'99'))||x.r.at.localeCompare(y.r.at));
   document.getElementById('rb').innerHTML=wk.map(d=>{const iso=rbIso(d),n=rbDays(rbToday,iso),c=sort(L.filter(x=>x.r.at.startsWith(iso)));
     const cls=n===0?'normal today':'normal',lab=c.length+' request'+(c.length===1?'':'s');
-    /* emails received that day (sample): every request came from an email, plus replies, updates and other mail */
-    const we=d.getDay()%6===0,hs=[...iso].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%9973,7),em=c.length+(we?hs%3:4+hs%9);
+    /* emails received that day (sample, same total on Requests and Updates): every request and update came from one */
+    const we=d.getDay()%6===0,hs=[...iso].reduce((h,ch)=>(h*31+ch.charCodeAt(0))%9973,7),em=Math.max(c.length,we?hs%3:10+hs%9);
     const w=d.toLocaleDateString('en-AU',{weekday:'short'})+(n===0?' · today':n===-1?' · yesterday':'');
     return `<div class="col2"><div class="dh ${cls}"><div class="w">${w}</div><div class="n">${d.getDate()}</div><span class="p">${lab}</span><span class="p em ${em?'':'z'}" title="${em} email${em===1?'':'s'} received in the inbox on this day">✉ ${em} email${em===1?'':'s'}</span></div>
       <div class="body">${c.map(rbCard).join('')||'<div class="empty-day">No requests</div>'}</div></div>`}).join('');
