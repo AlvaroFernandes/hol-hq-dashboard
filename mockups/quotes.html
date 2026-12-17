@@ -107,6 +107,17 @@ textarea.input{resize:vertical;line-height:1.45}
 .pdfm .sh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .pdfm .sh b{margin-right:auto;font-size:14px}
 .pdfm .pv{border:0;box-shadow:none;padding:32px 36px;min-height:600px}
+.vmw{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:90px 20px}
+.vmc{background:#fff;border-radius:14px;width:520px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.vmh{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)} .vmh small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a16c1d} .vmh b{font-size:15px}
+.vmh .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
+.vmb{padding:16px 20px} .vmb textarea{width:100%;resize:vertical} .vmv{position:relative;width:200px} .vmv span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)} .vmv input{padding-left:22px;text-align:right;width:100%}
+.vme{color:var(--red);font-size:12.5px;margin-top:8px;min-height:16px}
+.vmf{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:#fafbfc}
+.vbox{border:1px solid #f0dcb4;border-radius:10px;overflow:hidden;margin-bottom:18px;background:#fffaf1}
+.vl{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #f3e6cc;font-size:13px} .vl:last-child{border-bottom:0}
+.vl .vn{width:22px;height:22px;border-radius:50%;background:#fdf0dc;color:#a16c1d;display:grid;place-items:center;font-size:11px;font-weight:700} .vl small{display:block;font-size:11px;color:var(--ink-3)}
+.vl.vt{background:#fff;font-weight:600}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40}
 </style></head>
 <body data-page="quotes">
@@ -134,14 +145,26 @@ textarea.input{resize:vertical;line-height:1.45}
 <div class="scrim" onclick="closeDr()"></div>
 <aside class="drawer" aria-label="Quote"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
 
-<script src="assets/shell.js?v=45"></script>
+<div class="vmw" id="vM" hidden><div class="vmc" role="dialog" aria-label="Add variation">
+  <div class="vmh"><div><small id="vmN">Variation</small><b id="vmT"></b></div><button class="x" onclick="closeVar()">✕</button></div>
+  <div class="vmb">
+    <label class="label req">Description of the variation</label>
+    <textarea class="input" id="vmD" rows="4" placeholder="What changed and why — e.g. extra day because the delivery arrived late"></textarea>
+    <label class="label req" style="margin-top:12px">Value (ex GST)</label>
+    <div class="vmv"><span>$</span><input class="input" id="vmA" type="number" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="vme" id="vmE"></div>
+  </div>
+  <div class="vmf"><button class="btn ghost" onclick="closeVar()">Cancel</button><button class="btn primary" onclick="saveVar()">＋ Add variation</button></div>
+</div></div>
+
+<script src="assets/shell.js?v=46"></script>
 <script type="text/hq">
 const TODAY=new Date('2026-12-15T09:45');
 const RATES={ /* role: [weekday, saturday, sunday, night, min hours] */
   'Labourer':[58,72,92,68,4],'Installer':[65,81,104,75,4],'Custom Builder':[69,86,110,80,4],'Team Leader':[74,92,118,85,4],
   'Forklift Driver':[72,90,115,83,4],'Supervisor':[80,100,128,92,4],'Project Manager':[84,105,134,96,5]};
 const DAYT=['Weekday','Saturday','Sunday','Night'];
-const ST={draft:['Draft','grey'],sent:['Sent','blue'],accepted:['Accepted','green'],booked:['Booked','green'],declined:['Declined','red'],expired:['Expired','grey']};
+const ST={draft:['Draft','grey'],sent:['Sent','blue'],accepted:['Accepted','green'],booked:['Sent to booking','green'],declined:['Declined','red'],expired:['Expired','grey']};
 const TERMS=`1. Pricing is based on the scope, drawings, delivery schedules, working hours and information provided at the time of quoting. Any changes may affect labour allocation and pricing.
 
 2. Variations and additional charges may apply due to:
@@ -190,7 +213,13 @@ let Q=[
  {no:'Q-1044',st:'accepted',client:'{{client_brightside}}',contact:'Jason Lee',email:'jason@example.com',job:'J31201 – {{brand_aurora}} stand build',venue:'ICC Sydney',state:'NSW',d1:'2027-01-20',d2:'2027-01-20',s:'21:00',e:'05:00',created:'2026-12-08',sent:'2026-12-08',viewed:'2026-12-08',answered:'2026-12-12',
   lines:[['Project Manager','Night',1,8],['Custom Builder','Night',3,8]],fixed:[],valid:'2026-12-22'},
  {no:'Q-1043',st:'booked',client:'{{client_brightside}}',contact:'Jason Lee',email:'jason@example.com',job:'J31185 – {{brand_aurora}} 8x3 stage 2',venue:'ICC Sydney',state:'NSW',d1:'2026-12-17',d2:'2026-12-17',s:'21:00',e:'05:00',created:'2026-11-28',sent:'2026-11-28',viewed:'2026-11-29',answered:'2026-12-01',hon:'HON-24790',
-  lines:[['Project Manager','Night',1,8],['Custom Builder','Night',2,8]],fixed:[],valid:'2026-12-12'},
+  lines:[['Project Manager','Night',1,8],['Custom Builder','Night',2,8]],fixed:[],valid:'2026-12-12',
+  vars:[{d:'Waiting time – stage delivery 2 hours late (3 crew)',a:756,date:'2026-12-17'}]},
+ {no:'Q-1040',st:'booked',client:'{{client_ridgeway}}',contact:'Site lead',email:'site@example.com',job:'Store refit – Macquarie Park',venue:'Macquarie Centre',state:'NSW',d1:'2026-12-14',d2:'2026-12-16',s:'07:00',e:'15:00',created:'2026-11-24',sent:'2026-11-24',viewed:'2026-11-25',answered:'2026-11-27',hon:'HO-SHF-NSW-1188',
+  lines:[['Custom Builder','Weekday',4,8],['Labourer','Weekday',3,8]],fixed:[['Parking (3 days)',90]],valid:'2026-12-08',
+  vars:[{d:'Extra day – shelving arrived late, crew back on Thursday',a:2140,date:'2026-12-15'},{d:'Removal of old fixtures (not in the scope)',a:680,date:'2026-12-16'}]},
+ {no:'Q-1039',st:'booked',client:'{{client_northwind}}',contact:'Events team',email:'events@example.com',job:'Expo stand – Hall 4 build & pack down',venue:'Melbourne Convention Centre',state:'VIC',d1:'2026-12-21',d2:'2026-12-22',s:'06:00',e:'14:00',created:'2026-11-26',sent:'2026-11-26',viewed:'2026-11-26',answered:'2026-11-30',hon:'HO-EXP-VIC-1192',
+  lines:[['Team Leader','Weekday',1,8],['Installer','Weekday',5,8]],fixed:[],valid:'2026-12-10'},
  {no:'Q-1042',st:'declined',client:'{{client_crowdline}}',contact:'Warehouse manager',email:'wh@example.com',job:'Warehouse – stocktake labour',venue:'',address:'Alexandria NSW 2015',state:'NSW',d1:'2026-12-27',d2:'2026-12-28',s:'07:00',e:'15:00',created:'2026-11-30',sent:'2026-11-30',answered:'2026-12-04',why:'Price: went with their own casuals',
   lines:[['Labourer','Sunday',6,8]],fixed:[],valid:'2026-12-14'},
  {no:'Q-1041',st:'expired',client:'{{client_inkwell}}',contact:'Project team',email:'pm@example.com',job:'Fit-out – Parramatta',venue:'Westfield Parramatta',state:'NSW',d1:'2026-12-10',d2:'2026-12-11',s:'22:00',e:'06:00',created:'2026-11-20',sent:'2026-11-20',viewed:'2026-11-21',
@@ -208,14 +237,32 @@ const minOf=role=>RATES[role]?RATES[role][4]:0;
 function lineTot(l){const rate=l[4]!=null?l[4]:rateOf(l[0],l[1]);return l[2]*Math.max(l[3],minOf(l[0]))*rate}
 Q.forEach(q=>{if(q.items)return;q.items=q.lines.map(l=>[l[2]+'× '+l[0]+' · '+l[1]+' rate · '+Math.max(l[3],minOf(l[0]))+' hours each',lineTot(l)]).concat(q.fixed);delete q.lines;delete q.fixed});
 function totals(q){const sub=q.items.reduce((a,x)=>a+(+x[1]||0),0);return{sub,gst:sub*.1,tot:sub*1.1}}
+/* variations (kept in localStorage so the Variations page sees them) */
+const VKEY='hq-quote-vars';
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){}Q.forEach(q=>{q.vars=(q.vars||[]).concat(st[q.no]||[])})})();
+function saveVars(){const st={};Q.forEach(q=>{const extra=q.vars.filter(v=>v.mine);if(extra.length)st[q.no]=extra});localStorage.setItem(VKEY,JSON.stringify(st))}
+const vsum=q=>q.vars.reduce((t,v)=>t+(+v.a||0),0);
+function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>Added ${fmtD(v.date)}</small></span><b>${money(+v.a)}</b></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
+let vQ=null;
+function openVar(q){vQ=q;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value='';$('vmA').value='';$('vmE').textContent='';$('vmN').textContent='Variation '+(q.vars.length+1);$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
+function closeVar(){$('vM').hidden=true}
+function saveVar(){const d=$('vmD').value.trim(),a=Math.round((parseFloat($('vmA').value)||0)*100)/100;
+  if(!d||!a){$('vmE').textContent='Add a description and a value.';return}
+  vQ.vars.push({d,a,date:todayS,mine:1});saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast('＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
 const nItems=q=>{const n=q.items.filter(x=>x[0]||x[1]).length;return n+' item'+(n===1?'':'s')};
 function dateRange(q){return fmtD(q.d1)}
 function waitDays(q){return q.sent?days(q.sent,todayS):0}
 
 /* ---------- list ---------- */
-let fSt='open',fCl='',fQ='';
+const VAR=document.body.dataset.page==='variations';
+let fSt=VAR?'all':'open',fCl='',fQ='';
 const FILTERS=[['open','Open',q=>q.st==='draft'||q.st==='sent'],['draft','Drafts',q=>q.st==='draft'],['sent','Waiting for client',q=>q.st==='sent'],['won','Accepted',q=>q.st==='accepted'||q.st==='booked'],['lost','Declined / expired',q=>q.st==='declined'||q.st==='expired'],['all','All',()=>true]];
-function kpis(){const sent=Q.filter(q=>q.st==='sent'),won=Q.filter(q=>q.st==='accepted'||q.st==='booked'),lost=Q.filter(q=>q.st==='declined'||q.st==='expired');
+function kpisV(){const W=Q.filter(q=>q.vars.length),all=W.flatMap(q=>q.vars),wk=all.filter(v=>v.date>='2026-12-14');
+  $('kpis').innerHTML=`<div class="kpi"><small>Quotes with variations</small><b>${W.length}</b><span>sent to booking</span></div>
+  <div class="kpi"><small>Variations</small><b>${all.length}</b><span>${wk.length} added this week</span></div>
+  <div class="kpi"><small>Variations value</small><b>${money0(all.reduce((t,v)=>t+(+v.a||0),0))}</b><span>ex GST · on top of the quotes</span></div>
+  <div class="kpi"><small>Quoted value</small><b>${money0(W.reduce((t,q)=>t+totals(q).sub,0))}</b><span>ex GST · the original quotes</span></div>`}
+function kpis(){if(VAR)return kpisV();const sent=Q.filter(q=>q.st==='sent'),won=Q.filter(q=>q.st==='accepted'||q.st==='booked'),lost=Q.filter(q=>q.st==='declined'||q.st==='expired');
   const exp=sent.filter(q=>days(todayS,q.valid)<=3);const sum=a=>a.reduce((s,q)=>s+totals(q).sub,0);
   $('kpis').innerHTML=`<div class="kpi"><small>Waiting for the client</small><b>${money0(sum(sent))}</b><span>${sent.length} quote${sent.length===1?'':'s'} sent · ex GST</span></div>
   <div class="kpi"><small>Accepted this month</small><b>${money0(sum(won))}</b><span>${won.length} quotes · ${won.filter(q=>q.st==='accepted').length} not booked yet</span></div>
@@ -223,35 +270,36 @@ function kpis(){const sent=Q.filter(q=>q.st==='sent'),won=Q.filter(q=>q.st==='ac
   <div class="kpi ${exp.length?'warn':''}"><small>Expiring in 3 days</small><b>${exp.length}</b><span>${exp.length?exp.map(q=>q.no).join(', ')+' · follow up':'Nothing expiring'}</span></div>`}
 function clientSel(){const cs=[...new Set(Q.map(q=>HQ.fill(q.client)))].sort();$('cF').innerHTML='<option value="">All clients</option>'+cs.map(c=>`<option ${c===fCl?'selected':''}>${c}</option>`).join('')}
 function render(){kpis();
-  const base=Q.filter(q=>(!fCl||HQ.fill(q.client)===fCl)&&(!fQ||(q.no+' '+HQ.fill(q.client)+' '+HQ.fill(q.job)+' '+(q.venue||'')).toLowerCase().includes(fQ)));
-  $('kf').innerHTML=FILTERS.map(f=>`<button data-f="${f[0]}" class="${f[0]===fSt?'on':''}">${f[1]}<em>${base.filter(f[2]).length}</em></button>`).join('');
-  const L=base.filter(FILTERS.find(f=>f[0]===fSt)[2]).sort((a,b)=>b.no.localeCompare(a.no));
+  const base=Q.filter(q=>(!VAR||q.vars.length)&&(!fCl||HQ.fill(q.client)===fCl)&&(!fQ||(q.no+' '+HQ.fill(q.client)+' '+HQ.fill(q.job)+' '+(q.venue||'')).toLowerCase().includes(fQ)));
+  $('kf').innerHTML=(VAR?[['all','All',()=>true],['wk','Added this week',q=>q.vars.some(v=>v.date>='2026-12-14')]]:FILTERS).map(f=>`<button data-f="${f[0]}" class="${f[0]===fSt?'on':''}">${f[1]}<em>${base.filter(f[2]).length}</em></button>`).join('');
+  const L=base.filter((VAR?[['all','',()=>true],['wk','',q=>q.vars.some(v=>v.date>='2026-12-14')]]:FILTERS).find(f=>f[0]===fSt)[2]).sort((a,b)=>b.no.localeCompare(a.no));
   $('list').innerHTML=`<div class="qrow head"><div>Quote</div><div>Client &amp; job</div><div>Status</div><div style="text-align:right">Total</div><div>Job date</div><div></div></div>`+
    (L.map(q=>{const t=totals(q),s=ST[q.st];let when='',warn=false,act='';
      if(q.st==='draft'){when='Created '+fmtD(q.created);act=`<button class="btn sm" data-a="edit">Edit</button><button class="btn primary sm" data-a="send">Preview &amp; send</button>`}
      else if(q.st==='sent'){const w=waitDays(q),left=days(todayS,q.valid);warn=w>=5||left<=3;when=(w?'Sent '+w+' day'+(w>1?'s':'')+' ago':'Sent today')+(q.viewed?' · opened':'')+'<br>'+(left<0?'Expired':left===0?'Expires today':left===1?'Expires tomorrow':'Valid '+left+' more days');act=`<button class="btn sm" data-a="follow">✉ Follow up</button>`}
      else if(q.st==='accepted'){when='Accepted '+fmtD(q.answered);act=`<button class="btn primary sm" data-a="book">Make booking →</button>`}
-     else if(q.st==='booked'){when='Booked as '+q.hon}
+     else if(q.st==='booked'){when='Sent to booking as '+q.hon+(q.vars.length?`<br><b style="color:#a16c1d">＋ ${q.vars.length} variation${q.vars.length===1?'':'s'} · ${money0(vsum(q))}</b>`:'');act=`<button class="btn primary sm" data-a="var">＋ Variation</button>`}
      else if(q.st==='declined'){when='Declined '+fmtD(q.answered)+'<br>'+q.why}
      else {when='Expired '+fmtD(q.valid)+' · no answer';act=`<button class="btn sm" data-a="dup">Send again</button>`}
      return `<div class="qrow" data-no="${q.no}"><div class="qn">${q.no}</div>
        <div class="qj"><span class="cl">${HQ.fill(q.client)} <span class="state ${q.state.toLowerCase()}">${q.state}</span></span><b>${HQ.fill(q.job)}</b><small>${q.venue||q.address||''} · ${nItems(q)}</small></div>
        <div><span class="pill ${s[1]}">${s[0]}</span><div class="when ${warn?'warn':''}" style="margin-top:4px">${when}</div></div>
-       <div class="amt">${money0(t.sub)}<small>ex GST</small></div>
+       <div class="amt">${VAR?`${money0(vsum(q))}<small>${q.vars.length} variation${q.vars.length===1?'':'s'} · quote ${money0(t.sub)}</small>`:`${money0(t.sub)}<small>ex GST</small>`}</div>
        <div class="when">${dateRange(q)}</div>
-       <div class="qact">${act}</div></div>`}).join('')||'<div class="empty">No quotes here.</div>')}
+       <div class="qact">${act}</div></div>`}).join('')||`<div class="empty">${VAR?'No variations yet.':'No quotes here.'}</div>`)}
 $('kf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fSt=b.dataset.f;render()}});
 $('cF').addEventListener('change',e=>{fCl=e.target.value;render()});
 $('qS').addEventListener('input',e=>{fQ=e.target.value.trim().toLowerCase();render()});
 $('list').addEventListener('click',e=>{const r=e.target.closest('.qrow[data-no]');if(!r)return;const q=Q.find(x=>x.no===r.dataset.no);const a=e.target.closest('[data-a]')?.dataset.a;
-  if(a==='edit')return builder(q);if(a==='send')return preview(q);if(a==='follow')return follow(q);if(a==='book')return makeBooking(q);if(a==='dup')return dupQuote(q);
+  if(a==='edit')return builder(q);if(a==='send')return preview(q);if(a==='follow')return follow(q);if(a==='book')return makeBooking(q);if(a==='dup')return dupQuote(q);if(a==='var')return openVar(q);
   q.st==='draft'?builder(q):view(q)});
 $('whoF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))});
 
 /* ---------- drawer ---------- */
 function openDr(){document.body.classList.add('dr-open')}
 function closeDr(){document.body.classList.remove('dr-open')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('vM').hidden)return closeVar();closeDr()}});
+$('vM').addEventListener('click',e=>{if(e.target.id==='vM')closeVar()});
 function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
 function head(sub,title,extra=''){$('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px;margin-bottom:3px">${sub}</div><h2>${title}</h2>${extra}</div><button class="x" onclick="closeDr()">✕</button>`}
 function nextNo(){return 'Q-'+(Math.max(...Q.map(q=>+q.no.slice(2)))+1)}
@@ -350,13 +398,14 @@ function view(q){cur=JSON.parse(JSON.stringify(q));const s=ST[q.st],t=totals(q);
   if(q.st==='sent'){const w=waitDays(q),left=days(todayS,q.valid);tl.push(['amb','Waiting for an answer · '+(w?w+' day'+(w>1?'s':''):'sent today'),null]);
     ban=left<=3?`<div class="banner amber">⏳ ${left<=0?'Expires today':'Expires in '+left+' day'+(left>1?'s':'')}. A quick follow-up usually gets an answer.</div>`:w>=5?`<div class="banner amber">No answer for ${w} days. Time to follow up.</div>`:''}
   if(q.st==='accepted'){tl.push(['on','Accepted',q.answered]);ban=`<div class="banner green">✓ Accepted on ${fmtD(q.answered)}. Make the booking so the Booking Team can start on the crew.</div>`}
-  if(q.st==='booked'){tl.push(['on','Accepted',q.answered],['on','Booked as '+q.hon,q.answered]);ban=`<div class="banner green">Booked as <b>${q.hon}</b>.</div>`}
+  if(q.st==='booked'){tl.push(['on','Accepted',q.answered],['on','Sent to booking as '+q.hon,q.answered],...q.vars.map((v,n)=>['amb','Variation '+(n+1)+' added · '+v.d+' · '+money(v.a),v.date]));ban=`<div class="banner green">Sent to booking as <b>${q.hon}</b>.</div>`+varsBox(q)}
   if(q.st==='declined'){tl.push(['red','Declined: '+q.why,q.answered]);ban=`<div class="banner red">Declined · ${q.why}</div>`}
   if(q.st==='expired'){tl.push(['red','Expired with no answer',q.valid]);ban=`<div class="banner">Expired on ${fmtD(q.valid)}. Send again makes a copy with new dates.</div>`}
   $('drB').innerHTML=ban+`<div class="sec-t">History</div><div class="qtl">${tl.filter(Boolean).map(x=>`<div><i class="${x[0]}"></i><span>${x[1]} ${x[2]?'<small>· '+fmtD(x[2])+'</small>':''}</span></div>`).join('')}</div><div class="sec-t">The quote</div>${quoteDoc(q)}`;
   let f='';
   if(q.st==='sent')f=`<button class="btn ghost" onclick="markLost()" style="margin-right:auto">✕ Declined</button><button class="btn" onclick="follow(Q.find(x=>x.no===cur.no))">✉ Follow up</button><button class="btn primary" onclick="markWon()">✓ Client accepted</button>`;
   else if(q.st==='accepted')f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-right:auto">⧉ Duplicate</button><button class="btn primary" onclick="makeBooking(Q.find(x=>x.no===cur.no))">Make booking →</button>`;
+  else if(q.st==='booked')f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-right:auto">⧉ Duplicate</button><button class="btn primary" onclick="openVar(Q.find(x=>x.no===cur.no))">＋ Variation</button>`;
   else f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-left:auto">${q.st==='expired'?'Send again':'⧉ Duplicate'}</button>`;
   $('drF').innerHTML=f;openDr();$('drB').scrollTop=0}
 function follow(q){cur=JSON.parse(JSON.stringify(q));const w=waitDays(q),first=(q.contact||'').split(' ')[0];
@@ -371,6 +420,7 @@ function markLost(){const q=Q.find(x=>x.no===cur.no);
 function makeBooking(q){const v={client:HQ.fill(q.client),ref:HQ.fill(q.job),d1:q.d1,crew1:'',po:''};
   sessionStorage.setItem('hq-quote',JSON.stringify({no:q.no,v,state:q.state,venue:q.venue,address:q.address||'',pay:'Quote'}));location.href='jobs.html#quote='+q.no}
 
+if(VAR){document.title='Hands On HQ — Variations';document.querySelector('.page-head h1').textContent='Variations';document.querySelector('.page-head p').textContent='Quotes sent to booking that have variations: extra work, delays or changes added on top of the quoted price.';document.querySelector('.page-head .actions').hidden=true;$('qS').placeholder='Search quote #, client, job or variation…'}
 clientSel();render();
 </script>
 </body></html>

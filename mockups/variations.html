@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Variations</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=8">
+<style>
+[hidden]{display:none !important}
+.kf{display:flex;gap:6px;flex-wrap:wrap}
+.kf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.kf button em{font-style:normal;font-weight:500;color:var(--ink-3);margin-left:4px}
+.kf button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.kf button.on em{color:#cfd3dc}
+.qbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.qbar .srch{padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px;min-width:230px}
+.csel{padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:var(--ink);min-width:190px;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.kpi small{display:block;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.kpi b{display:block;font-size:22px;font-weight:750;margin-top:2px}
+.kpi span{font-size:11.5px;color:var(--ink-3)}
+.kpi.warn b{color:var(--amber)}
+.qrow{display:grid;grid-template-columns:86px minmax(0,1.5fr) 150px 110px 150px 170px;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.qrow:hover{background:#fafbfd}
+.qrow.head{cursor:default;background:#fafbfc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:9px 18px}
+.qrow.head:hover{background:#fafbfc}
+.qn{font-weight:700;font-size:13px}
+.qj .cl{font-size:11.5px;color:var(--ink-3)}
+.qj b{display:block;font-size:13.5px;line-height:1.3}
+.qj small{font-size:11.5px;color:var(--ink-3)}
+.amt{font-weight:700;font-size:14px;text-align:right}
+.amt small{display:block;font-weight:500;font-size:11px;color:var(--ink-3)}
+.when{font-size:12px;color:var(--ink-2);line-height:1.35}
+.when.warn{color:var(--amber);font-weight:600}
+.qact{display:flex;gap:6px;justify-content:flex-end}
+.qact .btn{padding:6px 10px;font-size:12px}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:780px;max-width:100vw;background:#fff;box-shadow:-12px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .25s ease;z-index:31;display:flex;flex-direction:column}
+body.dr-open .scrim{opacity:1;pointer-events:auto}
+body.dr-open .drawer{transform:none}
+.dr-h{display:flex;align-items:flex-start;gap:12px;padding:20px 24px 16px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:19px}
+.dr-h .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px;color:var(--ink-2);flex:none}
+.dr-b{flex:1;overflow:auto;padding:18px 24px 24px}
+.dr-f{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--line);background:#fafbfc}
+.sec{margin-bottom:22px}
+.sec-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec-t .n{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:inline-grid;place-items:center;font-size:11px;letter-spacing:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.statesel button{font-size:12.5px}
+.lines{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ln{display:grid;grid-template-columns:minmax(0,1.6fr) 120px 64px 64px 82px 92px 28px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+.ln.h{background:#fafbfc;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:7px 10px}
+.ln.it{grid-template-columns:28px minmax(0,1fr) 130px 28px}
+.ln.it .no{font-size:12px;color:var(--ink-3);text-align:center;font-weight:600}
+.ln.it textarea{padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:13px;width:100%;resize:vertical;min-height:36px;line-height:1.4}
+.ln.it .val{position:relative}.ln.it .val:before{content:'$';position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--ink-3);font-size:12.5px}.ln.it .val input{padding-left:20px}
+.ln select,.ln input{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12.5px;width:100%;background:#fff}
+.ln input.r{text-align:right}
+.ln .tot{text-align:right;font-weight:700;font-size:13px}
+.ln .del{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:14px}
+.ln .minh{grid-column:1/-1;font-size:11px;color:var(--amber);margin-top:-2px}
+.ln.edited input[data-k="rate"]{background:#fff7d6;border-color:#e0b43a}
+.add-row{display:flex;gap:8px;padding:8px 10px;background:#fcfcfd}
+.add-row .btn{padding:5px 10px;font-size:12px}
+.totals{margin-left:auto;width:290px;margin-top:12px;font-size:13px}
+.totals div{display:flex;justify-content:space-between;padding:4px 0}
+.totals .big{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-size:16px;font-weight:750}
+.rsrc{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+textarea.input{resize:vertical;line-height:1.45}
+/* preview */
+.pv{border:1px solid var(--line);border-radius:4px;padding:26px 28px;background:#fff;font-size:10.5px;color:#1f2937;line-height:1.4}
+.pv-h{display:flex;justify-content:space-between;align-items:center;border:1px solid #d1d5db;padding:16px 14px;margin-bottom:14px}
+.pv-h .co{font-weight:800;font-size:14px;letter-spacing:.02em;color:#0f1b3d;padding-bottom:4px;border-bottom:2.5px solid var(--brand,#e8a33d);line-height:1}
+.pv-h .qno{text-align:right;font-size:9px;color:#6b7280}
+.pv-h .qno b{display:block;font-size:26px;font-weight:500;color:#1e3a8a;letter-spacing:.02em;line-height:1.1}
+.pv table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.pv td,.pv th{border:1px solid #d1d5db;padding:5px 7px;vertical-align:top}
+.pv .info td:first-child{width:30%;font-weight:700;font-size:9.5px;text-transform:uppercase}
+.pv .items th{background:#d1d5db;color:#1f2937;font-weight:700;letter-spacing:.03em;font-size:9.5px;text-transform:uppercase;text-align:center}
+.pv .items td.cur{width:18px;border-right:0;padding-right:0}
+.pv .items td.amt2{width:80px;border-left:0;text-align:right}
+.pv .items tr.sub td{background:#e5e7eb;font-weight:700;text-transform:uppercase;font-size:9.5px}
+.pv .items tr.gst td{font-weight:700;font-size:9.5px}
+.pv .items tr.tot td{background:#0f1b3d;color:#fff;font-weight:700;text-transform:uppercase;font-size:9.5px;border-color:#0f1b3d}
+.pv .terms{border:1px solid #d1d5db;padding:9px 10px;white-space:pre-line;font-size:9px;line-height:1.45;margin-bottom:14px}
+.pv .sign td{height:22px}
+.pv .sign td:first-child{width:30%;font-weight:700;font-size:9.5px}
+.mail{border:1px solid var(--line);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.mail .mh{display:grid;grid-template-columns:62px 1fr;gap:6px 10px;padding:10px 14px;border-bottom:1px solid var(--line-2);font-size:12.5px;align-items:center}
+.mail .mh span{color:var(--ink-3);font-size:12px}
+.mail .mh input{border:0;font:inherit;font-size:12.5px;padding:2px 0;outline:none}
+.mail textarea{border:0;width:100%;padding:12px 14px;font:inherit;font-size:13px;line-height:1.5;min-height:120px;resize:vertical;outline:none}
+.mail .att{padding:8px 14px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-2);background:#fafbfc}
+.qtl{display:flex;flex-direction:column;gap:0;margin:4px 0 18px;font-size:12.5px}
+.qtl div{display:flex;gap:10px;padding:6px 0;position:relative}
+.qtl i{width:10px;height:10px;border-radius:50%;background:var(--line);margin-top:4px;flex:none}
+.qtl i.on{background:var(--green)} .qtl i.amb{background:var(--amber)} .qtl i.red{background:var(--red)}
+.qtl small{color:var(--ink-3)}
+.banner{border-radius:10px;padding:10px 14px;font-size:12.5px;margin-bottom:16px;background:var(--blue-bg);color:#1e3a8a}
+.banner.green{background:var(--green-bg);color:#14532d} .banner.amber{background:var(--amber-bg);color:#7a4a06} .banner.red{background:var(--red-bg);color:#7f1d1d}
+.pdfm{position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 20px}
+.pdfm .sheet{width:700px;max-width:100%;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pdfm .sh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pdfm .sh b{margin-right:auto;font-size:14px}
+.pdfm .pv{border:0;box-shadow:none;padding:32px 36px;min-height:600px}
+.vmw{position:fixed;inset:0;background:rgba(17,24,39,.5);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:90px 20px}
+.vmc{background:#fff;border-radius:14px;width:520px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.vmh{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)} .vmh small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a16c1d} .vmh b{font-size:15px}
+.vmh .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
+.vmb{padding:16px 20px} .vmb textarea{width:100%;resize:vertical} .vmv{position:relative;width:200px} .vmv span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)} .vmv input{padding-left:22px;text-align:right;width:100%}
+.vme{color:var(--red);font-size:12.5px;margin-top:8px;min-height:16px}
+.vmf{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:#fafbfc}
+.vbox{border:1px solid #f0dcb4;border-radius:10px;overflow:hidden;margin-bottom:18px;background:#fffaf1}
+.vl{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #f3e6cc;font-size:13px} .vl:last-child{border-bottom:0}
+.vl .vn{width:22px;height:22px;border-radius:50%;background:#fdf0dc;color:#a16c1d;display:grid;place-items:center;font-size:11px;font-weight:700} .vl small{display:block;font-size:11px;color:var(--ink-3)}
+.vl.vt{background:#fff;font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40}
+</style></head>
+<body data-page="variations">
+<main class="page" style="max-width:none">
+  <div class="page-head" style="align-items:center">
+    <div><h1>Quotes</h1><p>Build a quote item by item, send it to the client, follow it up, and turn it into a booking when they say yes.</p></div>
+    <div class="actions" style="align-items:center;gap:12px">
+      <div class="statesel" id="whoF"><button class="on">My quotes</button><button>All AMs</button></div>
+      <button class="btn primary" style="padding:10px 16px" onclick="newQuote()">＋ New quote</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="qbar">
+    <input class="srch" id="qS" placeholder="Search quote #, client or job…">
+    <select class="csel" id="cF" aria-label="Filter by client"></select>
+    <div class="kf" id="kf"></div>
+  </div>
+
+  <div class="card" style="overflow:hidden" id="list"></div>
+</main>
+
+
+<div class="scrim" onclick="closeDr()"></div>
+<aside class="drawer" aria-label="Quote"><div class="dr-h" id="drH"></div><div class="dr-b" id="drB"></div><div class="dr-f" id="drF"></div></aside>
+
+<div class="vmw" id="vM" hidden><div class="vmc" role="dialog" aria-label="Add variation">
+  <div class="vmh"><div><small id="vmN">Variation</small><b id="vmT"></b></div><button class="x" onclick="closeVar()">✕</button></div>
+  <div class="vmb">
+    <label class="label req">Description of the variation</label>
+    <textarea class="input" id="vmD" rows="4" placeholder="What changed and why — e.g. extra day because the delivery arrived late"></textarea>
+    <label class="label req" style="margin-top:12px">Value (ex GST)</label>
+    <div class="vmv"><span>$</span><input class="input" id="vmA" type="number" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="vme" id="vmE"></div>
+  </div>
+  <div class="vmf"><button class="btn ghost" onclick="closeVar()">Cancel</button><button class="btn primary" onclick="saveVar()">＋ Add variation</button></div>
+</div></div>
+
+<script src="assets/shell.js?v=46"></script>
+<script type="text/hq">
+const TODAY=new Date('2026-12-15T09:45');
+const RATES={ /* role: [weekday, saturday, sunday, night, min hours] */
+  'Labourer':[58,72,92,68,4],'Installer':[65,81,104,75,4],'Custom Builder':[69,86,110,80,4],'Team Leader':[74,92,118,85,4],
+  'Forklift Driver':[72,90,115,83,4],'Supervisor':[80,100,128,92,4],'Project Manager':[84,105,134,96,5]};
+const DAYT=['Weekday','Saturday','Sunday','Night'];
+const ST={draft:['Draft','grey'],sent:['Sent','blue'],accepted:['Accepted','green'],booked:['Sent to booking','green'],declined:['Declined','red'],expired:['Expired','grey']};
+const TERMS=`1. Pricing is based on the scope, drawings, delivery schedules, working hours and information provided at the time of quoting. Any changes may affect labour allocation and pricing.
+
+2. Variations and additional charges may apply due to:
+• Delayed or incomplete deliveries
+• Missing parts or materials
+• Site access delays or restricted access
+• Waiting time for trucks, deliveries or other trades
+• Site not ready on arrival
+• Additional handling, palletising or reworks
+• Client requested scope or schedule changes
+• Additional waste removal or cleaning requirements
+• Additional deliveries or split deliveries
+
+3. Any changes to confirmed project dates may result in additional charges for flights, accommodation, equipment hire, subcontractors or supplier bookings already confirmed. Differences between estimated and actual supplier costs may be adjusted accordingly.
+
+4. Forklift, pallet jack, scissor lift and equipment hire durations are estimated based on the provided program. Additional hire time caused by project delays or scope changes will be charged accordingly.
+
+5. The client to provide safe and clear site access, loading dock access, inductions, permits, skip bins, delivery schedules and site information prior to commencement of works. Delays caused by missing information or restricted access may incur additional charges.
+
+6. Hands On is not responsible for delays caused by other trades, transport providers, builders, centre management or incomplete site readiness.
+
+7. Waste removal is limited to materials directly related to Hands On scope unless otherwise agreed in writing.
+
+8. Additional works requested onsite outside the approved scope may be treated as variations and charged accordingly.
+
+9. Rates quoted are based on current Award conditions and may vary in line with Fair Work increases or legislative changes.
+
+10. Penalty rates apply for weekends, public holidays, overtime and after hours works.
+
+11. Rates are based on the applicable Award and include labour, superannuation, WorkCover, Payroll Tax and Public Liability insurance.
+
+12. Quotations are valid for 30 days from issue date unless otherwise stated.
+
+13. Payment terms: 7 days from invoice date unless otherwise agreed in writing.
+
+14. Cancellations or reductions within 48 hours of the scheduled start time incur a minimum 4 hour charge per booked crew member.`;
+let Q=[
+ {no:'Q-1048',st:'draft',client:'{{client_summit}}',contact:'Events team',email:'events@example.com',job:'Christmas Expo – bump in',venue:'Sydney Showground',state:'NSW',d1:'2027-01-12',d2:'2027-01-13',s:'07:00',e:'15:00',created:'2026-12-15',
+  lines:[['Team Leader','Weekday',2,8],['Custom Builder','Weekday',8,8],['Labourer','Weekday',6,8]],fixed:[],valid:'2026-12-29'},
+ {no:'Q-1047',st:'sent',client:'{{client_expoworks}}',contact:'Events team',email:'events@example.com',job:'Toy Fair 2027 – bump in',venue:'Melbourne Showgrounds',state:'VIC',d1:'2027-02-25',d2:'2027-02-26',s:'06:00',e:'16:00',created:'2026-12-14',sent:'2026-12-15',
+  lines:[['Project Manager','Weekday',1,10],['Custom Builder','Weekday',24,10]],fixed:[['Site induction (per person)',360]],valid:'2026-12-29'},
+ {no:'Q-1046',st:'sent',client:'{{client_pxg}}',contact:'Ops team',email:'ops@example.com',job:'End of year gala – set up & pack down',venue:'Carriageworks',state:'NSW',d1:'2026-12-19',d2:'2026-12-20',s:'18:00',e:'02:00',created:'2026-12-09',sent:'2026-12-10',viewed:'2026-12-11',
+  lines:[['Team Leader','Saturday',1,8],['Labourer','Saturday',10,8],['Labourer','Night',6,4]],fixed:[],valid:'2026-12-24'},
+ {no:'Q-1045',st:'sent',client:'{{client_ridgeway}}',contact:'Site lead',email:'site@example.com',job:'Store refit – Chermside',venue:'Westfield Chermside',state:'QLD',d1:'2027-01-05',d2:'2027-01-09',s:'07:00',e:'15:00',created:'2026-12-02',sent:'2026-12-02',viewed:'2026-12-03',
+  lines:[['Custom Builder','Weekday',4,8],['Labourer','Weekday',2,8]],fixed:[['Parking (5 days)',150]],valid:'2026-12-16'},
+ {no:'Q-1044',st:'accepted',client:'{{client_brightside}}',contact:'Jason Lee',email:'jason@example.com',job:'J31201 – {{brand_aurora}} stand build',venue:'ICC Sydney',state:'NSW',d1:'2027-01-20',d2:'2027-01-20',s:'21:00',e:'05:00',created:'2026-12-08',sent:'2026-12-08',viewed:'2026-12-08',answered:'2026-12-12',
+  lines:[['Project Manager','Night',1,8],['Custom Builder','Night',3,8]],fixed:[],valid:'2026-12-22'},
+ {no:'Q-1043',st:'booked',client:'{{client_brightside}}',contact:'Jason Lee',email:'jason@example.com',job:'J31185 – {{brand_aurora}} 8x3 stage 2',venue:'ICC Sydney',state:'NSW',d1:'2026-12-17',d2:'2026-12-17',s:'21:00',e:'05:00',created:'2026-11-28',sent:'2026-11-28',viewed:'2026-11-29',answered:'2026-12-01',hon:'HON-24790',
+  lines:[['Project Manager','Night',1,8],['Custom Builder','Night',2,8]],fixed:[],valid:'2026-12-12',
+  vars:[{d:'Waiting time – stage delivery 2 hours late (3 crew)',a:756,date:'2026-12-17'}]},
+ {no:'Q-1040',st:'booked',client:'{{client_ridgeway}}',contact:'Site lead',email:'site@example.com',job:'Store refit – Macquarie Park',venue:'Macquarie Centre',state:'NSW',d1:'2026-12-14',d2:'2026-12-16',s:'07:00',e:'15:00',created:'2026-11-24',sent:'2026-11-24',viewed:'2026-11-25',answered:'2026-11-27',hon:'HO-SHF-NSW-1188',
+  lines:[['Custom Builder','Weekday',4,8],['Labourer','Weekday',3,8]],fixed:[['Parking (3 days)',90]],valid:'2026-12-08',
+  vars:[{d:'Extra day – shelving arrived late, crew back on Thursday',a:2140,date:'2026-12-15'},{d:'Removal of old fixtures (not in the scope)',a:680,date:'2026-12-16'}]},
+ {no:'Q-1039',st:'booked',client:'{{client_northwind}}',contact:'Events team',email:'events@example.com',job:'Expo stand – Hall 4 build & pack down',venue:'Melbourne Convention Centre',state:'VIC',d1:'2026-12-21',d2:'2026-12-22',s:'06:00',e:'14:00',created:'2026-11-26',sent:'2026-11-26',viewed:'2026-11-26',answered:'2026-11-30',hon:'HO-EXP-VIC-1192',
+  lines:[['Team Leader','Weekday',1,8],['Installer','Weekday',5,8]],fixed:[],valid:'2026-12-10'},
+ {no:'Q-1042',st:'declined',client:'{{client_crowdline}}',contact:'Warehouse manager',email:'wh@example.com',job:'Warehouse – stocktake labour',venue:'',address:'Alexandria NSW 2015',state:'NSW',d1:'2026-12-27',d2:'2026-12-28',s:'07:00',e:'15:00',created:'2026-11-30',sent:'2026-11-30',answered:'2026-12-04',why:'Price: went with their own casuals',
+  lines:[['Labourer','Sunday',6,8]],fixed:[],valid:'2026-12-14'},
+ {no:'Q-1041',st:'expired',client:'{{client_inkwell}}',contact:'Project team',email:'pm@example.com',job:'Fit-out – Parramatta',venue:'Westfield Parramatta',state:'NSW',d1:'2026-12-10',d2:'2026-12-11',s:'22:00',e:'06:00',created:'2026-11-20',sent:'2026-11-20',viewed:'2026-11-21',
+  lines:[['Custom Builder','Night',4,8]],fixed:[],valid:'2026-12-04'}
+];
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>'$'+Math.round(n).toLocaleString('en-AU');
+const dt=s=>new Date(s+'T00:00');
+const fmtD=s=>s?dt(s).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):'';
+const days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const todayS='2026-12-15';
+const rateOf=(role,dayt)=>RATES[role]?RATES[role][DAYT.indexOf(dayt)]:0;
+const minOf=role=>RATES[role]?RATES[role][4]:0;
+function lineTot(l){const rate=l[4]!=null?l[4]:rateOf(l[0],l[1]);return l[2]*Math.max(l[3],minOf(l[0]))*rate}
+Q.forEach(q=>{if(q.items)return;q.items=q.lines.map(l=>[l[2]+'× '+l[0]+' · '+l[1]+' rate · '+Math.max(l[3],minOf(l[0]))+' hours each',lineTot(l)]).concat(q.fixed);delete q.lines;delete q.fixed});
+function totals(q){const sub=q.items.reduce((a,x)=>a+(+x[1]||0),0);return{sub,gst:sub*.1,tot:sub*1.1}}
+/* variations (kept in localStorage so the Variations page sees them) */
+const VKEY='hq-quote-vars';
+(()=>{let st={};try{st=JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){}Q.forEach(q=>{q.vars=(q.vars||[]).concat(st[q.no]||[])})})();
+function saveVars(){const st={};Q.forEach(q=>{const extra=q.vars.filter(v=>v.mine);if(extra.length)st[q.no]=extra});localStorage.setItem(VKEY,JSON.stringify(st))}
+const vsum=q=>q.vars.reduce((t,v)=>t+(+v.a||0),0);
+function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>Added ${fmtD(v.date)}</small></span><b>${money(+v.a)}</b></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
+let vQ=null;
+function openVar(q){vQ=q;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value='';$('vmA').value='';$('vmE').textContent='';$('vmN').textContent='Variation '+(q.vars.length+1);$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
+function closeVar(){$('vM').hidden=true}
+function saveVar(){const d=$('vmD').value.trim(),a=Math.round((parseFloat($('vmA').value)||0)*100)/100;
+  if(!d||!a){$('vmE').textContent='Add a description and a value.';return}
+  vQ.vars.push({d,a,date:todayS,mine:1});saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast('＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
+const nItems=q=>{const n=q.items.filter(x=>x[0]||x[1]).length;return n+' item'+(n===1?'':'s')};
+function dateRange(q){return fmtD(q.d1)}
+function waitDays(q){return q.sent?days(q.sent,todayS):0}
+
+/* ---------- list ---------- */
+const VAR=document.body.dataset.page==='variations';
+let fSt=VAR?'all':'open',fCl='',fQ='';
+const FILTERS=[['open','Open',q=>q.st==='draft'||q.st==='sent'],['draft','Drafts',q=>q.st==='draft'],['sent','Waiting for client',q=>q.st==='sent'],['won','Accepted',q=>q.st==='accepted'||q.st==='booked'],['lost','Declined / expired',q=>q.st==='declined'||q.st==='expired'],['all','All',()=>true]];
+function kpisV(){const W=Q.filter(q=>q.vars.length),all=W.flatMap(q=>q.vars),wk=all.filter(v=>v.date>='2026-12-14');
+  $('kpis').innerHTML=`<div class="kpi"><small>Quotes with variations</small><b>${W.length}</b><span>sent to booking</span></div>
+  <div class="kpi"><small>Variations</small><b>${all.length}</b><span>${wk.length} added this week</span></div>
+  <div class="kpi"><small>Variations value</small><b>${money0(all.reduce((t,v)=>t+(+v.a||0),0))}</b><span>ex GST · on top of the quotes</span></div>
+  <div class="kpi"><small>Quoted value</small><b>${money0(W.reduce((t,q)=>t+totals(q).sub,0))}</b><span>ex GST · the original quotes</span></div>`}
+function kpis(){if(VAR)return kpisV();const sent=Q.filter(q=>q.st==='sent'),won=Q.filter(q=>q.st==='accepted'||q.st==='booked'),lost=Q.filter(q=>q.st==='declined'||q.st==='expired');
+  const exp=sent.filter(q=>days(todayS,q.valid)<=3);const sum=a=>a.reduce((s,q)=>s+totals(q).sub,0);
+  $('kpis').innerHTML=`<div class="kpi"><small>Waiting for the client</small><b>${money0(sum(sent))}</b><span>${sent.length} quote${sent.length===1?'':'s'} sent · ex GST</span></div>
+  <div class="kpi"><small>Accepted this month</small><b>${money0(sum(won))}</b><span>${won.length} quotes · ${won.filter(q=>q.st==='accepted').length} not booked yet</span></div>
+  <div class="kpi"><small>Win rate · last 30 days</small><b>${Math.round(100*won.length/Math.max(1,won.length+lost.length))}%</b><span>${won.length} won · ${lost.length} lost</span></div>
+  <div class="kpi ${exp.length?'warn':''}"><small>Expiring in 3 days</small><b>${exp.length}</b><span>${exp.length?exp.map(q=>q.no).join(', ')+' · follow up':'Nothing expiring'}</span></div>`}
+function clientSel(){const cs=[...new Set(Q.map(q=>HQ.fill(q.client)))].sort();$('cF').innerHTML='<option value="">All clients</option>'+cs.map(c=>`<option ${c===fCl?'selected':''}>${c}</option>`).join('')}
+function render(){kpis();
+  const base=Q.filter(q=>(!VAR||q.vars.length)&&(!fCl||HQ.fill(q.client)===fCl)&&(!fQ||(q.no+' '+HQ.fill(q.client)+' '+HQ.fill(q.job)+' '+(q.venue||'')).toLowerCase().includes(fQ)));
+  $('kf').innerHTML=(VAR?[['all','All',()=>true],['wk','Added this week',q=>q.vars.some(v=>v.date>='2026-12-14')]]:FILTERS).map(f=>`<button data-f="${f[0]}" class="${f[0]===fSt?'on':''}">${f[1]}<em>${base.filter(f[2]).length}</em></button>`).join('');
+  const L=base.filter((VAR?[['all','',()=>true],['wk','',q=>q.vars.some(v=>v.date>='2026-12-14')]]:FILTERS).find(f=>f[0]===fSt)[2]).sort((a,b)=>b.no.localeCompare(a.no));
+  $('list').innerHTML=`<div class="qrow head"><div>Quote</div><div>Client &amp; job</div><div>Status</div><div style="text-align:right">Total</div><div>Job date</div><div></div></div>`+
+   (L.map(q=>{const t=totals(q),s=ST[q.st];let when='',warn=false,act='';
+     if(q.st==='draft'){when='Created '+fmtD(q.created);act=`<button class="btn sm" data-a="edit">Edit</button><button class="btn primary sm" data-a="send">Preview &amp; send</button>`}
+     else if(q.st==='sent'){const w=waitDays(q),left=days(todayS,q.valid);warn=w>=5||left<=3;when=(w?'Sent '+w+' day'+(w>1?'s':'')+' ago':'Sent today')+(q.viewed?' · opened':'')+'<br>'+(left<0?'Expired':left===0?'Expires today':left===1?'Expires tomorrow':'Valid '+left+' more days');act=`<button class="btn sm" data-a="follow">✉ Follow up</button>`}
+     else if(q.st==='accepted'){when='Accepted '+fmtD(q.answered);act=`<button class="btn primary sm" data-a="book">Make booking →</button>`}
+     else if(q.st==='booked'){when='Sent to booking as '+q.hon+(q.vars.length?`<br><b style="color:#a16c1d">＋ ${q.vars.length} variation${q.vars.length===1?'':'s'} · ${money0(vsum(q))}</b>`:'');act=`<button class="btn primary sm" data-a="var">＋ Variation</button>`}
+     else if(q.st==='declined'){when='Declined '+fmtD(q.answered)+'<br>'+q.why}
+     else {when='Expired '+fmtD(q.valid)+' · no answer';act=`<button class="btn sm" data-a="dup">Send again</button>`}
+     return `<div class="qrow" data-no="${q.no}"><div class="qn">${q.no}</div>
+       <div class="qj"><span class="cl">${HQ.fill(q.client)} <span class="state ${q.state.toLowerCase()}">${q.state}</span></span><b>${HQ.fill(q.job)}</b><small>${q.venue||q.address||''} · ${nItems(q)}</small></div>
+       <div><span class="pill ${s[1]}">${s[0]}</span><div class="when ${warn?'warn':''}" style="margin-top:4px">${when}</div></div>
+       <div class="amt">${VAR?`${money0(vsum(q))}<small>${q.vars.length} variation${q.vars.length===1?'':'s'} · quote ${money0(t.sub)}</small>`:`${money0(t.sub)}<small>ex GST</small>`}</div>
+       <div class="when">${dateRange(q)}</div>
+       <div class="qact">${act}</div></div>`}).join('')||`<div class="empty">${VAR?'No variations yet.':'No quotes here.'}</div>`)}
+$('kf').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fSt=b.dataset.f;render()}});
+$('cF').addEventListener('change',e=>{fCl=e.target.value;render()});
+$('qS').addEventListener('input',e=>{fQ=e.target.value.trim().toLowerCase();render()});
+$('list').addEventListener('click',e=>{const r=e.target.closest('.qrow[data-no]');if(!r)return;const q=Q.find(x=>x.no===r.dataset.no);const a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='edit')return builder(q);if(a==='send')return preview(q);if(a==='follow')return follow(q);if(a==='book')return makeBooking(q);if(a==='dup')return dupQuote(q);if(a==='var')return openVar(q);
+  q.st==='draft'?builder(q):view(q)});
+$('whoF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b))});
+
+/* ---------- drawer ---------- */
+function openDr(){document.body.classList.add('dr-open')}
+function closeDr(){document.body.classList.remove('dr-open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('vM').hidden)return closeVar();closeDr()}});
+$('vM').addEventListener('click',e=>{if(e.target.id==='vM')closeVar()});
+function toast(s){const e=document.createElement('div');e.className='toast';e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+function head(sub,title,extra=''){$('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px;margin-bottom:3px">${sub}</div><h2>${title}</h2>${extra}</div><button class="x" onclick="closeDr()">✕</button>`}
+function nextNo(){return 'Q-'+(Math.max(...Q.map(q=>+q.no.slice(2)))+1)}
+function addDays(s,n){const d=dt(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function dayTypeFor(d,s){const h=+(s||'07:00').slice(0,2);if(h>=22||h<5)return 'Night';const w=d?dt(d).getDay():1;return w===6?'Saturday':w===0?'Sunday':'Weekday'}
+
+let cur=null;
+function newQuote(){builder({no:nextNo(),st:'draft',isNew:true,client:'',contact:'',email:'',job:'',venue:'',state:'NSW',d1:'',created:todayS,items:[['',0]],valid:addDays(todayS,30),terms:TERMS})}
+function dupQuote(q){const c=JSON.parse(JSON.stringify(q));Object.assign(c,{no:nextNo(),st:'draft',isNew:true,created:todayS,valid:addDays(todayS,30)});['sent','viewed','answered','why','hon'].forEach(k=>delete c[k]);builder(c);toast('Copied '+q.no+': check the dates, then send')}
+function builder(q){cur=JSON.parse(JSON.stringify(q));cur.terms=cur.terms||TERMS;
+  head('Quote '+cur.no+(cur.isNew?' · new':' · draft'),cur.isNew?'New quote':'Edit quote');
+  const locs=['ICC Sydney','Sydney Showground','Carriageworks','Melbourne Park','Melbourne Showgrounds','State Library Victoria','Westfield Parramatta','Westfield Chatswood','Westfield Chermside','Perth Convention & Exhibition Centre'];
+  $('drB').innerHTML=`
+  <div class="sec"><div class="sec-t"><span class="n">1</span>Client &amp; job</div>
+    <div class="g2">
+      <div class="full"><span class="label">Client</span><input class="input" data-q="client" list="hqClients" value="${esc(HQ.fill(cur.client))}" placeholder="Start typing a client…"><datalist id="hqClients" data-hq="clients"></datalist></div>
+      <div><span class="label">Send to</span><input class="input" data-q="contact" value="${esc(cur.contact)}" placeholder="Contact name"></div>
+      <div><span class="label">Email</span><input class="input" data-q="email" value="${esc(cur.email)}" placeholder="name@client.com"></div>
+      <div class="full"><span class="label">Job Name</span><input class="input" data-q="job" value="${esc(HQ.fill(cur.job))}" placeholder="e.g. Toy Fair 2027 – bump in"></div>
+      <div><span class="label">Location</span><input class="input" data-q="venue" list="qLocs" value="${esc(cur.venue||cur.address||'')}" placeholder="Venue or address"><datalist id="qLocs">${locs.map(l=>`<option>${l}</option>`).join('')}</datalist></div>
+      <div><span class="label">State</span><div class="statesel" id="qState">${['NSW','VIC','QLD','Other'].map(s=>`<button type="button" class="${s===cur.state?'on':''}">${s}</button>`).join('')}</div></div>
+    </div>
+    <div class="g2" style="margin-top:12px">
+      <div><span class="label">Job date</span><input class="input" type="date" data-q="d1" value="${cur.d1}"></div>
+    </div>
+  </div>
+  <div class="sec"><div class="sec-t"><span class="n">2</span>Items</div>
+    <div class="lines" id="lines"></div>
+    <div class="rsrc">Each item is a line on the quote: what it is, and its value ex GST.</div>
+    <div class="totals" id="tots"></div>
+  </div>
+  <div class="sec" style="margin-bottom:0"><div class="sec-t"><span class="n">3</span>Valid until &amp; terms</div>
+    <div class="g2"><div><span class="label">Valid until</span><input class="input" type="date" data-q="valid" value="${cur.valid}"></div><div></div>
+    <div class="full"><span class="label">Terms shown on the quote <span class="faint" style="font-weight:500">· Standard Hands On terms</span></span><textarea class="input" rows="8" data-q="terms">${esc(cur.terms)}</textarea></div></div>
+  </div>`;
+  if(window.HQ&&HQ.boot)document.querySelectorAll('#drB datalist[data-hq="clients"]').forEach(dl=>{dl.innerHTML=(HQ.clients||[]).map(c=>`<option value="${esc(c)}">`).join('')});
+  $('drF').innerHTML=`<span class="faint" style="font-size:11.5px;margin-right:auto" id="bFoot"></span><button class="btn" onclick="showPdf()">📄 View PDF</button><button class="btn" onclick="saveDraft()">Save draft</button><button class="btn primary" onclick="toPreview()">Preview &amp; send →</button>`;
+  drawLines();openDr();$('drB').scrollTop=0}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function drawTotals(){const t=totals(cur);$('tots').innerHTML=`<div><span>Subtotal (ex GST)</span><b>${money(t.sub)}</b></div><div><span>GST 10%</span><span>${money(t.gst)}</span></div><div class="big"><span>Total</span><span>${money(t.tot)}</span></div>`;
+  if($('bFoot'))$('bFoot').textContent=nItems(cur)}
+function drawLines(){
+  $('lines').innerHTML=`<div class="ln it h"><div>#</div><div>Description</div><div style="text-align:right">Value (ex GST)</div><div></div></div>`+
+  cur.items.map((x,i)=>`<div class="ln it" data-i="${i}"><div class="no">${i+1}</div><textarea rows="1" data-k="desc" placeholder="Item description">${esc(x[0])}</textarea>
+    <div class="val"><input class="r" type="number" min="0" step="0.01" data-k="val" value="${x[1]||''}" placeholder="0.00"></div><button class="del" data-del="${i}" title="Remove">✕</button></div>`).join('')+
+  `<div class="add-row"><button class="btn sm" type="button" onclick="addItem()">＋ Add item</button></div>`;
+  drawTotals()}
+function addItem(){cur.items.push(['',0]);drawLines();const a=$('lines').querySelectorAll('textarea');a[a.length-1].focus()}
+document.addEventListener('input',e=>{if(!cur||!e.target.closest('#drB'))return;const t=e.target;
+  if(t.dataset.q){cur[t.dataset.q]=t.value;
+    return}
+  const row=t.closest('.ln[data-i]');if(!row)return;const x=cur.items[+row.dataset.i];
+  if(t.dataset.k==='desc')x[0]=t.value;else{x[1]=+t.value||0;drawTotals()}});
+document.addEventListener('change',e=>{if(cur&&e.target.closest('#drB select'))e.target.dispatchEvent(new Event('input',{bubbles:true}))},true);
+document.addEventListener('click',e=>{if(!cur)return;const d=e.target.closest('[data-del]');
+  if(d){cur.items.splice(+d.dataset.del,1);if(!cur.items.length)cur.items.push(['',0]);drawLines()}
+  const sb=e.target.closest('#qState button');if(sb){cur.state=sb.textContent;[...sb.parentNode.children].forEach(x=>x.classList.toggle('on',x===sb))}});
+function store(){const i=Q.findIndex(x=>x.no===cur.no);const c=JSON.parse(JSON.stringify(cur));delete c.isNew;if(i<0)Q.push(c);else Q[i]=c;clientSel();return c}
+function check(){const miss=[];if(!cur.client)miss.push('client');if(!cur.email)miss.push('email');if(!cur.job)miss.push('job');if(!cur.d1)miss.push('date');if(!cur.items.some(x=>x[0]&&x[1]))miss.push('at least one item with a description and value');return miss}
+function showPdf(){const m=document.createElement('div');m.className='pdfm';m.id='pdfm';
+  m.innerHTML=`<div class="sheet"><div class="sh"><b>📄 ${cur.no}.pdf</b><button class="btn sm" onclick="toast('PDF downloaded (mockup)')">⬇ Download</button><button class="btn sm" onclick="document.getElementById('pdfm').remove()">✕ Close</button></div>${quoteDoc(cur)}</div>`;
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});document.body.appendChild(m)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('pdfm')){document.getElementById('pdfm').remove();e.stopImmediatePropagation()}},true);
+function saveDraft(){if(!cur.client){$('bFoot').textContent='Choose a client first';return}store();closeDr();fSt='open';render();toast('Draft '+cur.no+' saved')}
+function toPreview(){const m=check();if(m.length){$('bFoot').innerHTML='<b style="color:var(--red)">Still needed: '+m.join(', ')+'</b>';return}preview(store())}
+
+/* ---------- preview & send ---------- */
+function quoteDoc(q){const t=totals(q);const cell=n=>`<td class="cur">$</td><td class="amt2">${n?(+n).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2}):'-'}</td>`;
+  const longD=s=>s?dt(s).toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):'TBA';
+  return `<div class="pv">
+  <div class="pv-h"><div class="co">HANDS ON</div><div class="qno"><b>QUOTE</b>${q.no} · Issued ${longD(q.created)}</div></div>
+  <table class="info"><tr><td>Contact</td><td>${esc(q.contact)}</td></tr><tr><td>Client</td><td><b>${HQ.fill(q.client)}</b></td></tr>
+   <tr><td>Job name</td><td>${HQ.fill(q.job)}</td></tr><tr><td>Job date</td><td>${q.d1?longD(q.d1):'TBA'}</td></tr>
+   <tr><td>Job location</td><td>${esc([q.venue||q.address||'',q.state].filter(Boolean).join(', '))}</td></tr><tr><td>Valid until</td><td>${longD(q.valid)}</td></tr></table>
+  <table class="items"><tr><th>Item</th><th colspan="2" style="width:98px">Total</th></tr>
+  ${q.items.filter(x=>x[0]||x[1]).map(x=>`<tr><td style="white-space:pre-line">${esc(x[0])}</td>${cell(x[1])}</tr>`).join('')}
+  <tr class="sub"><td>Total (excl. GST)</td>${cell(t.sub)}</tr><tr class="gst"><td>GST</td>${cell(t.gst)}</tr><tr class="tot"><td>Total (incl. GST)</td>${cell(t.tot)}</tr></table>
+  <div class="terms">${esc(q.terms||TERMS)}</div>
+  <table class="sign"><tr><td>Client Approval (Signature):</td><td></td></tr><tr><td>Client Name:</td><td></td></tr><tr><td>Date:</td><td></td></tr></table></div>`}
+function preview(q){cur=JSON.parse(JSON.stringify(q));const first=(q.contact||'').split(' ')[0];
+  head('Quote '+q.no+' · preview','Check and send');
+  $('drB').innerHTML=`<div class="mail"><div class="mh"><span>To</span><input id="mTo" value="${esc(q.contact)} <${esc(q.email)}>"><span>Subject</span><input id="mSub" value="Quote ${q.no} – ${esc(HQ.fill(q.job))}"></div>
+   <textarea id="mBody">Hi ${first&&!/team|lead|manager/i.test(q.contact)?first:'team'},\n\nThanks for thinking of us for ${HQ.fill(q.job)}. Please find our quote attached for ${dateRange(q)}${q.venue?' at '+q.venue:''}: ${money(totals(q).sub)} + GST.\n\nThe quote is valid until ${fmtD(q.valid)}. Just reply to this email to confirm and we’ll lock in the crew.\n\nKind regards,\n{{me_first}}\nHands On Labour</textarea>
+   <div class="att">📎 ${q.no}.pdf · 1 page</div></div>
+   <div class="sec-t">The quote (PDF)</div>${quoteDoc(q)}`;
+  $('mBody').value=HQ.fill($('mBody').value);
+  $('drF').innerHTML=`<button class="btn ghost" onclick="builder(cur)" style="margin-right:auto">‹ Edit quote</button><button class="btn" onclick="toast('PDF downloaded (mockup)')">⬇ PDF</button><button class="btn primary" onclick="sendQuote()">✉ Send to client</button>`;
+  openDr();$('drB').scrollTop=0}
+function sendQuote(){const q=Q.find(x=>x.no===cur.no);q.st='sent';q.sent=todayS;delete q.viewed;closeDr();fSt='sent';render();toast('✓ '+q.no+' sent to '+HQ.fill(q.client))}
+
+/* ---------- a sent / answered quote ---------- */
+function view(q){cur=JSON.parse(JSON.stringify(q));const s=ST[q.st],t=totals(q);
+  head('Quote '+q.no+' · '+HQ.fill(q.client),HQ.fill(q.job),`<div style="margin-top:6px"><span class="pill ${s[1]}">${s[0]}</span> <span class="muted" style="font-size:12.5px">${money(t.sub)} + GST · ${nItems(q)}</span></div>`);
+  const tl=[['on','Created',q.created],q.sent&&['on','Sent to '+q.contact,q.sent],q.viewed&&['on','Opened by the client',q.viewed]];
+  let ban='';
+  if(q.st==='sent'){const w=waitDays(q),left=days(todayS,q.valid);tl.push(['amb','Waiting for an answer · '+(w?w+' day'+(w>1?'s':''):'sent today'),null]);
+    ban=left<=3?`<div class="banner amber">⏳ ${left<=0?'Expires today':'Expires in '+left+' day'+(left>1?'s':'')}. A quick follow-up usually gets an answer.</div>`:w>=5?`<div class="banner amber">No answer for ${w} days. Time to follow up.</div>`:''}
+  if(q.st==='accepted'){tl.push(['on','Accepted',q.answered]);ban=`<div class="banner green">✓ Accepted on ${fmtD(q.answered)}. Make the booking so the Booking Team can start on the crew.</div>`}
+  if(q.st==='booked'){tl.push(['on','Accepted',q.answered],['on','Sent to booking as '+q.hon,q.answered],...q.vars.map((v,n)=>['amb','Variation '+(n+1)+' added · '+v.d+' · '+money(v.a),v.date]));ban=`<div class="banner green">Sent to booking as <b>${q.hon}</b>.</div>`+varsBox(q)}
+  if(q.st==='declined'){tl.push(['red','Declined: '+q.why,q.answered]);ban=`<div class="banner red">Declined · ${q.why}</div>`}
+  if(q.st==='expired'){tl.push(['red','Expired with no answer',q.valid]);ban=`<div class="banner">Expired on ${fmtD(q.valid)}. Send again makes a copy with new dates.</div>`}
+  $('drB').innerHTML=ban+`<div class="sec-t">History</div><div class="qtl">${tl.filter(Boolean).map(x=>`<div><i class="${x[0]}"></i><span>${x[1]} ${x[2]?'<small>· '+fmtD(x[2])+'</small>':''}</span></div>`).join('')}</div><div class="sec-t">The quote</div>${quoteDoc(q)}`;
+  let f='';
+  if(q.st==='sent')f=`<button class="btn ghost" onclick="markLost()" style="margin-right:auto">✕ Declined</button><button class="btn" onclick="follow(Q.find(x=>x.no===cur.no))">✉ Follow up</button><button class="btn primary" onclick="markWon()">✓ Client accepted</button>`;
+  else if(q.st==='accepted')f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-right:auto">⧉ Duplicate</button><button class="btn primary" onclick="makeBooking(Q.find(x=>x.no===cur.no))">Make booking →</button>`;
+  else if(q.st==='booked')f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-right:auto">⧉ Duplicate</button><button class="btn primary" onclick="openVar(Q.find(x=>x.no===cur.no))">＋ Variation</button>`;
+  else f=`<button class="btn" onclick="dupQuote(Q.find(x=>x.no===cur.no))" style="margin-left:auto">${q.st==='expired'?'Send again':'⧉ Duplicate'}</button>`;
+  $('drF').innerHTML=f;openDr();$('drB').scrollTop=0}
+function follow(q){cur=JSON.parse(JSON.stringify(q));const w=waitDays(q),first=(q.contact||'').split(' ')[0];
+  head('Quote '+q.no+' · follow up','Follow up with '+HQ.fill(q.client));
+  $('drB').innerHTML=`<div class="mail"><div class="mh"><span>To</span><input value="${esc(q.contact)} <${esc(q.email)}>"><span>Subject</span><input value="RE: Quote ${q.no} – ${esc(HQ.fill(q.job))}"></div>
+   <textarea id="mBody" style="min-height:170px"></textarea><div class="att">📎 ${q.no}.pdf</div></div>`;
+  $('mBody').value=HQ.fill(`Hi ${first&&!/team|lead|manager/i.test(q.contact)?first:'team'},\n\nJust checking in on the quote I sent ${w?w+' days ago':'today'} for ${HQ.fill(q.job)} (${dateRange(q)}). It’s valid until ${fmtD(q.valid)}, and we’d love to lock in the crew for you.\n\nHappy to adjust numbers or hours if anything has changed.\n\nKind regards,\n{{me_first}}`);
+  $('drF').innerHTML=`<button class="btn ghost" onclick="view(Q.find(x=>x.no===cur.no))" style="margin-right:auto">‹ Back</button><button class="btn primary" onclick="closeDr();toast('✓ Follow-up sent for ${q.no}')">✉ Send follow-up</button>`;openDr()}
+function markWon(){const q=Q.find(x=>x.no===cur.no);q.st='accepted';q.answered=todayS;render();view(q);toast('✓ '+q.no+' accepted')}
+function markLost(){const q=Q.find(x=>x.no===cur.no);
+  $('drF').innerHTML=`<span style="font-size:12.5px;font-weight:600">Why?</span><select class="csel" id="why" style="min-width:0"><option>Price</option><option>Went with another supplier</option><option>Job cancelled</option><option>Dates changed</option><option>No reason given</option></select><button class="btn ghost" onclick="view(Q.find(x=>x.no===cur.no))" style="margin-left:auto">Cancel</button><button class="btn" onclick="(q=>{q.st='declined';q.answered=todayS;q.why=document.getElementById('why').value;closeDr();render();toast(q.no+' marked declined')})(Q.find(x=>x.no===cur.no))">Mark declined</button>`}
+function makeBooking(q){const v={client:HQ.fill(q.client),ref:HQ.fill(q.job),d1:q.d1,crew1:'',po:''};
+  sessionStorage.setItem('hq-quote',JSON.stringify({no:q.no,v,state:q.state,venue:q.venue,address:q.address||'',pay:'Quote'}));location.href='jobs.html#quote='+q.no}
+
+if(VAR){document.title='Hands On HQ — Variations';document.querySelector('.page-head h1').textContent='Variations';document.querySelector('.page-head p').textContent='Quotes sent to booking that have variations: extra work, delays or changes added on top of the quoted price.';document.querySelector('.page-head .actions').hidden=true;$('qS').placeholder='Search quote #, client, job or variation…'}
+clientSel();render();
+</script>
+</body></html>
