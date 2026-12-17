@@ -5,59 +5,110 @@
 <link rel="stylesheet" href="assets/app.css?v=8">
 <style>
 .cols{display:flex;align-items:flex-end;gap:10px;height:180px;padding:10px 4px 0;border-bottom:1px solid var(--line)}
-.cols > div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%}
-.cols i{flex:1;border-radius:4px 4px 0 0;background:var(--blue)}
+.cols > div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
+.cols i{flex:1;border-radius:4px 4px 0 0;background:var(--blue);transition:height .25s}
 .cols i.g{background:var(--green)}
 .xl{display:flex;gap:10px;padding:6px 4px 0;font-size:11px;color:var(--ink-3)}
-.xl span{flex:1;text-align:center}
+.xl span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rng{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 6px;font-size:13px}
+.rng input{border:0;font:inherit;font-size:13px;color:var(--ink);background:none;padding:3px 4px}
+.rng span{color:var(--ink-3)} .rng button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink-2);padding:2px 6px;border-radius:6px} .rng button:hover{background:var(--line-2)} .rng button:disabled{opacity:.3;cursor:default}
+.seg button.cus{font-style:italic}
 </style></head>
 <body data-page="insights">
 <main class="page">
   <div class="page-head">
     <div><h1>Insights</h1><p>How the business is doing: revenue, margin, fill rate and reliability.</p></div>
-    <div class="actions"><div class="seg"><button>Week</button><button class="on">Month</button><button>Quarter</button><button>Year</button></div><button class="btn">Export report</button></div>
+    <div class="actions" style="align-items:center;gap:10px">
+      <div class="seg" id="per"><button data-p="week">Week</button><button data-p="month" class="on">Month</button><button data-p="quarter">Quarter</button><button data-p="year">Year</button><button data-p="custom" class="cus" hidden>Custom</button></div>
+      <div class="rng"><button id="rPrev" title="Previous period">‹</button><input type="date" id="rFrom" aria-label="From"><span>–</span><input type="date" id="rTo" aria-label="To"><button id="rNext" title="Next period">›</button></div>
+      <button class="btn" id="exp">Export report</button>
+    </div>
   </div>
 
   <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">Revenue · Dec</div><div class="k-val num">$182k</div><div class="k-sub"><span class="delta-up">▲ 9%</span> vs Nov</div></div>
-    <div class="card kpi"><div class="k-label">Gross margin</div><div class="k-val num">28.4%</div><div class="k-sub"><span class="delta-down">▼ 1.1 pts</span></div></div>
-    <div class="card kpi"><div class="k-label">Fill rate</div><div class="k-val num">96%</div><div class="k-sub">shifts filled 24h before start</div></div>
-    <div class="card kpi"><div class="k-label">Show-up rate</div><div class="k-val num">93%</div><div class="k-sub">on time · last 30 days</div></div>
+    <div class="card kpi"><div class="k-label" id="kRl">Revenue</div><div class="k-val num" id="kR"></div><div class="k-sub" id="kRs"></div></div>
+    <div class="card kpi"><div class="k-label">Gross margin</div><div class="k-val num" id="kM"></div><div class="k-sub" id="kMs"></div></div>
+    <div class="card kpi"><div class="k-label">Fill rate</div><div class="k-val num" id="kF"></div><div class="k-sub">shifts filled 24h before start</div></div>
+    <div class="card kpi"><div class="k-label">Show-up rate</div><div class="k-val num" id="kS"></div><div class="k-sub">on time · in this period</div></div>
   </div>
 
   <div class="grid g2" style="margin-bottom:16px">
     <div class="card"><div class="card-h"><h2>Scheduled vs worked hours</h2><span class="right faint" style="font-size:12px"><span style="color:var(--blue)">■</span> scheduled <span style="color:var(--green)">■</span> worked</span></div>
-      <div class="card-b"><div class="cols">
-        <div><i style="height:62%"></i><i class="g" style="height:58%"></i></div>
-        <div><i style="height:74%"></i><i class="g" style="height:71%"></i></div>
-        <div><i style="height:90%"></i><i class="g" style="height:84%"></i></div>
-        <div><i style="height:68%"></i><i class="g" style="height:66%"></i></div>
-        <div><i style="height:82%"></i><i class="g" style="height:80%"></i></div>
-        <div><i style="height:96%"></i><i class="g" style="height:88%"></i></div>
-      </div><div class="xl"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div></div></div>
-    <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px">last 90 days</span></div>
-      <div class="card-b stack" style="gap:11px;font-size:13px">
-        <div><div class="row" style="justify-content:space-between"><span>{{client_pxg}}</span><b class="num">33%</b></div><div class="bar"><i class="g" style="width:82%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>{{client_brightside}}</span><b class="num">31%</b></div><div class="bar"><i class="g" style="width:77%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>{{client_summit}}</span><b class="num">30%</b></div><div class="bar"><i class="g" style="width:75%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>{{client_expolink}}</span><b class="num">27%</b></div><div class="bar"><i style="width:67%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>{{client_valuemart}}</span><b class="num">24%</b></div><div class="bar"><i class="a" style="width:60%"></i></div></div>
-        <div><div class="row" style="justify-content:space-between"><span>{{client_ridgeway}}</span><b class="num">22%</b></div><div class="bar"><i class="r" style="width:55%"></i></div></div>
-      </div></div>
+      <div class="card-b"><div class="cols" id="chart"></div><div class="xl" id="chartX"></div><div class="faint" id="chartT" style="font-size:12px;margin-top:8px"></div></div></div>
+    <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px" id="mcl"></span></div>
+      <div class="card-b stack" style="gap:11px;font-size:13px" id="mc"></div></div>
   </div>
 
   <div class="card">
     <div class="card-h"><h2>Job profit</h2><span class="right"><span class="select">Sort: <b>Lowest margin</b></span></span></div>
     <table>
       <thead><tr><th>Job</th><th>Client</th><th class="r">Hours</th><th class="r">Charged</th><th class="r">Crew cost</th><th class="r">Margin</th></tr></thead>
-      <tbody class="num">
-        <tr><td><b>{{site_pharmacy}}</b></td><td>{{client_ridgeway}}</td><td class="r">16</td><td class="r">$1,104</td><td class="r">$912</td><td class="r" style="color:var(--red);font-weight:600">17%</td></tr>
-        <tr><td><b>Racking Packup</b></td><td>{{client_valuemart}}</td><td class="r">48</td><td class="r">$3,312</td><td class="r">$2,640</td><td class="r" style="color:var(--amber);font-weight:600">20%</td></tr>
-        <tr><td><b>{{event_tennis}}</b></td><td>{{client_expolink}}</td><td class="r">312</td><td class="r">$22,464</td><td class="r">$16,380</td><td class="r">27%</td></tr>
-        <tr><td><b>Optiver @ NeurIPS</b></td><td>{{client_pxg}}</td><td class="r">142.5</td><td class="r">$9,840</td><td class="r">$6,410</td><td class="r" style="color:var(--green);font-weight:600">35%</td></tr>
-      </tbody>
+      <tbody class="num" id="jp"></tbody>
     </table>
   </div>
 </main>
+<script type="text/hq">
+(function(){const $=id=>document.getElementById(id);
+  const TODAY=new Date('2026-12-17T12:00');
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const D=s=>new Date(s+'T12:00');const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let per='month',from,to;
+  function bounds(p,ref){const d=new Date(ref);
+    if(p==='week'){const m=add(d,-((d.getDay()+6)%7));return[m,add(m,6)]}
+    if(p==='month')return[new Date(d.getFullYear(),d.getMonth(),1,12),new Date(d.getFullYear(),d.getMonth()+1,0,12)];
+    if(p==='quarter'){const q=Math.floor(d.getMonth()/3)*3;return[new Date(d.getFullYear(),q,1,12),new Date(d.getFullYear(),q+3,0,12)]}
+    return[new Date(d.getFullYear(),0,1,12),new Date(d.getFullYear(),11,31,12)]}
+  function setPer(p,ref){per=p;[from,to]=bounds(p,ref||TODAY);draw()}
+  /* seeded sample numbers: same range → same figures */
+  const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+  const rnd=seed=>()=>{seed=Math.imul(seed^seed>>>15,2246822507)+0x6D2B79F5>>>0;return(seed%10000)/10000};
+  const days=(a,b)=>Math.round((b-a)/864e5)+1;
+  const label=()=>{const f=from,t=to;
+    if(per==='week')return 'Week of '+f.getDate()+' '+MS[f.getMonth()];
+    if(per==='month')return MS[f.getMonth()]+' '+f.getFullYear();
+    if(per==='quarter')return 'Q'+(Math.floor(f.getMonth()/3)+1)+' '+f.getFullYear();
+    if(per==='year')return ''+f.getFullYear();
+    return f.getDate()+' '+MS[f.getMonth()]+(f.getFullYear()!==t.getFullYear()?' '+f.getFullYear():'')+' – '+t.getDate()+' '+MS[t.getMonth()]+' '+t.getFullYear()};
+  const prevName={week:'last week',month:'last month',quarter:'last quarter',year:'last year',custom:'the period before'};
+  function buckets(){const n=days(from,to),out=[];
+    if(n<=14){for(let i=0;i<n;i++){const d=add(from,i);out.push([['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()]+' '+d.getDate(),d,add(d,0)])}return out}
+    if(n<=95){let s=new Date(from);while(s<=to){const e=add(s,6)>to?new Date(to):add(s,6);out.push([s.getDate()+' '+MS[s.getMonth()],s,e]);s=add(s,7)}return out}
+    let s=new Date(from);while(s<=to){const e=new Date(s.getFullYear(),s.getMonth()+1,0,12);out.push([MS[s.getMonth()]+(n>400?' '+String(s.getFullYear()).slice(2):''),s,e>to?new Date(to):e]);s=new Date(s.getFullYear(),s.getMonth()+1,1,12)}return out}
+  const money=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'m':v>=1e4?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v).toLocaleString('en-AU');
+  const CL=['{{client_pxg}}','{{client_brightside}}','{{client_summit}}','{{client_expolink}}','{{client_valuemart}}','{{client_ridgeway}}'];
+  const JOBS=[['{{site_pharmacy}}','{{client_ridgeway}}'],['Racking Packup','{{client_valuemart}}'],['{{event_tennis}}','{{client_expolink}}'],['Optiver @ NeurIPS','{{client_pxg}}'],['Stand build – Hall 2','{{client_summit}}'],['Store fit-out','{{client_brightside}}']];
+  function draw(){
+    $('rFrom').value=iso(from);$('rTo').value=iso(to);
+    document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));$('per').querySelector('.cus').hidden=per!=='custom';
+    $('rNext').disabled=add(to,1)>TODAY;
+    const r=rnd(hash(iso(from)+iso(to))),n=days(from,to),rp=rnd(hash(iso(add(from,-n))+iso(add(from,-1))));
+    const daily=5600+r()*900,rev=daily*n*(0.92+r()*0.16),prev=daily*n*(0.9+rp()*0.2),dv=(rev-prev)/prev*100;
+    const mg=24+r()*7,mgp=24+rp()*7,fill=90+r()*8,show=88+r()*9;
+    $('kRl').textContent='Revenue · '+label();$('kR').textContent=money(rev);
+    $('kRs').innerHTML=`<span class="${dv>=0?'delta-up':'delta-down'}">${dv>=0?'▲':'▼'} ${Math.abs(dv).toFixed(0)}%</span> vs ${prevName[per]}`;
+    $('kM').textContent=mg.toFixed(1)+'%';const dm=mg-mgp;$('kMs').innerHTML=`<span class="${dm>=0?'delta-up':'delta-down'}">${dm>=0?'▲':'▼'} ${Math.abs(dm).toFixed(1)} pts</span> vs ${prevName[per]}`;
+    $('kF').textContent=Math.round(fill)+'%';$('kS').textContent=Math.round(show)+'%';
+    const B=buckets(),H=B.map(([l,a,b])=>{const rr=rnd(hash(iso(a)+'h')),d=days(a,b),sc=(d>=28?d*0.95:d)*(n<=14&&[0,6].includes(a.getDay())?0.45:1)*(60+rr()*45);return[l,sc,sc*(0.9+rr()*0.08)]});
+    const mx=Math.max(...H.map(h=>h[1]));
+    $('chart').innerHTML=H.map(h=>`<div title="${h[0]}: ${Math.round(h[1])}h scheduled · ${Math.round(h[2])}h worked"><i style="height:${(h[1]/mx*96).toFixed(1)}%"></i><i class="g" style="height:${(h[2]/mx*96).toFixed(1)}%"></i></div>`).join('');
+    $('chartX').innerHTML=H.map(h=>`<span>${h[0]}</span>`).join('');
+    const ts=H.reduce((t,h)=>t+h[1],0),tw=H.reduce((t,h)=>t+h[2],0);$('chartT').textContent=`${Math.round(ts).toLocaleString('en-AU')}h scheduled · ${Math.round(tw).toLocaleString('en-AU')}h worked (${(tw/ts*100).toFixed(0)}%)`;
+    $('mcl').textContent=label();
+    $('mc').innerHTML=CL.map(c=>[c,Math.round(19+r()*16)]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row" style="justify-content:space-between"><span>${c}</span><b class="num">${v}%</b></div><div class="bar"><i class="${v>=30?'g':v>=26?'':v>=23?'a':'r'}" style="width:${v*2.5}%"></i></div></div>`).join('');
+    const sc=Math.max(.15,Math.min(6,n/30));
+    $('jp').innerHTML=JOBS.map(([j,c])=>{const h=Math.round((12+r()*290)*sc*2)/2,ch=h*(62+r()*14),m=15+r()*22,cost=ch*(1-m/100);return[j,c,h,ch,cost,m]}).sort((a,b)=>a[5]-b[5]).slice(0,5)
+      .map(([j,c,h,ch,cost,m])=>`<tr><td><b>${j}</b></td><td>${c}</td><td class="r">${h}</td><td class="r">$${Math.round(ch).toLocaleString('en-AU')}</td><td class="r">$${Math.round(cost).toLocaleString('en-AU')}</td><td class="r" style="${m<20?'color:var(--red);font-weight:600':m<24?'color:var(--amber);font-weight:600':m>=32?'color:var(--green);font-weight:600':''}">${Math.round(m)}%</td></tr>`).join('')}
+  $('per').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!=='custom')setPer(b.dataset.p)});
+  const step=k=>{if(per==='custom'){const n=days(from,to);from=add(from,k*n);to=add(to,k*n);draw();return}
+    const ref=per==='week'?add(from,7*k):per==='month'?new Date(from.getFullYear(),from.getMonth()+k,1,12):per==='quarter'?new Date(from.getFullYear(),from.getMonth()+3*k,1,12):new Date(from.getFullYear()+k,0,1,12);setPer(per,ref)};
+  $('rPrev').onclick=()=>step(-1);$('rNext').onclick=()=>step(1);
+  const custom=()=>{const f=$('rFrom').value,t=$('rTo').value;if(!f||!t)return;let a=D(f),b=D(t);if(b<a)[a,b]=[b,a];from=a;to=b;
+    per=['week','month','quarter','year'].find(p=>{const[x,y]=bounds(p,a);return iso(x)===iso(a)&&iso(y)===iso(b)})||'custom';draw()};
+  $('rFrom').onchange=custom;$('rTo').onchange=custom;
+  $('exp').onclick=()=>{const t=document.createElement('div');t.textContent='⬇ Exporting the Insights report · '+label()+' (mockup)';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),2000)};
+  setPer('month')})();
+</script>
 <script src="assets/shell.js?v=48"></script>
 </body></html>
