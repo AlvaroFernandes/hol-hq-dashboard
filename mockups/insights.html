@@ -8,6 +8,7 @@
 .cols > div{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
 .cols i{flex:1;border-radius:4px 4px 0 0;background:var(--blue);transition:height .25s}
 .cols i.g{background:var(--green)}
+.cols i.pf{background:linear-gradient(#e9a93a,#d8902a);position:relative;max-width:70px;margin:0 auto} .cols i.pf em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;padding-bottom:3px}
 .xl{display:flex;gap:10px;padding:6px 4px 0;font-size:11px;color:var(--ink-3)}
 .xl span{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rng{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 6px;font-size:13px}
@@ -40,7 +41,7 @@
   </div>
 
   <div class="grid g2" style="margin-bottom:16px">
-    <div class="card"><div class="card-h"><h2>Scheduled vs worked hours</h2><span class="right faint" style="font-size:12px"><span style="color:var(--blue)">■</span> scheduled <span style="color:var(--green)">■</span> worked</span></div>
+    <div class="card"><div class="card-h"><h2>Performance (revenue)</h2><span class="right faint" style="font-size:12px" id="pfl"></span></div>
       <div class="card-b"><div class="cols" id="chart"></div><div class="xl" id="chartX"></div><div class="faint" id="chartT" style="font-size:12px;margin-top:8px"></div></div></div>
     <div class="card"><div class="card-h"><h2>Margin by client</h2><span class="right faint" style="font-size:12px" id="mcl"></span></div>
       <div class="card-b stack" style="gap:11px;font-size:13px" id="mc"></div></div>
@@ -106,11 +107,12 @@
     $('kB').textContent=N(bk);$('kBs').textContent=`avg ${$$(rev/bk)} each`;
     $('kU').textContent=N(crew);$('kUs').textContent='in this range';
     $('kK').textContent=cls;$('kKs').textContent=iso(from)+' → '+iso(to);
-    const B=buckets(),H=B.map(([l,a,b])=>{const rr=rnd(hash(iso(a)+'h')),d=days(a,b),sc=(d>=28?d*0.95:d)*(n<=14&&[0,6].includes(a.getDay())?0.45:1)*(60+rr()*45);return[l,sc,sc*(0.9+rr()*0.08)]});
-    const mx=Math.max(...H.map(h=>h[1]));
-    $('chart').innerHTML=H.map(h=>`<div title="${h[0]}: ${Math.round(h[1])}h scheduled · ${Math.round(h[2])}h worked"><i style="height:${(h[1]/mx*96).toFixed(1)}%"></i><i class="g" style="height:${(h[2]/mx*96).toFixed(1)}%"></i></div>`).join('');
+    const B=buckets(),W=B.map(([l,a,b])=>{const rr=rnd(hash(iso(a)+'h')),d=days(a,b);return(d>=28?d*0.95:d)*(n<=14&&[0,6].includes(a.getDay())?0.45:1)*(60+rr()*45)}),sw=W.reduce((t,w)=>t+w,0);
+    const H=B.map(([l],k)=>[l,rev*W[k]/sw]),mx=Math.max(...H.map(h=>h[1])),best=H.reduce((a,h)=>h[1]>a[1]?h:a,H[0]),sh=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'m':v>=1e3?'$'+(v/1e3).toFixed(v>=1e5?0:1)+'k':'$'+Math.round(v);
+    $('chart').innerHTML=H.map(h=>`<div title="${h[0]}: $${Math.round(h[1]).toLocaleString('en-AU')} revenue"><i class="pf" style="height:${(h[1]/mx*86).toFixed(1)}%"><em>${sh(h[1])}</em></i></div>`).join('');
     $('chartX').innerHTML=H.map(h=>`<span>${h[0]}</span>`).join('');
-    const ts=H.reduce((t,h)=>t+h[1],0),tw=H.reduce((t,h)=>t+h[2],0);$('chartT').textContent=`${Math.round(ts).toLocaleString('en-AU')}h scheduled · ${Math.round(tw).toLocaleString('en-AU')}h worked (${(tw/ts*100).toFixed(0)}%)`;
+    $('pfl').textContent=label()+' · ex GST';
+    $('chartT').innerHTML=`Total <b style="color:var(--ink)">$${Math.round(rev).toLocaleString('en-AU')}</b> · average ${sh(rev/H.length)} per ${n<=14?'day':n<=95?'week':'month'} · best ${best[0]} ${sh(best[1])}`;
     $('mcl').textContent=label();
     $('mc').innerHTML=CL.map(c=>[c,Math.round(19+r()*16)]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row" style="justify-content:space-between"><span>${c}</span><b class="num">${v}%</b></div><div class="bar"><i class="${v>=30?'g':v>=26?'':v>=23?'a':'r'}" style="width:${v*2.5}%"></i></div></div>`).join('');
     const sc=Math.max(.15,Math.min(6,n/30));
