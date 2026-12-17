@@ -68,7 +68,7 @@ body.dr-open .drawer{transform:none}
       <div class="statesel"><button class="on">My jobs</button><button>All AMs</button></div>
       <select class="csel" id="cF" aria-label="Filter by client"></select>
       <div class="statesel" id="stF"><button class="on" data-st="">All</button><button data-st="NSW">NSW</button><button data-st="VIC">VIC</button><button data-st="QLD">QLD</button><button data-st="Other">Other</button></div>
-      <div class="statesel" id="askF"><button class="on" data-a="">Everything</button><button data-a="no">Not asked yet</button></div>
+      <div class="statesel" id="askF"><button class="on" data-a="">Everything</button><button data-a="no">Not asked yet</button><button data-a="sent">Sent to client</button></div>
     </div>
   </div>
 
@@ -102,18 +102,18 @@ body.dr-open .drawer{transform:none}
 <script src="assets/shell.js?v=48"></script>
 <script type="text/hq">
 // What can be missing on a job. w = needed to work (crew), i = needed to invoice
-const K={plans:['Plans','w'],po:['PO number','i'],address:['Address','w'],meet:['Meeting point','w'],contact:['On-site contact','w'],pm:['PM','w'],finish:['Finish time','w'],induction:['Induction docs','w'],access:['Parking / access','w']};
+const K={crew:['Crew to send','w'],plans:['Plans','w'],po:['PO number','i'],address:['Address','w'],meet:['Meeting point','w'],contact:['On-site contact','w'],pm:['PM','w'],finish:['Finish time','w'],induction:['Induction docs','w'],access:['Parking / access','w']};
 const DAY=['','Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 // d = day of December (today is Tue 15)
 const J=[
  {id:1,d:15,t:'06:15',client:'{{client_ridgeway}}',st:'VIC',hon:'HON-24806',job:'{{site_pharmacy}} – Fixture Install',miss:['po'],asked:'Mon 14 · 09:10',pm:'site.lead@client.example'},
- {id:2,d:16,t:'07:30',client:'{{client_brightside}}',st:'NSW',hon:'HON-24813',job:'{{client_brightside_short}} Warehouse – General Labour',miss:['po','finish'],asked:'',pm:'jason.lee@client.example'},
+ {id:2,d:16,t:'07:30',client:'{{client_brightside}}',st:'NSW',hon:'HON-24813',job:'{{client_brightside_short}} Warehouse – General Labour',miss:['crew','po','finish'],asked:'',pm:'jason.lee@client.example'},
  {id:3,d:17,t:'21:00',client:'{{client_brightside}}',st:'NSW',hon:'HON-24790',job:'J31185 – {{brand_aurora}} 8x3 stage 2',miss:['meet'],asked:'',pm:'jason.lee@client.example'},
- {id:4,d:17,t:'06:00',client:'{{client_pxg}}',st:'NSW',hon:'HON-24755',job:'NeurIPS – ICC Sydney',miss:['meet','contact','plans'],asked:'Mon 14 · 11:30',reply:true,pm:'ops@client.example'},
+ {id:4,d:17,t:'06:00',client:'{{client_pxg}}',st:'NSW',hon:'HON-24755',job:'NeurIPS – ICC Sydney',miss:['crew','meet','contact','plans'],asked:'Mon 14 · 11:30',reply:true,pm:'ops@client.example'},
  {id:5,d:18,t:'10:30',client:'{{client_expolink}}',st:'VIC',hon:'HON-24780',job:'{{event_tennis}}',miss:['plans','induction'],asked:'Mon 14 · 11:00',pm:'site.team@client.example'},
  {id:6,d:19,t:'05:00',client:'{{client_expoworks}}',st:'VIC',hon:'HON-24767',job:'Pokémon – State Library Pop-up IN',miss:['induction','access'],asked:'',pm:'events@client.example'},
  {id:7,d:20,t:'18:00',client:'{{client_expoworks}}',st:'VIC',hon:'HON-24768',job:'Pokémon – State Library Pop-up OUT',miss:['induction'],asked:'',pm:'events@client.example'},
- {id:8,d:22,t:'07:00',client:'{{client_valuemart}}',st:'QLD',hon:'HON-24830',job:'Chermside · Store Refit',miss:['pm','po','plans'],asked:'',pm:'store.manager@client.example'},
+ {id:8,d:22,t:'07:00',client:'{{client_valuemart}}',st:'QLD',hon:'HON-24830',job:'Chermside · Store Refit',miss:['crew','pm','po','plans'],asked:'',pm:'store.manager@client.example'},
  {id:9,d:23,t:'10:00',client:'{{client_eyecatch}}',st:'NSW',hon:'HON-24838',job:'Brand activation – Martin Place',miss:['finish','contact'],asked:'Today · 09:40',pm:'hello@client.example'},
  {id:10,d:28,t:'18:00',client:'{{client_summit}}',st:'NSW',hon:'HON-24842',job:'Expo stand OUT – ICC Sydney',miss:['po','plans'],asked:'',pm:'events@client.example'},
 ];
@@ -125,7 +125,7 @@ const urg=d=>d-TODAY<=1?'red':d-TODAY<=5?'amber':'';
 const chipCls=(k,d)=>K[k][1]==='i'?'violet':urg(d)==='red'?'red':'amber';
 function paintSt(){document.querySelectorAll('#stF button').forEach(x=>{x.classList.toggle('on',x.dataset.st?fS.includes(x.dataset.st):!fS.length);x.title=x.dataset.st?'Click to add or remove '+x.dataset.st+' (you can pick more than one)':'All states'})}
 paintSt();
-const pass=j=>j.miss.length&&(!fK||j.miss.includes(fK))&&stOk(j)&&(!fA||!j.asked)&&(!fC||j.client===fC);
+const pass=j=>j.miss.length&&(!fK||j.miss.includes(fK))&&stOk(j)&&(!fA||(fA==='no'?!j.asked:!!j.asked))&&(!fC||j.client===fC);
 function clients(){
   const by={};J.filter(j=>j.miss.length&&stOk(j)).forEach(j=>by[j.client]=(by[j.client]||0)+1);
   if(fC&&!by[fC])fC='';
@@ -133,7 +133,7 @@ function clients(){
   s.innerHTML='<option value="">All clients</option>'+Object.keys(by).sort((a,b)=>a.localeCompare(b)).map(c=>`<option value="${c.replace(/"/g,'&quot;')}">${c} (${by[c]})</option>`).join('');
   s.value=fC;s.classList.toggle('on',!!fC)}
 function filters(){clients();
-  const base=J.filter(j=>j.miss.length&&stOk(j)&&(!fA||!j.asked)&&(!fC||j.client===fC));
+  const base=J.filter(j=>j.miss.length&&stOk(j)&&(!fA||(fA==='no'?!j.asked:!!j.asked))&&(!fC||j.client===fC));
   const n=k=>base.filter(j=>j.miss.includes(k)).length;
   document.getElementById('kf').innerHTML=`<button data-k="" class="${fK?'':'on'}">All jobs<em>${base.length}</em></button>`+
     Object.keys(K).filter(k=>n(k)).map(k=>`<button data-k="${k}" class="${fK===k?'on':''}">${K[k][0]}<em>${n(k)}</em></button>`).join('');
@@ -157,7 +157,7 @@ function render(){
     return `<a class="${c===fC?'sel':''}"><div><b class="cn" data-c="${c.replace(/"/g,'&quot;')}" title="Show only this client">${c}</b><small>${js.length} job${js.length>1?'s':''} · ${items} thing${items>1?'s':''} missing${notAsked?` · <span style="color:var(--red)">${notAsked} not asked</span>`:''}</small></div><button class="btn" data-askc="${c}">✉ Ask</button></a>`}).join('')||'<div class="faint" style="font-size:12.5px;padding:8px 0">Nobody to chase ✓</div>';
   const total=J.filter(j=>j.miss.length).length;document.querySelectorAll('a[href="missing.html"] .count').forEach(c=>c.textContent=total);
 }
-function bullet(j){return j.miss.map(k=>'• '+K[k][0]).join('\n')}
+function bullet(j){return j.miss.map(k=>'• '+(k==='crew'?'How many crew to send, and in which roles':K[k][0])).join('\n')}
 function openAsk(js){
   const one=js.length===1,j=js[0],c=j.client;
   document.getElementById('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px;margin-bottom:4px">Ask the client</div><h2>${one?j.job:c+' · '+js.length+' jobs'}</h2></div><button class="x" onclick="closeDr()">✕</button>`;
@@ -170,6 +170,7 @@ function openAsk(js){
   document.body.classList.add('dr-open')}
 function inputFor(k,j){
   if(k==='plans')return `<div class="fld"><label>Plans</label><input class="input" data-k="plans" placeholder="Paste a link, or drop a file here"><span class="hint">Files go to the job’s documents and the Booking Team can see them.</span></div>`;
+  if(k==='crew')return `<div class="fld"><label>Crew to send</label><div style="display:flex;gap:8px"><input class="input" type="number" min="1" data-k="crew" placeholder="How many" style="width:120px"><select class="input"><option>Labour</option><option>Custom Builder</option><option>Installer</option><option>Supervisor</option><option>Forklift Driver</option></select></div><span class="hint">How many people the client wants us to send, and in which role.</span></div>`;
   if(k==='finish')return `<div class="fld"><label>Finish time</label><input class="input" type="time" data-k="finish"></div>`;
   if(k==='contact')return `<div class="fld"><label>On-site contact phone</label><input class="input" type="tel" data-k="contact" placeholder="04xx xxx xxx"></div>`;
   if(k==='po')return `<div class="fld"><label>PO number</label><input class="input" data-k="po" placeholder="e.g. PO-4471"><span class="hint">Needed for the invoice.</span></div>`;
