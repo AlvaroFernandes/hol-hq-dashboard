@@ -51,6 +51,7 @@
     { id: 'accounts', label: 'Accounts', icon: 'dollar', pages: [
       { id: 'money', label: 'Payroll', href: 'money.html', count: 7, group: 'Payroll' },
       { id: 'pemail', label: 'Email', href: 'payroll-email.html', count: 4, group: 'Payroll' },
+      { id: 'invcheck', label: 'Invoice Check', href: 'invoice-check.html', count: 4, group: 'Payroll' },
       { id: 'invoices', label: 'Invoices', href: 'invoices.html', count: 9, group: 'Invoices & reports' },
       { id: 'reports', label: 'Reports', href: 'reports.html', group: 'Invoices & reports' } ]},
     { id: 'insights', label: 'Insights', icon: 'chart', pages: [

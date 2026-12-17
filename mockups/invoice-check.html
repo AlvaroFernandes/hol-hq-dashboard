@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Payroll · Invoice Check</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="assets/data.js?v=1"></script>
+<link rel="stylesheet" href="assets/app.css?v=8"></head>
+<body data-page="invcheck">
+<main class="page">
+  <div class="page-head">
+    <div><h1>Invoice Check</h1></div>
+    <div class="actions"><span class="select">Week: <b>WE 13/12</b></span><a class="btn" href="money.html">🧾 Payroll →</a></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>✉ Sent their invoice for WE 13/12?</h2></div>
+    <div class="card-b">
+      <div class="seg2 icf" id="icF"></div>
+      <div class="icl" id="icL"></div>
+      <details class="ico"><summary>📁 <span id="icOutN">3</span> documents read from outside WE 13/12's folder (the Inbox or the month's folder) — not this pay run's to place. File them in the week's folder to count them.</summary><div id="icOut"></div></details>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h2 id="icUT"></h2></div>
+    <div class="card-b">
+      <div id="icU"></div>
+      <div class="faint" style="font-size:12.5px;margin-top:12px">The Dash remembers what you choose: the same ABN, address or name goes to that person from now on.</div>
+    </div>
+  </div>
+</main>
+<style>
+.seg2{display:inline-flex;flex-wrap:wrap;background:var(--line-2);border-radius:9px;padding:2px;gap:2px}
+.seg2 button{border:0;background:none;padding:6px 12px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg2 button b{color:var(--ink);margin-left:3px} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.icl{margin-top:12px;max-height:560px;overflow:auto;border-top:1px solid var(--line)}
+.icr{display:grid;grid-template-columns:22px 260px minmax(0,1fr) 100px auto 96px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.icr .ok{color:#2f7a4f;font-weight:800} .icr .no{color:#c0392b;font-weight:800} .icr .nm{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icr .fl{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .icr .fl.none{color:var(--ink-3);font-style:italic} .icr .am{text-align:right;font-weight:650}
+.icr .bt{display:flex;gap:6px} .icr .bt button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:650;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.icr .bt button.s.on{background:#e8f4ec;border-color:#2f7a4f;color:#2f7a4f} .icr .bt button.n.on{background:#fbe9e7;border-color:#c0392b;color:#c0392b}
+.icr .hand{font-size:12.5px;color:var(--ink-3);white-space:nowrap} .icr .tag{font-size:11.5px;background:#fbf1e1;color:#a16c1d;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:600}
+.icr .note{grid-column:2/-1;display:flex;gap:6px} .icr .note input{flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+.icr .nt{grid-column:2/-1;font-size:12.5px;color:var(--ink-2);margin-top:-4px}
+.ico{margin-top:12px;font-size:13px;color:var(--ink-2)} .ico summary{cursor:pointer} .ico div{padding:8px 0 0 20px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.icu{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.icu .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px} .icu .why{color:var(--ink-3)}
+.icu select{font:inherit;font-weight:650;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:220px;margin-left:auto}
+.icu .ib{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;white-space:nowrap}
+.icu .l2{margin:8px 0 0 18px;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px;flex-wrap:wrap} .icu .l2 .ne{color:#a16c1d;font-weight:650}
+.icu .l2 a{color:#2f5bd3;text-decoration:underline}
+.icu.done{background:#f3faf5;border-color:#2f7a4f} .icu.done .l1{color:#2f7a4f;font-weight:650}
+</style>
+<script type="text/hq">
+(function(){const $=id=>document.getElementById(id);
+  const toast=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
+  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Ana','Marco','Tom','Julia','Pedro','Larissa','Felipe','Sofia','Gabriel','Laura'],LN=['Moreira Lima','Ribeiro','Gomes Prado','Souza','Barros','Lopes Vieira','Walker','Costa','Ferraz','Alves Nunes'];
+  const D=['Thu, 10 Dec','Sat, 12 Dec','Sun, 13 Dec','Mon, 14 Dec','Tue, 15 Dec'],FL=k=>[`Invoice ${k+10}.pdf`,`INV-${String(k+12).padStart(5,'0')} - 1212.pdf`,`Hands_On_Invoice_INV-${2700+k}.pdf`,`IMG_${3300+k}.jpeg`,`Invoice WE 13 Dec.docx`][k%5];
+  const C=[];const seen=new Set();
+  for(let k=0;k<54;k++){let n=FN[k%FN.length]+' '+LN[(k*7+Math.floor(k/18))%LN.length];if(seen.has(n))n+=' '+'JKMPRS'[k%6]+'.';seen.add(n);
+    const sent=![8,19,27,38,46].includes(k);C.push({n,sent,f:sent?`#INV-${String(k+3).padStart(4,'0')} · ${FL(k)} · ${D[k%5]}${k%11===4?' · the last of 2 sent':''}`:'',amt:[420,1156,1260,160,720,2241.25,315,1987.5,693,260,180][k%11]+(k%3)*15,hand:sent&&k%4!==3,off:sent&&[5,23,41].includes(k),note:''})}
+  C.sort((a,b)=>a.n.localeCompare(b.n));
+  const money=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let flt='all';
+  const F=[['ns','× Not sent',c=>!c.sent],['s','✓ Sent',c=>c.sent],['all','Everyone',()=>1],['nh','☐ Not checked by hand',c=>!c.hand],['off','🕘 Sent, not on this week’s crew',c=>c.off],['h','✋ Checked by hand',c=>c.hand]];
+  function rF(){$('icF').innerHTML=F.map(([k,l,fn])=>`<button data-k="${k}" class="${k===flt?'on':''}">${l} <b>${C.filter(fn).length}${k==='h'?' / '+C.length:''}</b></button>`).join('')}
+  function rL(){const fn=F.find(x=>x[0]===flt)[2];
+    $('icL').innerHTML=C.map((c,i)=>fn(c)?`<div class="icr"><span class="${c.sent?'ok':'no'}">${c.sent?'✓':'✕'}</span><span class="nm">${c.n}</span><span class="fl ${c.sent?'':'none'}">${c.sent?c.f:'nothing from them yet'}${c.off?'<span class="tag">not on this week’s crew</span>':''}</span><span class="am">${money(c.amt)}</span>
+      <span class="bt"><button class="s ${c.hand&&c.sent?'on':''}" data-a="s" data-i="${i}">✓ Sent</button><button class="n ${c.hand&&!c.sent?'on':''}" data-a="n" data-i="${i}">✗ Not sent</button><button data-a="note" data-i="${i}">💬 Note</button></span><span class="hand">${c.hand?'✋ Accounts':''}</span>
+      ${c.edit?`<div class="note"><input id="nt${i}" value="${c.note.replace(/"/g,'&quot;')}" placeholder="Add a note…"><button class="btn sm" data-a="ok" data-i="${i}">Save</button></div>`:c.note?`<div class="nt">💬 ${c.note.replace(/</g,'&lt;')}</div>`:''}</div>`:'').join('')}
+  $('icF').addEventListener('click',e=>{const b=e.target.closest('button');if(b){flt=b.dataset.k;rF();rL()}});
+  $('icL').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=C[+b.dataset.i],a=b.dataset.a;
+    if(a==='s'||a==='n'){c.sent=a==='s';c.hand=true;if(!c.sent)c.f='';else if(!c.f)c.f='marked sent by Accounts';toast(`✋ ${c.n} marked ${c.sent?'sent':'not sent'}`)}
+    if(a==='note'){c.edit=!c.edit;rL();setTimeout(()=>{const x=$('nt'+b.dataset.i);x&&x.focus()},20);return}
+    if(a==='ok'){c.note=$('nt'+b.dataset.i).value.trim();c.edit=false}
+    rF();rL()});
+  $('icOut').innerHTML=['📥 Invoice INV-0091.pdf · Inbox · Mon, 14 Dec','📥 Timesheet + invoice WE 06/12.pdf · 12.Dec.26 folder · Tue, 8 Dec','📥 IMG_3398.jpeg · Inbox · Wed, 16 Dec'].join('<br>');
+  /* documents the Dash could not place */
+  const U=[{n:'Rafael Gomes Prado',no:'98',mb:'rafael.prado@mail.example',amt:608,why:'no crew member with that name worked this week',we:'WE 22/11 (16 Nov – 22 Nov)',tc:2421.25,also:[['WE 29/11',1200,' (sent 1)'],['WE 15/11',1380,''],['WE 08/11',2700,''],['WE 01/11',2427.5,'']]},
+    {n:'Rafael Gomes Prado',no:'98',mb:'rafael.prado@mail.example',amt:608,why:'no crew member with that name worked this week',we:'WE 22/11 (16 Nov – 22 Nov)',tc:2421.25,also:[['WE 29/11',1200,' (sent 1)'],['WE 15/11',1380,''],['WE 08/11',2700,''],['WE 01/11',2427.5,'']]},
+    {n:'Thiago Costa Ferraz Junior',no:'1',mb:'thiagocfj@mail.example',amt:517.5,why:'no crew member with that name worked this week',we:'WE 22/11 (16 Nov – 22 Nov)',tc:225,also:[['WE 15/11',292.5,'']]},
+    {n:'(no name)',no:'',file:'image.png',mb:'finance mailbox (ExpoPower)',amt:null,why:'no crew member with that name worked this week'}];
+  function rU(){const left=U.filter(u=>!u.done).length;$('icUT').textContent=left?`? The Dash could not place ${left} document${left>1?'s':''} for WE 13/12 — whose are they?`:'✓ Every document for WE 13/12 is placed';
+    $('icU').innerHTML=U.map((u,i)=>u.gone?'':u.done?`<div class="icu done"><div class="l1">✓ ${u.done}</div></div>`:`<div class="icu"><div class="l1">📥 invoice · <b>${u.n}</b>${u.no?' · '+u.no:''}${u.file?' · '+u.file:''} · 📫 ${u.mb}${u.amt!=null?' · '+money(u.amt):''} <span class="why">— ${u.why}</span>
+        <select data-i="${i}"><option value="">Whose is it?</option>${C.map(c=>`<option>${c.n}</option>`).join('')}</select><button class="ib" data-u="del" data-i="${i}" title="Delete">🗑</button><button class="ib" data-u="pay" data-i="${i}">💸 Pay — not on a job</button></div>
+        ${u.we?`<div class="l2">↳ <b>${u.n}</b> worked in ${u.we}: Time Clock ${money(u.tc)} <span class="ne">≠ ${money(u.amt)} on this one</span><button class="ib" data-u="move" data-i="${i}">⇠ Put it in ${u.we.split(' (')[0]}</button><span class="faint">· they also worked:</span> ${u.also.map(a=>`<a href="#" data-u="wk" data-w="${a[0]}">${a[0]} ${money(a[1])}${a[2]}</a>`).join(' · ')}</div>`:''}</div>`).join('')}
+  $('icU').addEventListener('change',e=>{const s=e.target.closest('select');if(s&&s.value){U[+s.dataset.i].done=`Placed with ${s.value} for WE 13/12 — the Dash will remember this`;rU()}});
+  $('icU').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;e.preventDefault();const u=U[+b.dataset.i],a=b.dataset.u;
+    if(a==='del'){u.gone=1;toast('🗑 Document removed from WE 13/12')}
+    if(a==='pay'){u.done='Paid outside a job — added to Payroll as a one-off'}
+    if(a==='move'){u.done=`Moved to ${u.we.split(' (')[0]} — it will be checked in that pay run`}
+    if(a==='wk'){toast(`Opening ${b.dataset.w} on Payroll (mockup)`);return}
+    rU()});
+  rF();rL();rU()})();
+</script>
+<script src="assets/shell.js?v=44"></script>
+</body></html>
