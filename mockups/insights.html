@@ -19,6 +19,11 @@
 .cols.ym{height:200px} .cols.ym > div{justify-content:center} .cols.ym i{max-width:22px}
 .cols i.py{background:#a3a9c2} .cols i.cy{background:#e9a93a}
 .ucs svg{width:100%;height:210px;display:block} .ucs text{font-size:11px;fill:var(--ink-3)}
+.cpt td,.cpt th{padding:10px 18px} .cpt td:first-child{font-weight:650} .cpt td.dash{color:var(--ink-3)} .cpt tr.ft td{background:#f7f8fa;font-weight:750;border-bottom:0}
+.cpt .sh{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end} .cpt .sh i{display:inline-block;height:6px;border-radius:3px;background:#e9a93a}
+.cpm{padding:10px 18px;border-top:1px solid var(--line-2)} .cpm button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.mnx{margin-left:8px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12px;color:var(--ink-2);flex:none} .mnx:hover{border-color:var(--ink)}
+.card-h .mnx:only-of-type{} .card.mini>*:not(.card-h){display:none !important} .card.mini>.card-h{border-bottom:0}
 .yt{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px} .yt th{background:#f1f2f7;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 10px;text-align:right} .yt th:first-child,.yt td:first-child{text-align:left}
 .yt td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:right;font-variant-numeric:tabular-nums} .yt tr.y td:first-child{font-weight:750} .yt td.t{font-weight:750}
 .yt tr.v td{font-size:12.5px;color:var(--ink-2)} .yt td.up{background:#e3f1e8;color:#1f6b40;font-weight:600} .yt td.dn{background:#fbe7e4;color:#b42318;font-weight:600} .yt td.fl{background:#fdf3e2}
@@ -32,7 +37,7 @@
     <div class="actions" style="align-items:center;gap:10px">
       <div class="seg" id="per"><button data-p="week">Week</button><button data-p="month" class="on">Month</button><button data-p="quarter">Quarter</button><button data-p="year">Year</button><button data-p="custom" class="cus" hidden>Custom</button></div>
       <div class="rng"><button id="rPrev" title="Previous period">‹</button><input type="date" id="rFrom" aria-label="From"><span>–</span><input type="date" id="rTo" aria-label="To"><button id="rNext" title="Next period">›</button></div>
-      <button class="btn" id="exp">Export report</button>
+      <button class="btn" id="allMin" title="Minimise all charts">▸ Minimise all</button><button class="btn" id="allMax" title="Expand all charts">▾ Expand all</button><button class="btn" id="exp">Export report</button>
     </div>
   </div>
 
@@ -64,6 +69,12 @@
     <div class="card-h"><h2>👷 Unique crew per month</h2><span class="faint" style="font-size:12.5px;margin-left:10px">yearly total = unique people across the whole year</span><span class="right faint" style="font-size:12px" id="ucL"></span></div>
     <div class="card-b"><div class="lg" id="ucLg"></div><div id="ucC"></div>
       <table class="yt" id="ucT"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🏢 Clients — pay by year</h2><span class="right faint" style="font-size:12px" id="cpL"></span></div>
+    <table class="yt cpt" id="cpT" style="margin-top:0"></table>
+    <div class="cpm" id="cpM"></div>
   </div>
 
   <div class="card">
@@ -160,7 +171,25 @@
     const line=(a,col)=>{const pts=a.map((v,i)=>v==null?null:[X(i),Yv(v)]).filter(Boolean);return `<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(q=>q.join(',')).join(' ')}"/>`+a.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Yv(v)}" r="4" fill="#fff" stroke="${col}" stroke-width="2"><title>${MS[i]}: ${N(v)}</title></circle>`).join('')};
     const grid=[0,.25,.5,.75,1].map(f=>{const v=mu*f;return `<line x1="${pl}" x2="${W-pr}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="#eceef3"/><text x="${pl-8}" y="${Yv(v)+4}" text-anchor="end">${Math.round(v)}</text>`}).join('');
     $('ucC').className='ucs';$('ucC').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${grid}${MS.map((m,i)=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${m}</text>`).join('')}${line(uc[P],'#a3a9c2')}${line(uc[Y],'#e9a93a')}</svg>`;
-    table('ucT',uc,uniq)}
+    table('ucT',uc,uniq);
+    /* clients — what each client paid us, by year */
+    const CP=['{{client_expolink}}','{{client_valuemart}}','{{client_brightside}}','{{client_summit}}','{{client_pxg}}','{{client_ridgeway}}','{{client_crowdline}}','{{client_northwind}}','{{client_inkwell}}','{{client_expoworks}}','{{client_eyecatch}}','Harbourline Displays','Southpoint Events','Metro Fitouts','Bluegum Exhibitions','Coastal Stands Co','Kestrel Retail Group','Ironbark Projects','Lumen Event Hire','Northshore Signage'];
+    const rows=CP.map((c,k)=>{const r=rnd(hash(c+Y)),base=940000/Math.pow(k+1,1.05)*(0.8+r()*0.4),cur=Math.round(base*(Y===TODAY.getFullYear()?0.96:1)),pr=r()<0.55?Math.round(base*(0.6+r()*0.5)):0;return[c,pr,cur]}).map(x=>[...x,x[1]+x[2]]).sort((a,b)=>b[3]-a[3]);
+    const GT=rows.reduce((t,x)=>t+x[3],0),T1=rows.reduce((t,x)=>t+x[1],0),T2=rows.reduce((t,x)=>t+x[2],0),mxs=rows[0][3]/GT;
+    const $m=v=>v?'$'+Math.round(v).toLocaleString('en-AU'):'—';
+    $('cpL').textContent=P+' – '+Y+' · ex GST';
+    const show=cpAll?rows:rows.slice(0,10);
+    $('cpT').innerHTML=`<tr><th>Client</th><th>${P}</th><th>${Y}</th><th>Total</th><th>Share</th></tr>`+show.map(([c,a,b,t])=>`<tr><td>${c}</td><td class="${a?'':'dash'}">${$m(a)}</td><td>${$m(b)}</td><td class="t">${$m(t)}</td><td><span class="sh"><i style="width:${(t/GT/mxs*70).toFixed(0)}px"></i>${Math.round(t/GT*100)}%</span></td></tr>`).join('')+
+      `<tr class="ft"><td>All ${rows.length} clients</td><td>${$m(T1)}</td><td>${$m(T2)}</td><td>${$m(GT)}</td><td>100%</td></tr>`;
+    $('cpM').innerHTML=`<button id="cpB">${cpAll?'▴ Show top 10':'▾ Show all '+rows.length+' clients'}</button>`;$('cpB').onclick=()=>{cpAll=!cpAll;yearly()}}
+  let cpAll=false;
+  /* minimise / expand every card (remembered) */
+  const MK='hq-insights-min',MIN=new Set(JSON.parse(localStorage.getItem(MK)||'[]'));
+  document.querySelectorAll('main .card').forEach((cd,k)=>{const h=cd.querySelector(':scope>.card-h');if(!h)return;const id=(h.querySelector('h2')?.textContent||'c'+k).replace(/[^a-z]/gi,'').slice(0,24);
+    const b=document.createElement('button');b.className='mnx';const set=()=>{const m=MIN.has(id);cd.classList.toggle('mini',m);b.textContent=m?'▸':'▾';b.title=m?'Expand':'Minimise'};
+    if(!h.querySelector('.right'))b.style.marginLeft='auto';b.onclick=()=>{MIN.has(id)?MIN.delete(id):MIN.add(id);localStorage.setItem(MK,JSON.stringify([...MIN]));set()};h.appendChild(b);set()});
+  $('allMin').onclick=()=>{document.querySelectorAll('main .card .mnx').forEach(b=>{if(b.textContent==='▾')b.click()})};
+  $('allMax').onclick=()=>{document.querySelectorAll('main .card .mnx').forEach(b=>{if(b.textContent==='▸')b.click()})};
   $('per').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b&&b.dataset.p!=='custom')setPer(b.dataset.p)});
   const step=k=>{if(per==='custom'){const n=days(from,to);from=add(from,k*n);to=add(to,k*n);draw();return}
     const ref=per==='week'?add(from,7*k):per==='month'?new Date(from.getFullYear(),from.getMonth()+k,1,12):per==='quarter'?new Date(from.getFullYear(),from.getMonth()+3*k,1,12):new Date(from.getFullYear()+k,0,1,12);setPer(per,ref)};
