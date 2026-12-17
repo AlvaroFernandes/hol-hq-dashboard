@@ -87,7 +87,7 @@
   app.className = 'app';
   const MINI = (() => { try { return localStorage.getItem('hq-nav-mini') === '1'; } catch (e) { return false; } })();
   if (MINI) app.classList.add('nav-mini');
-  if (area && area.id === 'accounts') app.classList.add('full-w');
+  if (area && (area.id === 'accounts' || area.id === 'insights')) app.classList.add('full-w');
   if (!document.getElementById('navMiniCss')) { const st = document.createElement('style'); st.id = 'navMiniCss'; st.textContent = `
     .app{transition:grid-template-columns .18s ease}
     .app.nav-mini{grid-template-columns:68px 1fr}
