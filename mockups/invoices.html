@@ -95,7 +95,7 @@
   $('wkNav').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(!s)return;const d=+s.dataset.w;if(d>0&&off>=0)return;off+=d;render()});
 
   /* invoices by client (accordion) */
-  const CL=[['{{client_valuemart}}','hol','Hourly'],['{{client_brightside}}','hol','Hourly'],['{{client_summit}}','hoi','Quote'],['{{client_crowdline}}','hol','Hourly'],['{{client_ridgeway}}','hoi','Hourly'],['{{client_expolink}}','hol','Quote'],['{{client_pxg}}','hoi','Hourly']];
+  const CL=[['{{client_valuemart}}','hol','Hourly'],['{{client_brightside}}','hol','Hourly'],['{{client_summit}}','hoi','Quote'],['{{client_crowdline}}','hol','Hourly'],['{{client_ridgeway}}','hoi','Hourly'],['{{client_expolink}}','hol','Quote'],['{{client_pxg}}','hoi','Hourly'],['{{client_northwind}}','hol','Hourly'],['{{client_inkwell}}','hoi','Quote']];
   const JOBS=['Racking packup','Store fit-out','Stand build – Hall 2','Warehouse – general labour','Showroom fit-out','Expo bump out','Event bump in'];
   const PPL=[['Lucas Moreira','Project Manager',74.74],['Mateus Ribeiro','Installer Shopfitting',59.43],['Isabela Gomes','Labour Experienced',46.32],['Rafael Souza','Installer Experienced',59.43],['Bruna Barros','Labour Experienced',46.32],['Thiago Lopes','Custom Builder',59.43]];
   const DAYS=[['2026-12-07','Monday'],['2026-12-08','Tuesday'],['2026-12-09','Wednesday'],['2026-12-10','Thursday']];
@@ -104,20 +104,22 @@
       if(c[2]==='Quote')lines.length=0;
       const ex=c[2]==='Quote'?[4800,7250,3900][k%3]:lines.reduce((t,l)=>t+l.h*l.r,0)+(k===0?120:0);
       return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
+  /* carried from past weeks (not sent to Xero yet) */
+  [[7,'WE 06/12',7],[8,'WE 29/11',14]].forEach(([i,w,dd])=>{INV[i].pw=w;INV[i].inv.forEach(v=>v.lines.forEach(l=>{const t=new Date(l.d+'T12:00:00');t.setDate(t.getDate()-dd);l.d=t.toISOString().slice(0,10)}))});
   INV[3].xd='15 Dec, 4:10 pm';INV[6].xd='15 Dec, 4:10 pm';
   const m2=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
   let fPay='All',fCo='All',fXe='All',open=-1,all=false;const SEL=new Set();
   const CO={All:'All',hol:'Hands On',hoi:'HO Installations'};
   function seg(id,opts,cur,cnt){$(id).innerHTML=opts.map(o=>`<button data-v="${o}" class="${o===cur?'on':''}">${CO[o]||o}<em>${cnt(o)}</em></button>`).join('')}
-  const okP=(x,v=fPay)=>v==='All'||x.pay===v,okC=(x,v=fCo)=>v==='All'||x.co===v,okX=(x,v=fXe)=>v==='All'||(v==='Sent')===!!x.xd,okA=x=>okP(x)&&okC(x)&&okX(x);
+  const okP=(x,v=fPay)=>v==='All'||x.pay===v,okC=(x,v=fCo)=>v==='All'||x.co===v,okX=(x,v=fXe)=>v==='All'||(v==='Past weeks'?!!x.pw&&!x.xd:(v==='Sent')===!!x.xd),okA=x=>okP(x)&&okC(x)&&okX(x);
   function rInv(){const vis=INV.map((x,i)=>[x,i]).filter(([x])=>okA(x));
     seg('fPay',['All','Hourly','Quote'],fPay,o=>INV.filter(x=>okP(x,o)&&okC(x)&&okX(x)).length);
     seg('fCo',['All','hol','hoi'],fCo,o=>INV.filter(x=>okC(x,o)&&okP(x)&&okX(x)).length);
-    seg('fXe',['All','Sent','Not sent'],fXe,o=>INV.filter(x=>okX(x,o)&&okP(x)&&okC(x)).length);
+    seg('fXe',['All','Sent','Not sent','Past weeks'],fXe,o=>INV.filter(x=>okX(x,o)&&okP(x)&&okC(x)).length);
     const ni=vis.reduce((t,[x])=>t+x.inv.length,0),tex=vis.reduce((t,[x])=>t+x.inv.reduce((a,v)=>a+v.ex,0),0);
     $('ivT').innerHTML=`🧾 Invoices by client <span class="faint" style="font-weight:500;font-size:13px">· ${vis.length} client${vis.length===1?'':'s'} · ${ni} invoice${ni===1?'':'s'} · ${m2(tex)} ex GST · ${m2(tex*1.1)} incl</span>`;
     $('ivB').innerHTML=vis.map(([x,i])=>{const ex=x.inv.reduce((a,v)=>a+v.ex,0),ap=x.inv.filter(v=>v.st==='Approved').length,np=x.inv.filter(v=>!v.po).length,o=all||open===i;
-      const row=`<tr class="jr ${o?'open':''} ${SEL.has(i)?'sel':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><input type="checkbox" class="ck" data-c="${i}" ${SEL.has(i)?'checked':''}></td><td><b>${x.c}</b></td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${m2(ex)}</td><td class="r faint">${m2(ex*.1)}</td><td class="r"><b>${m2(ex*1.1)}</b></td><td>${ap===x.inv.length?'<span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ all approved</span>':`<span class="faint">${ap} / ${x.inv.length} approved</span>`}${np?' <span class="cot" style="background:#fbe9e7;color:#c0392b">⚠ no PO</span>':''}</td><td>${x.xd?`<span class="cot" style="background:#e8f4ec;color:#2f7a4f" title="Sent ${x.xd}">✓ Sent</span>`:'<span class="cot" style="background:#eef0f5;color:var(--ink-3)">Not sent</span>'}</td></tr>`;
+      const row=`<tr class="jr ${o?'open':''} ${SEL.has(i)?'sel':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><input type="checkbox" class="ck" data-c="${i}" ${SEL.has(i)?'checked':''}></td><td><b>${x.c}</b></td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${m2(ex)}</td><td class="r faint">${m2(ex*.1)}</td><td class="r"><b>${m2(ex*1.1)}</b></td><td>${ap===x.inv.length?'<span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ all approved</span>':`<span class="faint">${ap} / ${x.inv.length} approved</span>`}${np?' <span class="cot" style="background:#fbe9e7;color:#c0392b">⚠ no PO</span>':''}</td><td>${x.xd?`<span class="cot" style="background:#e8f4ec;color:#2f7a4f" title="Sent ${x.xd}">✓ Sent</span>`:'<span class="cot" style="background:#eef0f5;color:var(--ink-3)">Not sent</span>'}${x.pw?` <span class="cot" style="background:#fdf0dc;color:#a16c1d" title="Carried from ${x.pw} — still not in Xero">↩ ${x.pw}</span>`:''}</td></tr>`;
       return row+(o?`<tr class="acc"><td colspan="11">${x.inv.map((v,k)=>acc(x,i,v,k)).join('')}</td></tr>`:'')}).join('')||'<tr><td colspan="11" class="faint" style="padding:16px">No clients for this filter.</td></tr>';
     const selV=vis.filter(([x,i])=>SEL.has(i)),n=selV.reduce((t,[x])=>t+x.inv.length,0);$('ivX').disabled=!selV.length;$('ivX').textContent=selV.length?`⬆ Export ${n} invoice${n===1?'':'s'} to Xero (${selV.length} client${selV.length===1?'':'s'})`:'⬆ Export to Xero';
     $('ivAllCk').checked=vis.length>0&&vis.every(([x,i])=>SEL.has(i));$('ivAllCk').indeterminate=!$('ivAllCk').checked&&selV.length>0}
@@ -125,7 +127,7 @@
     if(x.pay==='Quote')body=`<div style="padding:12px 16px;font-size:13px">📝 Quoted job — charged at the quoted price: <b>${m2(v.ex)}</b> ex GST. <span class="faint">No hourly lines.</span></div>`;
     else{let cur='';const rows=[];
       if(v.park)rows.push(`<tr><td>${v.lines[0].d}</td><td>${v.lines[0].dn}</td><td></td><td>${Math.min(4,v.lines.length)} ×</td><td class="faint">Parking allowance</td><td class="r">—</td><td class="r">$30.00</td><td class="r"><b>${m2(Math.min(4,v.lines.length)*30)}</b></td></tr>`);
-      v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="8">📅 ${l.dn} ${+l.d.slice(8)} Dec · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`)}
+      v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="8">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`)}
         rows.push(`<tr><td>${l.d}</td><td>${l.dn}</td><td>${l.n}</td><td>${l.pos}</td><td>${l.t}${l.tr?'<span class="tg">+1h travel</span>':''}${l.chk?'<span class="tg ok">✓ Daily check</span>':''}</td><td class="r"><b>${l.h.toFixed(2)}</b></td><td class="r">${m2(l.r)}</td><td class="r"><b>${m2(l.h*l.r)}</b></td></tr>`)});
       body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
     return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span><span class="tot">ex GST <b style="color:var(--ink)">${m2(v.ex)}</b> · GST ${m2(v.ex*.1)} · <b>${m2(v.ex*1.1)}</b> incl</span></div>
@@ -147,11 +149,11 @@
   /* project report modal */
   let rpCur=null;
   function openRep(i,k){const x=INV[i],v=x.inv[k];rpCur={x,v};
-    $('rpNo').value=v.no;$('rpWk').value=v.wk||'12. 07th - 13th December';$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
+    $('rpNo').value=v.no;$('rpWk').value=v.wk||({'WE 06/12':'11. 30th November - 06th December','WE 29/11':'10. 23rd - 29th November'}[x.pw]||'12. 07th - 13th December');$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
   function rpDraw(){const {x,v}=rpCur,esc=t=>t.replace(/</g,'&lt;'),no=esc($('rpNo').value),wk=esc($('rpWk').value);v.wk=$('rpWk').value;v.ref=$('rpRef').value;
     const cl=x.c,ref=esc(v.ref)||(cl+' – '+v.job),job=v.job;let rows='';
     if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.ex)}</td><td class="r tt">${m2(v.ex)}</td></tr>`;
-    else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} Dec · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
+    else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
         const [st,fi]=l.t.split('–'),dd=l.d.split('-');rows+=`<tr><td>${dd[2]}/${dd[1]}/${dd[0]}</td><td>${l.dn}</td><td>${cl} – ${job} - BUMP IN</td><td>${l.n}</td><td>${st}:00</td><td>${fi}:00</td><td>0:30:00</td><td>${l.tr?'1:00:00':'0:00:00'}</td><td class="r">${l.h.toFixed(2)}</td><td>${l.pos==='Project Manager'?l.pos:l.pos.split(' ')[0]}</td><td class="r">${m2(l.r)}</td><td class="r tt">${m2(l.h*l.r)}</td></tr>`});
       if(v.park){const n=Math.min(4,v.lines.length);rows+=`<tr class="pk"><td></td><td></td><td>${cl} – ${job}</td><td>Parking</td><td></td><td></td><td></td><td></td><td class="r">${n.toFixed(2)}</td><td>Parking</td><td class="r">$30.00</td><td class="r tt">${m2(n*30)}</td></tr>`}}
     $('rpDoc').innerHTML=`<div class="rp-top"><div class="rp-logo">HANDS ON</div><div class="rp-title"><h3>PROJECT REPORT</h3><div><b>${no}</b><span class="d">●</span>${wk}</div></div></div>
