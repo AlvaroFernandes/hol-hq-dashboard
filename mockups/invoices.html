@@ -7,14 +7,16 @@
 <main class="page">
   <div class="page-head">
     <div><h1>Invoices</h1><p>Finished jobs that need an invoice, and invoices waiting on payment.</p></div>
-    <div class="actions"><button class="btn">Export</button><button class="btn dark">Create 9 invoices in Xero</button></div>
+    <div class="actions" style="align-items:center;gap:12px"><div class="weeknav" id="wkNav"><span data-w="-1" title="Previous week">‹</span><b id="wkLab" style="font-weight:600"></b><span data-w="1" id="wkNext" title="Next week">›</span></div><button class="btn">Export</button><button class="btn dark">Create 9 invoices in Xero</button></div>
   </div>
 
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label">Ready to invoice</div><div class="k-val num">$38,420</div><div class="k-sub">9 jobs · hours approved</div></div>
-    <div class="card kpi"><div class="k-label">Waiting on hours</div><div class="k-val num">$12,900</div><div class="k-sub">4 jobs · timesheets in review</div></div>
-    <div class="card kpi"><div class="k-label">Sent, unpaid</div><div class="k-val num">$64,105</div><div class="k-sub">22 invoices</div></div>
-    <div class="card kpi"><div class="k-label">Overdue</div><div class="k-val num" style="color:var(--red)">$8,760</div><div class="k-sub">3 invoices · oldest 41 days</div></div>
+  <div class="grid ik6" style="margin-bottom:16px">
+    <div class="card kpi"><div class="k-label">All jobs</div><div class="k-val num" id="kJ"></div><div class="k-sub" id="kJs"></div></div>
+    <div class="card kpi"><div class="k-label">All clients</div><div class="k-val num" id="kC"></div><div class="k-sub" id="kCs"></div></div>
+    <div class="card kpi"><div class="k-label">Total invoices</div><div class="k-val num" id="kI"></div><div class="k-sub" id="kIs"></div></div>
+    <div class="card kpi"><div class="k-label">Total amount with GST</div><div class="k-val num" id="kA"></div><div class="k-sub" id="kAs"></div></div>
+    <div class="card kpi"><div class="k-label">Total amount without GST</div><div class="k-val num" id="kX"></div><div class="k-sub" id="kXs"></div></div>
+    <div class="card kpi"><div class="k-label">Invoices without PO</div><div class="k-val num" id="kP" style="color:#a16c1d"></div><div class="k-sub" id="kPs"></div></div>
   </div>
 
   <div class="ptabs"><a class="on" href="#">Not invoiced yet <span class="count">13</span></a><a href="#">Sent <span class="count">22</span></a><a href="#">Overdue <span class="count">3</span></a><a href="#">Paid</a><a href="#">Accounts emails</a></div>
@@ -33,5 +35,21 @@
     </table>
   </div>
 </main>
+<style>.ik6{grid-template-columns:repeat(6,minmax(0,1fr))} .ik6 .k-val{font-size:clamp(20px,1.7vw,28px)} @media (max-width:1200px){.ik6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#wkNext.off{opacity:.35;cursor:default}</style>
+<script type="text/hq">
+(function(){const $=id=>document.getElementById(id);const MON=new Date('2026-12-14T00:00');let off=0;
+  const fmt=d=>d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'});
+  const W=o=>{const k=Math.abs(o)%5;return{j:[25,22,28,19,24][k],c:[6,5,7,5,6][k],i:[13,18,21,16,19][k],ex:[38420,41250.5,47980,35210,43760.25][k]}};
+  function render(){const a=new Date(MON);a.setDate(a.getDate()+off*7);const b=new Date(a);b.setDate(b.getDate()+6);$('wkLab').textContent=fmt(a)+' – '+fmt(b);$('wkNext').classList.toggle('off',off>=0);
+    const w=W(off),inc=w.ex*1.1,cur=off===0;
+    $('kJ').textContent=w.j;$('kJs').textContent=cur?'9 ready to invoice · 4 waiting on hours':'all finished';
+    $('kC').textContent=w.c;$('kCs').textContent='with jobs this week';
+    $('kI').textContent=cur?w.i:w.i+(off<0?5:0);$('kIs').textContent=cur?'9 to create · 4 sent':'all sent';
+    $('kA').textContent='$'+inc.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});const m=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});$('kAs').textContent='GST '+m(inc-w.ex);$('kX').textContent=m(w.ex);$('kXs').textContent='before GST';
+    const np=[3,2,4,1,2][Math.abs(off)%5];$('kP').textContent=np;$('kPs').textContent=np?'client needs a PO · ask before sending':'all have a PO'}
+  $('wkNav').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(!s)return;const d=+s.dataset.w;if(d>0&&off>=0)return;off+=d;render()});
+  render()})();
+</script>
 <script src="assets/shell.js?v=45"></script>
 </body></html>
