@@ -54,7 +54,8 @@
       { id: 'pemail', label: 'Email', href: 'payroll-email.html', count: 4, group: 'Payroll' },
       { id: 'invcheck', label: 'Invoice Check', href: 'invoice-check.html', count: 4, group: 'Payroll' },
       { id: 'invoices', label: 'Invoices', href: 'invoices.html', count: 9, group: 'Invoices & reports' },
-      { id: 'reports', label: 'Reports', href: 'reports.html', group: 'Invoices & reports' } ]},
+      { id: 'reports', label: 'Reports', href: 'reports.html', group: 'Invoices & reports' },
+      { id: 'aclients', label: 'Clients & rates', href: 'clients.html?area=accounts', group: 'Clients & rates' } ]},
     { id: 'insights', label: 'Insights', icon: 'chart', pages: [
       { id: 'insights', label: 'Insights', href: 'insights.html' } ]},
     { id: 'admin', label: 'Admin', icon: 'key', pages: [
@@ -62,7 +63,8 @@
       { id: 'automations', label: 'Automations', href: 'automations.html' } ]},
   ];
 
-  const page = document.body.dataset.page;
+  // the same page can live in two areas: ?area=accounts picks the Accounts copy
+  const page = (document.body.dataset.page === 'clients' && new URLSearchParams(location.search).get('area') === 'accounts') ? 'aclients' : document.body.dataset.page;
   const area = AREAS.find(a => a.pages.some(p => p.id === page));
   const main = document.querySelector('main');
 
