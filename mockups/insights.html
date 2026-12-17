@@ -14,11 +14,13 @@
 .rng input{border:0;font:inherit;font-size:13px;color:var(--ink);background:none;padding:3px 4px}
 .rng span{color:var(--ink-3)} .rng button{border:0;background:none;cursor:pointer;font-size:15px;color:var(--ink-2);padding:2px 6px;border-radius:6px} .rng button:hover{background:var(--line-2)} .rng button:disabled{opacity:.3;cursor:default}
 .seg button.cus{font-style:italic}
+.ik8{grid-template-columns:repeat(4,minmax(0,1fr))} @media (max-width:1000px){.ik8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kb{border-left:4px solid var(--kc)} .kb .k-val{font-size:clamp(22px,2vw,30px)} .kb .k-sub{line-height:1.45}
 </style></head>
 <body data-page="insights">
 <main class="page">
   <div class="page-head">
-    <div><h1>Insights</h1><p>How the business is doing: revenue, margin, fill rate and reliability.</p></div>
+    <div><h1>Insights</h1><p>How the business is doing: revenue, margin, what we paid contractors and TFN staff, bookings, crew and clients.</p></div>
     <div class="actions" style="align-items:center;gap:10px">
       <div class="seg" id="per"><button data-p="week">Week</button><button data-p="month" class="on">Month</button><button data-p="quarter">Quarter</button><button data-p="year">Year</button><button data-p="custom" class="cus" hidden>Custom</button></div>
       <div class="rng"><button id="rPrev" title="Previous period">‹</button><input type="date" id="rFrom" aria-label="From"><span>–</span><input type="date" id="rTo" aria-label="To"><button id="rNext" title="Next period">›</button></div>
@@ -26,11 +28,15 @@
     </div>
   </div>
 
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="k-label" id="kRl">Revenue</div><div class="k-val num" id="kR"></div><div class="k-sub" id="kRs"></div></div>
-    <div class="card kpi"><div class="k-label">Gross margin</div><div class="k-val num" id="kM"></div><div class="k-sub" id="kMs"></div></div>
-    <div class="card kpi"><div class="k-label">Fill rate</div><div class="k-val num" id="kF"></div><div class="k-sub">shifts filled 24h before start</div></div>
-    <div class="card kpi"><div class="k-label">Show-up rate</div><div class="k-val num" id="kS"></div><div class="k-sub">on time · in this period</div></div>
+  <div class="grid ik8" style="margin-bottom:16px">
+    <div class="card kpi kb" style="--kc:#1f2f5c"><div class="k-label" id="kRl">Revenue</div><div class="k-val num" id="kR"></div><div class="k-sub" id="kRs"></div></div>
+    <div class="card kpi kb" style="--kc:#7c3aed"><div class="k-label">Gross margin</div><div class="k-val num" id="kM"></div><div class="k-sub" id="kMs"></div></div>
+    <div class="card kpi kb" style="--kc:#2f8f5b"><div class="k-label">Paid to contractors</div><div class="k-val num" id="kC"></div><div class="k-sub" id="kCs"></div></div>
+    <div class="card kpi kb" style="--kc:#0e7490"><div class="k-label">Wages TFN</div><div class="k-val num" id="kW"></div><div class="k-sub" id="kWs"></div></div>
+    <div class="card kpi kb" style="--kc:#0f766e"><div class="k-label">Total wage TFN</div><div class="k-val num" id="kT"></div><div class="k-sub" id="kTs"></div></div>
+    <div class="card kpi kb" style="--kc:#4f6ef7"><div class="k-label">Bookings (person-shifts)</div><div class="k-val num" id="kB"></div><div class="k-sub" id="kBs"></div></div>
+    <div class="card kpi kb" style="--kc:#d0632a"><div class="k-label">Unique crew</div><div class="k-val num" id="kU"></div><div class="k-sub" id="kUs"></div></div>
+    <div class="card kpi kb" style="--kc:#c08a2a"><div class="k-label">Clients</div><div class="k-val num" id="kK"></div><div class="k-sub" id="kKs"></div></div>
   </div>
 
   <div class="grid g2" style="margin-bottom:16px">
@@ -85,11 +91,21 @@
     $('rNext').disabled=add(to,1)>TODAY;
     const r=rnd(hash(iso(from)+iso(to))),n=days(from,to),rp=rnd(hash(iso(add(from,-n))+iso(add(from,-1))));
     const daily=5600+r()*900,rev=daily*n*(0.92+r()*0.16),prev=daily*n*(0.9+rp()*0.2),dv=(rev-prev)/prev*100;
-    const mg=24+r()*7,mgp=24+rp()*7,fill=90+r()*8,show=88+r()*9;
-    $('kRl').textContent='Revenue · '+label();$('kR').textContent=money(rev);
+    const mg=24+r()*7,mgp=24+rp()*7;
+    $('kRl').textContent='Revenue · '+label();$('kR').textContent='$'+Math.round(rev).toLocaleString('en-AU');
     $('kRs').innerHTML=`<span class="${dv>=0?'delta-up':'delta-down'}">${dv>=0?'▲':'▼'} ${Math.abs(dv).toFixed(0)}%</span> vs ${prevName[per]}`;
     $('kM').textContent=mg.toFixed(1)+'%';const dm=mg-mgp;$('kMs').innerHTML=`<span class="${dm>=0?'delta-up':'delta-down'}">${dm>=0?'▲':'▼'} ${Math.abs(dm).toFixed(1)} pts</span> vs ${prevName[per]}`;
-    $('kF').textContent=Math.round(fill)+'%';$('kS').textContent=Math.round(show)+'%';
+    /* where the money went: contractors + TFN staff (wages + on-costs) = cost of sales */
+    const cost=rev*(1-mg/100),tfnT=cost*(0.15+r()*0.06),con=cost-tfnT,wages=tfnT/1.235;
+    const ch=con/(44+r()*4),bh=ch*(1.13+r()*0.04),nw=Math.round(ch*0.011),noc=Math.round(ch*0.0065);
+    const bk=Math.round(ch/(6.6+r()*0.6)),crew=Math.round(Math.min(900,40+Math.sqrt(n)*44*(0.9+r()*0.2))),cls=Math.round(Math.min(82,9+Math.sqrt(n)*4*(0.9+r()*0.2)));
+    const N=v=>Math.round(v).toLocaleString('en-AU'),$$=v=>'$'+N(v);
+    $('kC').textContent=$$(con);$('kCs').innerHTML=`${N(ch)} crew-hours clocked · position rates, 4h min<br>booked ${N(bh)} h · ${N(nw)} not worked · ${N(noc)} on booked hours (no clock-out yet)`;
+    $('kW').textContent=$$(wages);$('kWs').textContent=`gross pay · ${N(wages/34.5)} h worked by TFN staff`;
+    $('kT').textContent=$$(tfnT);$('kTs').innerHTML=`wages + super 12% + payroll tax + workers comp<br>on-costs ${$$(tfnT-wages)}`;
+    $('kB').textContent=N(bk);$('kBs').textContent=`avg ${$$(rev/bk)} each`;
+    $('kU').textContent=N(crew);$('kUs').textContent='in this range';
+    $('kK').textContent=cls;$('kKs').textContent=iso(from)+' → '+iso(to);
     const B=buckets(),H=B.map(([l,a,b])=>{const rr=rnd(hash(iso(a)+'h')),d=days(a,b),sc=(d>=28?d*0.95:d)*(n<=14&&[0,6].includes(a.getDay())?0.45:1)*(60+rr()*45);return[l,sc,sc*(0.9+rr()*0.08)]});
     const mx=Math.max(...H.map(h=>h[1]));
     $('chart').innerHTML=H.map(h=>`<div title="${h[0]}: ${Math.round(h[1])}h scheduled · ${Math.round(h[2])}h worked"><i style="height:${(h[1]/mx*96).toFixed(1)}%"></i><i class="g" style="height:${(h[2]/mx*96).toFixed(1)}%"></i></div>`).join('');
