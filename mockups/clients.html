@@ -113,7 +113,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   $('clRf').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){const t=document.createElement('div');t.textContent=b.dataset.rt;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60';document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}});
   function show(i){curI=i;const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
     $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=p.d;
-    $('clC').innerHTML=`<span class="chip brand">Rate card · ${p.rc}</span>`+p.c.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join('');
+    $('clC').innerHTML=[p.pay==='Quote'?'📝 Quote':'🕘 Hourly',p.c.some(x=>x[0]==='PO required')?'PO required':'',p.ss?'Subcontractor Statement':'',p.sw?'SWMS':''].filter(Boolean).map(t=>`<span class="chip">${t}</span>`).join('');
     $('clCR').innerHTML=`<div><span class="label">Bookings contact</span>${p.b}</div><div><span class="label">Accounts contact</span>${p.a}</div><div style="grid-column:1/-1"><span class="label">Rules</span><div class="rl"><span class="chip">${p.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span><span class="chip ${p.ss?'amber':''}">Subcontractor Statement · ${p.ss?'required':'not needed'}</span><span class="chip ${p.sw?'amber':''}">SWMS · ${p.sw?'required':'not needed'}</span></div></div>`;
     rfShow(p,n)}
   $('clL').addEventListener('click',e=>{const a=e.target.closest('a');if(a)show(+a.dataset.i)});
