@@ -19,11 +19,21 @@
 .cols.ym{height:200px} .cols.ym > div{justify-content:center} .cols.ym i{max-width:22px}
 .cols i.py{background:#a3a9c2} .cols i.cy{background:#e9a93a}
 .ucs svg{width:100%;height:210px;display:block} .ucs text{font-size:11px;fill:var(--ink-3)}
-.cpt td,.cpt th{padding:10px 18px} .cpt td:first-child{font-weight:650} .cpt td.dash{color:var(--ink-3)} .cpt tr.ft td{background:#f7f8fa;font-weight:750;border-bottom:0}
+.cpt td,.cpt th{padding:10px 18px} .cpt td:first-child{font-weight:650} .cpt td.dash{color:var(--ink-3)} .cpt tr.ft td,.yt tr.ft td{background:#f7f8fa;font-weight:750;border-bottom:0}
 .cpt .sh{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end} .cpt .sh i{display:inline-block;height:6px;border-radius:3px;background:#e9a93a}
 .cpm{padding:10px 18px;border-top:1px solid var(--line-2)} .cpm button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .mnx{margin-left:8px;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12px;color:var(--ink-2);flex:none} .mnx:hover{border-color:var(--ink)}
 .card-h .mnx:only-of-type{} .card.mini>*:not(.card-h){display:none !important} .card.mini>.card-h{border-bottom:0}
+.csel2{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;font-weight:600;background:#fff;max-width:280px}
+.sub-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-top:18px}
+.crf{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .crq{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;min-width:220px}
+.seg2{display:inline-flex;background:var(--line-2);border-radius:9px;padding:2px} .seg2 button{border:0;background:none;padding:5px 11px;border-radius:7px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap} .seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.crt td{vertical-align:top} .crt td.nm{font-weight:650;text-align:left} .crt .pos{text-align:left;font-size:12px;color:var(--ink-2);line-height:1.6} .crt .pos b{color:var(--ink);font-weight:700}
+.stk{display:grid;grid-template-columns:48px 1fr;gap:8px 10px;align-items:center;font-weight:700;font-size:13px} .stk .b{display:flex;height:22px;border-radius:6px;overflow:hidden} .stk .b i{display:flex;align-items:center;padding-left:6px;font-style:normal;font-size:10.5px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px}
+.pct th,.pct td{white-space:nowrap} .pct td.hl{background:#e8eefc;color:#2f5bd3;font-weight:650} .pct .mini{display:inline-flex;width:90px;height:8px;border-radius:4px;overflow:hidden;vertical-align:middle} .pct .mini i{display:block;height:100%}
+.ms td.hi{background:#e3f1e8;color:#1f6b40} .ms td.mid{background:#fdf3e2} .ms td.lo{background:#fbe7e4;color:#b42318}
+.cg td.up{background:#e3f1e8;color:#1f6b40;font-weight:650} .cg td.dn{background:#fbe7e4;color:#b42318;font-weight:650}
 .yt{width:100%;border-collapse:collapse;font-size:13px;margin-top:16px} .yt th{background:#f1f2f7;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:9px 10px;text-align:right} .yt th:first-child,.yt td:first-child{text-align:left}
 .yt td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:right;font-variant-numeric:tabular-nums} .yt tr.y td:first-child{font-weight:750} .yt td.t{font-weight:750}
 .yt tr.v td{font-size:12.5px;color:var(--ink-2)} .yt td.up{background:#e3f1e8;color:#1f6b40;font-weight:600} .yt td.dn{background:#fbe7e4;color:#b42318;font-weight:600} .yt td.fl{background:#fdf3e2}
@@ -60,6 +70,11 @@
   </div>
 
   <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>📊 Month share — % of the year's pay</h2><span class="faint" style="font-size:12.5px;margin-left:10px">where each year's money lands</span><span class="right faint" style="font-size:12px" id="msL"></span></div>
+    <div class="card-b"><table class="yt" id="msT" style="margin-top:0"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h2>🧰 Bookings per month</h2><span class="faint" style="font-size:12.5px;margin-left:10px">person-shifts</span><span class="right faint" style="font-size:12px" id="bmL"></span></div>
     <div class="card-b"><div class="lg" id="bmLg"></div><div class="cols ym" id="bmC"></div><div class="xl" id="bmX"></div>
       <table class="yt" id="bmT"></table></div>
@@ -77,12 +92,54 @@
     <div class="cpm" id="cpM"></div>
   </div>
 
+  <div class="grid g2" style="margin-bottom:16px;align-items:start">
+    <div class="card"><div class="card-h"><h2>💰 Top clients — cumulative share</h2><span class="right faint" style="font-size:12px" id="tcL"></span></div>
+      <table class="yt" id="tcT" style="margin-top:0"></table></div>
+    <div class="card"><div class="card-h"><h2>📈 Client growth — year vs year</h2><span class="right faint" style="font-size:12px" id="cgL"></span></div>
+      <table class="yt" id="cgT" style="margin-top:0"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2 id="cdH">🔎 Client detailed</h2><span class="right"><select class="csel2" id="cdS" aria-label="Client"></select></span></div>
+    <div class="card-b"><table class="yt" id="cdT" style="margin-top:0"></table>
+      <div class="sub-t">Biggest weeks</div><table class="yt" id="cdW" style="margin-top:4px"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2 id="crH">🏅 Crew ranking</h2><span class="faint" style="font-size:12.5px;margin-left:10px">by what they were paid</span></div>
+    <div class="card-b">
+      <div class="crf"><div class="seg2" id="crY"></div><div class="seg2" id="crS"></div><input class="crq" id="crQ" placeholder="🔍 Any crew member…"><span class="faint" style="font-size:12px" id="crN"></span></div>
+      <table class="yt crt" id="crT" style="margin-top:8px"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🗺 Pay share by state</h2><span class="right faint" style="font-size:12px" id="psL"></span></div>
+    <div class="card-b" id="psB"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🧩 Pay share by position</h2><span class="right faint" style="font-size:12px" id="ppL"></span></div>
+    <div class="card-b" id="ppB"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🧩 Position share per client</h2><span class="faint" style="font-size:12.5px;margin-left:10px">each client's crew split by position · crew-hours worked</span></div>
+    <div style="overflow-x:auto"><table class="yt pct" id="pcT" style="margin-top:0"></table></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>🎪 Pay share by job type</h2><span class="right faint" style="font-size:12px" id="pjL"></span></div>
+    <div class="card-b" id="pjB"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h2>📅 Biggest weeks</h2><span class="faint" style="font-size:12.5px;margin-left:10px">ranked by bookings worked</span><span class="right faint" style="font-size:12px" id="bwL"></span></div>
+    <table class="yt bwt" id="bwT" style="margin-top:0"></table>
+  </div>
+
   <div class="card">
-    <div class="card-h"><h2>Job profit</h2><span class="right"><span class="select">Sort: <b>Lowest margin</b></span></span></div>
-    <table>
-      <thead><tr><th>Job</th><th>Client</th><th class="r">Hours</th><th class="r">Charged</th><th class="r">Crew cost</th><th class="r">Margin</th></tr></thead>
-      <tbody class="num" id="jp"></tbody>
-    </table>
+    <div class="card-h"><h2>🏗 Biggest jobs</h2><span class="faint" style="font-size:12.5px;margin-left:10px">by revenue in the range</span><span class="right faint" style="font-size:12px" id="bjL"></span></div>
+    <table class="yt bjt" id="bjT" style="margin-top:0"></table>
   </div>
 </main>
 <script type="text/hq">
@@ -115,7 +172,6 @@
     let s=new Date(from);while(s<=to){const e=new Date(s.getFullYear(),s.getMonth()+1,0,12);out.push([MS[s.getMonth()]+(n>400?' '+String(s.getFullYear()).slice(2):''),s,e>to?new Date(to):e]);s=new Date(s.getFullYear(),s.getMonth()+1,1,12)}return out}
   const money=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'m':v>=1e4?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v).toLocaleString('en-AU');
   const CL=['{{client_pxg}}','{{client_brightside}}','{{client_summit}}','{{client_expolink}}','{{client_valuemart}}','{{client_ridgeway}}'];
-  const JOBS=[['{{site_pharmacy}}','{{client_ridgeway}}'],['Racking Packup','{{client_valuemart}}'],['{{event_tennis}}','{{client_expolink}}'],['Optiver @ NeurIPS','{{client_pxg}}'],['Stand build – Hall 2','{{client_summit}}'],['Store fit-out','{{client_brightside}}']];
   function draw(){
     $('rFrom').value=iso(from);$('rTo').value=iso(to);
     document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',b.dataset.p===per));$('per').querySelector('.cus').hidden=per!=='custom';
@@ -145,9 +201,7 @@
     $('chartT').innerHTML=`Total <b style="color:var(--ink)">$${Math.round(rev).toLocaleString('en-AU')}</b> · average ${sh(rev/H.length)} per ${n<=14?'day':n<=95?'week':'month'} · best ${best[0]} ${sh(best[1])}`;
     $('mcl').textContent=label();
     $('mc').innerHTML=CL.map(c=>[c,Math.round(19+r()*16)]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div><div class="row" style="justify-content:space-between"><span>${c}</span><b class="num">${v}%</b></div><div class="bar"><i class="${v>=30?'g':v>=26?'':v>=23?'a':'r'}" style="width:${v*2.5}%"></i></div></div>`).join('');
-    const sc=Math.max(.15,Math.min(6,n/30));
-    $('jp').innerHTML=JOBS.map(([j,c])=>{const h=Math.round((12+r()*290)*sc*2)/2,ch=h*(62+r()*14),m=15+r()*22,cost=ch*(1-m/100);return[j,c,h,ch,cost,m]}).sort((a,b)=>a[5]-b[5]).slice(0,5)
-      .map(([j,c,h,ch,cost,m])=>`<tr><td><b>${j}</b></td><td>${c}</td><td class="r">${h}</td><td class="r">$${Math.round(ch).toLocaleString('en-AU')}</td><td class="r">$${Math.round(cost).toLocaleString('en-AU')}</td><td class="r" style="${m<20?'color:var(--red);font-weight:600':m<24?'color:var(--amber);font-weight:600':m>=32?'color:var(--green);font-weight:600':''}">${Math.round(m)}%</td></tr>`).join('');yearly()}
+    yearly()}
   /* year vs previous year: bookings (bars) and unique crew (line) */
   function yearly(){const Y=to.getFullYear(),P=Y-1,lastM=Y<TODAY.getFullYear()?11:TODAY.getMonth();
     const gen=(y,base,k)=>{const r=rnd(hash('y'+y+k)),g=1+(y-2025)*0.18;return MS.map((m,i)=>{if(y===TODAY.getFullYear()&&i>TODAY.getMonth())return null;const season=[.55,.75,.95,.8,1.05,.9,.88,1.08,.98,1.15,1.1,.7][i],part=(y===TODAY.getFullYear()&&i===TODAY.getMonth())?TODAY.getDate()/31:1;return Math.round(base*g*season*(0.85+r()*0.3)*part)})};
@@ -181,8 +235,78 @@
     const show=cpAll?rows:rows.slice(0,10);
     $('cpT').innerHTML=`<tr><th>Client</th><th>${P}</th><th>${Y}</th><th>Total</th><th>Share</th></tr>`+show.map(([c,a,b,t])=>`<tr><td>${c}</td><td class="${a?'':'dash'}">${$m(a)}</td><td>${$m(b)}</td><td class="t">${$m(t)}</td><td><span class="sh"><i style="width:${(t/GT/mxs*70).toFixed(0)}px"></i>${Math.round(t/GT*100)}%</span></td></tr>`).join('')+
       `<tr class="ft"><td>All ${rows.length} clients</td><td>${$m(T1)}</td><td>${$m(T2)}</td><td>${$m(GT)}</td><td>100%</td></tr>`;
-    $('cpM').innerHTML=`<button id="cpB">${cpAll?'▴ Show top 10':'▾ Show all '+rows.length+' clients'}</button>`;$('cpB').onclick=()=>{cpAll=!cpAll;yearly()}}
+    $('cpM').innerHTML=`<button id="cpB">${cpAll?'▴ Show top 10':'▾ Show all '+rows.length+' clients'}</button>`;$('cpB').onclick=()=>{cpAll=!cpAll;yearly()};more(Y,P,bk,CP)}
   let cpAll=false;
+  /* ---- the rest of the dash's Insights: shares, rankings, biggest weeks & jobs (sample data) ---- */
+  const PAL=['#4f6ef7','#e8590c','#a3a9c2','#f2b84b','#1f9d6b','#c08a2a','#8b5cf6','#e03131','#22b8cf','#868e96'];
+  const POS=['Custom Builders','Labourers','Shell Builders','Supervisors','Team Leaders','Forklift Drivers','Installers','Project Managers','Others','(no role)'];
+  const STS=['NSW','VIC','QLD','WA'],JT=['Exhibition','Shopfitting','Tent'];
+  const shares=(key,k,skew,steady)=>{const r=rnd(hash(key)),w=Array.from({length:k},(_,i)=>(steady?(0.8+r()*0.4):Math.pow(r(),1.6))*(skew?skew[i]:1));const t=w.reduce((a,b)=>a+b,0);return w.map(v=>v/t)};
+  const pc=v=>v==null?'—':v<0.005?'<1%':Math.round(v*100)+'%';
+  const $n=v=>Math.round(v).toLocaleString('en-AU'),$d=v=>'$'+$n(v);
+  function stack(id,cats,P,Y,a,b){const row=(y,s)=>`<span>${y}</span><div class="b">${s.map((v,i)=>v>0.004?`<i style="width:${(v*100).toFixed(1)}%;background:${PAL[i]}" title="${cats[i]} ${pc(v)}">${v>=0.06?pc(v):''}</i>`:'').join('')}</div>`;
+    $(id).innerHTML=`<div class="stk">${row(P,a)}${row(Y,b)}</div><table class="yt"><tr><th></th><th>${P}</th><th>${Y}</th></tr>${cats.map((c,i)=>`<tr><td><span class="dot" style="background:${PAL[i]}"></span>${c}</td><td>${a[i]>0.004?pc(a[i]):'—'}</td><td>${b[i]>0.004?pc(b[i]):'—'}</td></tr>`).join('')}</table>`}
+  const FN=['Lucas','Mateus','Isabela','Rafael','Bruna','Thiago','Camila','Diego','Larissa','Gustavo','Renata','Felipe','Juliana','Bruno','Patricia','Rodrigo','Aline','Vinicius','Tatiane','Eduardo','Carla','Henrique','Natalia','Leonardo','Priscila','Daniel','Vanessa','Marcelo','Fernanda','Andre'];
+  const LN=['Moreira','Ribeiro','Gomes','Souza','Barros','Lopes','Teixeira','Martins','Araujo','Cardin','Freitas','Monteiro','Pires','Rocha','Viana','Duarte','Campos','Nogueira','Leal','Prado'];
+  const CREW=Array.from({length:60},(_,i)=>({n:FN[i%FN.length]+' '+LN[(i*7)%LN.length],st:STS[[0,0,0,1,1,2,0,1,3,0][i%10]]}));
+  let crYear=null,crSt='NSW',crQ='',cdC=0;
+  function more(Y,P,bk,CP){
+    /* month share */
+    const pay={[P]:bk[P].map(v=>v==null?null:v*283),[Y]:bk[Y].map(v=>v==null?null:v*283)};
+    $('msL').textContent=P+' & '+Y;
+    $('msT').className='yt ms';$('msT').innerHTML=`<tr><th>Year</th>${MS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr>`+[P,Y].map(y=>{const t=pay[y].reduce((a,v)=>a+(v||0),0);return `<tr class="y"><td>${y}</td>${pay[y].map(v=>{if(v==null)return '<td>—</td>';const s=v/t;return `<td class="${s>=0.1?'hi':s>=0.07?'mid':'lo'}">${Math.round(s*100)}%</td>`}).join('')}<td class="t">100%</td></tr>`}).join('');
+    /* clients by revenue this year */
+    const cr=CP.map((c,k)=>{const r=rnd(hash(c+Y)),base=940000/Math.pow(k+1,1.05)*(0.8+r()*0.4),cur=Math.round(base*(Y===TODAY.getFullYear()?0.96:1)),pr=r()<0.55?Math.round(base*(0.6+r()*0.5)):0;return{c,cur,pr}}).sort((a,b)=>b.cur-a.cur);
+    const tot=cr.reduce((t,x)=>t+x.cur,0);let cum=0;
+    $('tcL').textContent=Y;$('tcT').innerHTML=`<tr><th>#</th><th style="text-align:left">Client</th><th>Revenue</th><th>Share</th><th>Cum.</th></tr>`+cr.slice(0,15).map((x,i)=>{cum+=x.cur;return `<tr><td style="text-align:left">${i+1}</td><td style="text-align:left;font-weight:650">${x.c}</td><td>${$d(x.cur)}</td><td>${pc(x.cur/tot)}</td><td class="t">${pc(cum/tot)}</td></tr>`}).join('');
+    $('cgL').textContent=String(Y).slice(2)+' vs '+String(P).slice(2);$('cgT').className='yt cg';
+    $('cgT').innerHTML=`<tr><th style="text-align:left">Client</th><th>${P}</th><th>${Y}</th><th>${String(Y).slice(2)} vs ${String(P).slice(2)}</th></tr>`+cr.slice(0,15).map(x=>{const g=x.pr?(x.cur-x.pr)/x.pr*100:null;return `<tr><td style="text-align:left;font-weight:650">${x.c}</td><td>${x.pr?$d(x.pr):'—'}</td><td>${$d(x.cur)}</td>${g==null?'<td class="faint">new</td>':`<td class="${g>=0?'up':'dn'}">${g>=0?'+':''}${g.toFixed(0)}%</td>`}</tr>`}).join('');
+    /* client detailed */
+    $('cdS').innerHTML=cr.map((x,i)=>`<option value="${i}" ${i===cdC?'selected':''}>${x.c.replace(/<[^>]*>/g,'')}</option>`).join('');
+    const cx=cr[cdC]||cr[0];$('cdH').innerHTML='🔎 Client detailed — '+cx.c;
+    const cm=(y,amt)=>{const r=rnd(hash(cx.c+'m'+y)),w=MS.map((m,i)=>y===TODAY.getFullYear()&&i>TODAY.getMonth()?0:(0.4+r())*[.55,.75,.95,.8,1.05,.9,.88,1.08,.98,1.15,1.1,.7][i]),t=w.reduce((a,b)=>a+b,0);return w.map((v,i)=>amt&&v?amt*v/t:(y===TODAY.getFullYear()&&i>TODAY.getMonth()?null:null))};
+    const cdm={[P]:cm(P,cx.pr),[Y]:cm(Y,cx.cur)},vv=cdm[Y].map((v,i)=>v&&cdm[P][i]?(v-cdm[P][i])/cdm[P][i]*100:null),vt=cx.pr?(cx.cur-cx.pr)/cx.pr*100:null,cc=v=>v==null?'<td>—</td>':`<td class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(0)}%</td>`;
+    $('cdT').innerHTML=`<tr><th>Year</th>${MS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr>`+[P,Y].map(y=>`<tr class="y"><td>${y}</td>${cdm[y].map(v=>`<td>${v?$d(v):'—'}</td>`).join('')}<td class="t">${(y===Y?cx.cur:cx.pr)?$d(y===Y?cx.cur:cx.pr):'—'}</td></tr>`).join('')+`<tr class="v"><td>Var % ${String(Y).slice(2)} vs ${String(P).slice(2)}</td>${vv.map(cc).join('')}${cc(vt)}</tr>`;
+    const wk=Array.from({length:30},(_,i)=>{const s=add(new Date(Y,0,5,12),i*7+Math.floor(rnd(hash(cx.c+i))()*20)*7%300);return s}).filter(s=>s<=TODAY);
+    const cw=wk.map(s=>{const r=rnd(hash(cx.c+iso(s)));const rv=cx.cur/40*(0.5+r()*2);return[s,rv,Math.round(rv/290),Math.round(rv/950+r()*20)]}).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    const wl=s=>{const e=add(s,6);return s.getDate()+' '+MS[s.getMonth()]+' – '+e.getDate()+' '+MS[e.getMonth()]+' '+e.getFullYear()};
+    $('cdW').innerHTML=`<tr><th style="text-align:left">Week</th><th>Revenue</th><th>Bookings</th><th>People</th></tr>`+cw.map(w=>`<tr><td style="text-align:left">${wl(w[0])}</td><td>${$d(w[1])}</td><td>${w[2]}</td><td>${w[3]}</td></tr>`).join('');
+    /* crew ranking */
+    if(crYear==null||(crYear!==Y&&crYear!==P))crYear=Y;
+    $('crY').innerHTML=[Y,P].map(y=>`<button data-y="${y}" class="${y===crYear?'on':''}">${y}</button>`).join('');
+    $('crS').innerHTML=['All states',...STS].map(s=>`<button data-s="${s}" class="${s===crSt?'on':''}">${s}</button>`).join('');
+    $('crH').textContent='🏅 Crew ranking — '+crYear+' · '+crSt;
+    const crew=CREW.map((c,i)=>{const r=rnd(hash(c.n+crYear)),pay=Math.round(98000/Math.pow(i/3+1,0.55)*(0.75+r()*0.5)),bk2=Math.round(pay/(285+r()*40)),sh=shares(c.n+crYear+'p',POS.length,[1.2,.7,.6,1,.3,.25,.8,.6,.2,.05]);return{...c,pay,bk:bk2,avg:(6.2+r()*0.9).toFixed(1),big:Math.round(700+r()*600),sh}})
+      .filter(c=>(crSt==='All states'||c.st===crSt)&&(!crQ||c.n.toLowerCase().includes(crQ))).sort((a,b)=>b.pay-a.pay);
+    $('crN').textContent=crew.length+' people';
+    $('crT').innerHTML=`<tr><th style="text-align:left">#</th><th style="text-align:left">Name</th><th>Pay</th><th>Bookings</th><th>Avg hrs</th><th>Biggest day</th><th style="text-align:left">Share per position</th></tr>`+(crew.slice(0,20).map((c,i)=>`<tr><td style="text-align:left">${['🥇','🥈','🥉'][i]||i+1}</td><td class="nm">${c.n}</td><td>${$d(c.pay)}</td><td>${c.bk}</td><td>${c.avg}</td><td>${$d(c.big)}</td><td class="pos">${c.sh.map((v,k)=>[POS[k],v]).filter(x=>x[1]>=0.005).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`${p} <b>${pc(v)}</b>`).join(' · ')}</td></tr>`).join('')||'<tr><td colspan="7" class="faint" style="text-align:left">No crew for this filter.</td></tr>');
+    /* pay share by state / position / job type */
+    $('psL').textContent=$('ppL').textContent=$('pjL').textContent=P+' vs '+Y;
+    stack('psB',STS,P,Y,shares('st'+P,4,[4,5.5,.2,.02],1),shares('st'+Y,4,[4,4.2,1.6,.05],1));
+    stack('ppB',POS,P,Y,shares('po'+P,10,[2.3,4.5,0,1.6,0,1,.6,0,0,0],1),shares('po'+Y,10,[4.2,1.4,1.1,1.4,.2,.2,.8,.6,.05,.05],1));
+    stack('pjB',JT,P,Y,shares('jt'+P,3,[1.2,2,2],1),shares('jt'+Y,3,[8,1.8,.1],1));
+    /* position share per client */
+    const P8=POS.slice(0,9);
+    const pcr=cr.map(x=>({c:x.c,h:Math.round(x.cur/62),s:shares(x.c+'ps'+Y,9,[2,1,.6,1,.3,.3,.8,.4,.2])}));
+    const th=pcr.reduce((t,x)=>t+x.h,0),allS=P8.map((_,k)=>pcr.reduce((t,x)=>t+x.h*x.s[k],0)/th);
+    const mini=s=>`<span class="mini">${s.map((v,k)=>`<i style="width:${(v*100).toFixed(1)}%;background:${PAL[k]}"></i>`).join('')}</span>`;
+    $('pcT').innerHTML=`<tr><th style="text-align:left">Client</th><th>Crew-hours</th><th>Split</th>${P8.map(p=>`<th>${p}</th>`).join('')}</tr>`+pcr.map(x=>`<tr><td style="text-align:left;font-weight:650">${x.c}</td><td>${$n(x.h)} h</td><td>${mini(x.s)}</td>${x.s.map(v=>`<td class="${v>=0.3?'hl':''}">${v>=0.005?pc(v):'—'}</td>`).join('')}</tr>`).join('')+
+      `<tr class="ft"><td style="text-align:left;font-weight:750">All clients</td><td class="t">${$n(th)} h</td><td>${mini(allS)}</td>${allS.map(v=>`<td class="t">${pc(v)}</td>`).join('')}</tr>`;
+    /* biggest weeks & jobs in the selected range */
+    let ws=[],s0=add(from,-((from.getDay()+6)%7));const wkEnd=to<TODAY?to:TODAY,few=Math.round((wkEnd-s0)/6048e5)+1<8;if(few)s0=add(wkEnd,-7*26-((wkEnd.getDay()+6)%7));
+    for(let s=new Date(s0);s<=wkEnd;s=add(s,7))ws.push(s);
+    const bw=ws.map(s=>{const r=rnd(hash('w'+iso(s)));const b=Math.round(330+r()*300);return[s,b,Math.round(b*(0.02+r()*0.06)),b*(255+r()*90),Math.round(30+r()*30),Math.round(9+r()*15),Math.round(b*(0.28+r()*0.1))]}).sort((a,b)=>b[1]-a[1]).slice(0,20);
+    $('bwL').textContent=few?'last 26 weeks':label();
+    $('bwT').innerHTML=`<tr><th style="text-align:left">#</th><th style="text-align:left">Week</th><th>Bookings</th><th>Revenue</th><th>Jobs</th><th>Clients</th><th>People</th></tr>`+bw.map((w,i)=>`<tr><td style="text-align:left">${['🥇','🥈','🥉'][i]||i+1}</td><td style="text-align:left;font-weight:650">${wl(w[0])}</td><td><b>${w[1]}</b><div class="faint" style="font-size:11px">${w[2]} not worked</div></td><td>${$d(w[3])}</td><td>${w[4]}</td><td>${w[5]}</td><td>${w[6]}</td></tr>`).join('');
+    const EV=['Food & Wine Expo','Tech Expo','Christmas display','Energy Expo','Gift Fair','Cyber Conference','Health Expo','Build Expo','Home Show','Sourcing Expo','Store fit-out','Gaming Expo','Pop-up store','Design Week','Auto Show'];
+    const sc2=Math.max(.1,Math.min(4,days(from,to)/90));
+    const bj=Array.from({length:25},(_,i)=>{const x=cr[i%Math.min(cr.length,10)],r=rnd(hash('j'+i+iso(from)));const t=r()<0.72?'Exhibition':r()<0.85?'Shopfitting':'Tent';return[x.c+' — '+EV[(i*4)%EV.length],t,(90000/Math.pow(i/2+1,0.7))*(0.7+r()*0.6)*sc2,Math.round(25+r()*90)]}).sort((a,b)=>b[2]-a[2]);
+    $('bjL').textContent=label();
+    $('bjT').innerHTML=`<tr><th style="text-align:left">Job</th><th style="text-align:left">Type</th><th>Revenue</th><th>Unique crew</th></tr>`+bj.map(j=>`<tr><td style="text-align:left;font-weight:650">${j[0]}</td><td style="text-align:left">${j[1]}</td><td>${$d(j[2])}</td><td>${j[3]}</td></tr>`).join('')}
+  $('crY').addEventListener('click',e=>{const b=e.target.closest('button');if(b){crYear=+b.dataset.y;yearly()}});
+  $('crS').addEventListener('click',e=>{const b=e.target.closest('button');if(b){crSt=b.dataset.s;yearly()}});
+  $('crQ').addEventListener('input',e=>{crQ=e.target.value.trim().toLowerCase();yearly()});
+  $('cdS').addEventListener('change',e=>{cdC=+e.target.value;yearly()});
   /* minimise / expand every card (remembered) */
   const MK='hq-insights-min',MIN=new Set(JSON.parse(localStorage.getItem(MK)||'[]'));
   document.querySelectorAll('main .card').forEach((cd,k)=>{const h=cd.querySelector(':scope>.card-h');if(!h)return;const id=(h.querySelector('h2')?.textContent||'c'+k).replace(/[^a-z]/gi,'').slice(0,24);
