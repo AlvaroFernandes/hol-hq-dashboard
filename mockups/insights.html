@@ -33,7 +33,7 @@
     <div class="card kpi kb" style="--kc:#7c3aed"><div class="k-label">Gross margin</div><div class="k-val num" id="kM"></div><div class="k-sub" id="kMs"></div></div>
     <div class="card kpi kb" style="--kc:#2f8f5b"><div class="k-label">Paid to contractors</div><div class="k-val num" id="kC"></div><div class="k-sub" id="kCs"></div></div>
     <div class="card kpi kb" style="--kc:#0e7490"><div class="k-label">Wages TFN</div><div class="k-val num" id="kW"></div><div class="k-sub" id="kWs"></div></div>
-    <div class="card kpi kb" style="--kc:#0f766e"><div class="k-label">Total wage TFN</div><div class="k-val num" id="kT"></div><div class="k-sub" id="kTs"></div></div>
+    <div class="card kpi kb" style="--kc:#0f766e"><div class="k-label">Total wages</div><div class="k-val num" id="kT"></div><div class="k-sub" id="kTs"></div></div>
     <div class="card kpi kb" style="--kc:#4f6ef7"><div class="k-label">Bookings (person-shifts)</div><div class="k-val num" id="kB"></div><div class="k-sub" id="kBs"></div></div>
     <div class="card kpi kb" style="--kc:#d0632a"><div class="k-label">Unique crew</div><div class="k-val num" id="kU"></div><div class="k-sub" id="kUs"></div></div>
     <div class="card kpi kb" style="--kc:#c08a2a"><div class="k-label">Clients</div><div class="k-val num" id="kK"></div><div class="k-sub" id="kKs"></div></div>
@@ -96,13 +96,13 @@
     $('kRs').innerHTML=`<span class="${dv>=0?'delta-up':'delta-down'}">${dv>=0?'▲':'▼'} ${Math.abs(dv).toFixed(0)}%</span> vs ${prevName[per]}`;
     $('kM').textContent=mg.toFixed(1)+'%';const dm=mg-mgp;$('kMs').innerHTML=`<span class="${dm>=0?'delta-up':'delta-down'}">${dm>=0?'▲':'▼'} ${Math.abs(dm).toFixed(1)} pts</span> vs ${prevName[per]}`;
     /* where the money went: contractors + TFN staff (wages + on-costs) = cost of sales */
-    const cost=rev*(1-mg/100),tfnT=cost*(0.15+r()*0.06),con=cost-tfnT,wages=tfnT/1.235;
+    const cost=rev*(1-mg/100),wages=cost*(0.15+r()*0.06),con=cost-wages;
     const ch=con/(44+r()*4),bh=ch*(1.13+r()*0.04),nw=Math.round(ch*0.011),noc=Math.round(ch*0.0065);
     const bk=Math.round(ch/(6.6+r()*0.6)),crew=Math.round(Math.min(900,40+Math.sqrt(n)*44*(0.9+r()*0.2))),cls=Math.round(Math.min(82,9+Math.sqrt(n)*4*(0.9+r()*0.2)));
     const N=v=>Math.round(v).toLocaleString('en-AU'),$$=v=>'$'+N(v);
     $('kC').textContent=$$(con);$('kCs').innerHTML=`${N(ch)} crew-hours clocked · position rates, 4h min<br>booked ${N(bh)} h · ${N(nw)} not worked · ${N(noc)} on booked hours (no clock-out yet)`;
-    $('kW').textContent=$$(wages);$('kWs').textContent=`gross pay · ${N(wages/34.5)} h worked by TFN staff`;
-    $('kT').textContent=$$(tfnT);$('kTs').innerHTML=`wages + super 12% + payroll tax + workers comp<br>on-costs ${$$(tfnT-wages)}`;
+    $('kW').textContent=$$(wages);$('kWs').textContent=`TFN staff · ${N(wages/42)} h worked · incl. super 12%`;
+    $('kT').textContent=$$(wages+con);$('kTs').innerHTML=`TFN ${$$(wages)} + contractors ${$$(con)}<br>${((wages+con)/rev*100).toFixed(1)}% of revenue`;
     $('kB').textContent=N(bk);$('kBs').textContent=`avg ${$$(rev/bk)} each`;
     $('kU').textContent=N(crew);$('kUs').textContent='in this range';
     $('kK').textContent=cls;$('kKs').textContent=iso(from)+' → '+iso(to);
