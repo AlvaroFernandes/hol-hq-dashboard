@@ -52,6 +52,7 @@
       <div class="fld" id="ncTyF"><span class="label req">Client type</span><div class="seg2 ncs1" id="ncTy" style="width:max-content"><button type="button">Expo</button><button type="button">Shopfitting</button><button type="button">Other</button></div></div>
       <div class="fld" style="grid-column:1/-1"><span class="label req">Address</span><input class="input" id="ncAd" placeholder="e.g. 12 Harbour St, Sydney NSW 2000"></div>
       <div class="fld"><span class="label req">State</span><div class="seg2 ncs" id="ncSt" style="width:max-content"><button type="button" class="on">NSW</button><button type="button">VIC</button><button type="button">QLD</button><button type="button">National</button></div><span class="hint">Pick one or more, or National</span></div>
+      <div class="fld"><span class="label req">Phone</span><input class="input" type="tel" id="ncPh" placeholder="e.g. 02 9000 0000"></div>
     </div></div>
     <div class="sec"><div class="sec-t"><span class="n">2</span>Contacts</div><div class="f2">
       <div class="fld"><span class="label req">Bookings contact</span><input class="input" id="ncB" placeholder="Name or role"></div>
@@ -145,7 +146,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
   $('ncDrop').addEventListener('dragover',e=>{e.preventDefault();$('ncDrop').classList.add('over')});$('ncDrop').addEventListener('dragleave',()=>$('ncDrop').classList.remove('over'));
   $('ncDrop').addEventListener('drop',e=>{e.preventDefault();$('ncDrop').classList.remove('over');ncSetF(e.dataTransfer.files[0]||null)});
   $('ncSave').onclick=()=>{const n=$('ncN').value.trim();
-    const REQ=['ncN','ncAbn','ncAd','ncB','ncBe','ncA','ncAe'];let bad=null;
+    const REQ=['ncN','ncAbn','ncAd','ncPh','ncB','ncBe','ncA','ncAe'];let bad=null;
     REQ.forEach(id=>{const x=$(id),v=x.value.trim(),ok=v&&(x.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));x.closest('.fld').classList.toggle('err',!ok);if(!ok&&!bad)bad=x});
     const ty=$('ncTy').querySelector('.on');$('ncTyF').classList.toggle('err',!ty);
     if(bad||!ty){$('ncMsg').textContent='Fill in every field in Client and Contacts';bad&&bad.focus();return}
@@ -153,7 +154,7 @@ body.nc-open .scrim{opacity:1;pointer-events:auto} body.nc-open .drawer{transfor
     const st=[...$('ncSt').querySelectorAll('.on')].map(b=>b.textContent),rc=$('ncRc').querySelector('.on').textContent,po=$('ncPo').querySelector('.on').textContent==='Yes';
     const c=[['Net 7','']];if(po)c.push(['PO required','']);c.push(['New','green']);
     const on=id=>$(id).querySelector('.on').textContent;
-    P.push({rc,ty:ty.textContent,d:[$('ncAd').value.trim(),'ABN '+$('ncAbn').value.trim(),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()+' · '+$('ncBe').value.trim(),a:$('ncA').value.trim()+' · '+$('ncAe').value.trim(),pay:on('ncPay'),ss:on('ncSs')==='Required'?1:0,sw:on('ncSw')==='Required'?1:0,m:RCV[rc],files:[{n:ncF.name,kb:Math.max(1,Math.round(ncF.size/1024)),d:'Thu 17 Dec 2026',by:'You'}]});
+    P.push({rc,ty:ty.textContent,d:[$('ncAd').value.trim(),$('ncPh').value.trim(),'ABN '+$('ncAbn').value.trim(),'client since 2026'].join(' · '),c,b:$('ncB').value.trim()+' · '+$('ncBe').value.trim(),a:$('ncA').value.trim()+' · '+$('ncAe').value.trim(),pay:on('ncPay'),ss:on('ncSs')==='Required'?1:0,sw:on('ncSw')==='Required'?1:0,m:RCV[rc],files:[{n:ncF.name,kb:Math.max(1,Math.round(ncF.size/1024)),d:'Thu 17 Dec 2026',by:'You'}]});
     const a=document.createElement('a');a.innerHTML=`<div class="grow"><div class="title"></div><div class="sub">0 jobs · ${st.join(' ')}</div></div><span class="faint num">—</span>`;a.querySelector('.title').textContent=n;
     $('clL').prepend(a);A.unshift(a);P.unshift(P.pop());A.forEach((x,i)=>x.dataset.i=i);
     ncClose();ft='All';q='';$('clQ').value='';filt();show(0)};
