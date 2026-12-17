@@ -285,7 +285,10 @@ td.r,th.r{text-align:right}
 .attn .cl{font-size:11px}
 
 /* sidebar submenu (e.g. Account Manager → Email · Clients & rates) */
-.nav a .caret{margin-left:auto;font-size:10px;opacity:.7;padding:2px 4px;border-radius:4px}
+.nav a .caret{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;border-radius:6px;opacity:.9;background:rgba(255,255,255,.08)}
+.nav a .caret svg{width:14px!important;height:14px!important;margin:0!important;opacity:1!important;transition:transform .15s ease}
+.nav a.has-sub:has(+ .subm.open) .caret svg{transform:rotate(90deg)}
+.nav a.active .caret{background:rgba(20,33,61,.08)}
 .nav a .caret:hover{background:rgba(255,255,255,.15)}
 .nav a.active .caret:hover{background:rgba(20,33,61,.12)}
 .subm{display:none;margin:2px 0 6px 21px;padding-left:10px;border-left:1px solid rgba(255,255,255,.12)}

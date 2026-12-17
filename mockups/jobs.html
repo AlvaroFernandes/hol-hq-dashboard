@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Hands On HQ — Requests</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="assets/data.js?v=1"></script>
-<link rel="stylesheet" href="assets/app.css?v=8">
+<link rel="stylesheet" href="assets/app.css?v=9">
 <style>
 /* New booking side panel */
 .scrim{position:fixed;inset:0;background:rgba(17,24,39,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
@@ -1096,5 +1096,5 @@ if(location.hash.startsWith('#quote=')){try{const qd=JSON.parse(sessionStorage.g
   document.getElementById('fromReq').textContent='$ Filled from accepted quote '+qd.no+'. Check the fields, add the crew, PM, contact and meeting point, then send to the Booking Team.';}}catch(e){}}
 if(location.hash.startsWith('#edit='))openEdit(decodeURIComponent(location.hash.slice(6)));
 </script>
-<script src="assets/shell.js?v=48"></script>
+<script src="assets/shell.js?v=49"></script>
 </body></html>

@@ -81,7 +81,7 @@
     }).join('') + `</div>`;
   };
   const nav = AREAS.map(a => `
-    <a href="${a.href || a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}" title="${a.label}">${ICON[a.icon]}<span class="lbl">${a.label}</span>${a.pages.some(p => p.group) ? '<span class="caret">▾</span>' : ''}</a>${submenu(a)}`).join('');
+    <a href="${a.href || a.pages[0].href}" class="${a === area ? 'active' : ''}${a.pages.some(p => p.group) ? ' has-sub' : ''}" title="${a.label}">${ICON[a.icon]}<span class="lbl">${a.label}</span>${a.pages.some(p => p.group) ? '<span class="caret" title="Show / hide the sub-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>' : ''}</a>${submenu(a)}`).join('');
 
   const app = document.createElement('div');
   app.className = 'app';
