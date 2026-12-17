@@ -117,6 +117,19 @@ body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-t
         </div>
       </div>
 
+      <div class="card" id="jt">
+        <div class="card-h"><h2>💬 Job conversation</h2><span class="faint" style="font-size:12.5px;margin-left:10px">Account Manager ↔ Booking Team · kept with the job</span><span class="right faint" style="font-size:12px" id="jtN"></span></div>
+        <div class="card-b">
+          <div class="jt-f" id="jtF"><button data-f="all" class="on">All</button><button data-f="am">Account Manager</button><button data-f="bt">Booking Team</button><button data-f="open">Waiting for a reply</button></div>
+          <div id="jtL"></div>
+          <div class="jt-new">
+            <div class="jt-as"><span class="faint">Post as</span><div class="jt-seg" id="jtAs"><button data-as="am" class="on">{{staff_ella_first}} · Account Manager</button><button data-as="bt">{{staff_grace_first}} · Booking Team</button></div></div>
+            <textarea id="jtT" rows="2" placeholder="Write a message for the job… e.g. client asked for 1 more Custom Builder on Thursday"></textarea>
+            <div class="jt-bar"><label class="jt-ck"><input type="checkbox" id="jtNeed" checked> Needs a reply</label><span class="faint" style="font-size:11.5px">⌘↵ to send</span><button class="btn primary sm" id="jtSend" style="margin-left:auto">Send</button></div>
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <div class="stack">
@@ -153,8 +166,71 @@ body.embed .app,body.embed .main{margin:0 !important;padding:0 !important;grid-t
     <div class="wf-f"><input id="q" placeholder="Search worker"><button id="fHrs">⚖ Needs hours first</button></div></div>
   <div class="wf-l" id="avail"></div>
 </aside>
+<style>
+#jt .jt-f{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap} #jt .jt-f button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer} #jt .jt-f button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#jt .jt-f button em{font-style:normal;font-weight:500;opacity:.7;margin-left:4px}
+.jt-m{display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line-2)} .jt-m:first-child{border-top:0;padding-top:2px}
+.jt-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:750}
+.jt-av.am{background:var(--orange)} .jt-av.bt{background:#2563eb}
+.jt-h{display:flex;align-items:center;gap:8px;font-size:12.5px;flex-wrap:wrap} .jt-h b{font-size:13px}
+.jt-tm{font-size:10px;font-weight:800;letter-spacing:.04em;border-radius:5px;padding:1px 6px} .jt-tm.am{background:#fff1e0;color:#c2410c} .jt-tm.bt{background:#e8f0fe;color:#1d4ed8}
+.jt-st{font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:auto} .jt-st.open{background:#fef3c7;color:#92400e} .jt-st.done{background:#dcfce7;color:#166534}
+.jt-x{font-size:13.5px;line-height:1.5;margin-top:3px;white-space:pre-wrap}
+.jt-acts{display:flex;gap:12px;margin-top:5px} .jt-acts button{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer}
+.jt-r{margin-top:8px;border-left:2px solid var(--line);padding-left:12px} .jt-r .jt-m{grid-template-columns:26px 1fr;padding:8px 0;border-top:0} .jt-r .jt-av{width:24px;height:24px;font-size:9.5px}
+.jt-rb{display:flex;gap:8px;margin-top:8px} .jt-rb textarea{flex:1;min-height:36px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;resize:vertical}
+.jt-new{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfc}
+.jt-new textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:13.5px;resize:vertical;background:#fff;box-sizing:border-box}
+.jt-as{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px}
+.jt-seg{display:inline-flex;background:var(--line-2);border-radius:8px;padding:2px} .jt-seg button{border:0;background:none;padding:4px 10px;border-radius:6px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer} .jt-seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.jt-bar{display:flex;align-items:center;gap:12px;margin-top:8px} .jt-ck{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.jt-empty{font-size:13px;color:var(--ink-3);padding:8px 0}
+</style>
 <script src="assets/shell.js?v=48"></script>
 <script type="text/hq">
+/* job conversation: Account Manager <-> Booking Team, threaded replies, saved per job */
+(function(){const KEY='hq-job-thread-HON-24790',$=id=>document.getElementById(id);
+  const WHO={am:['{{staff_ella_first}}','Account Manager','AM'],bt:['{{staff_grace_first}}','Booking Team','BT'],bt2:['{{staff_ruby}}','Booking Team','BT']};
+  const SEED=[
+    {id:1,w:'am',at:'Mon 14 · 11:10',x:'Client confirmed the stand is 8x3 and stage 2 only. Bump in needs 3 Custom Builders from 21:00, plans are in Links & files.',need:1,r:[
+      {w:'bt',at:'Mon 14 · 11:42',x:'Got it. Asked 3 in Connecteam: Lucas already confirmed, waiting on the other two.'},
+      {w:'am',at:'Mon 14 · 11:50',x:'Thanks 👍'}],done:1},
+    {id:2,w:'bt',at:'Mon 14 · 15:05',x:'Venue says the dock is only free from 21:30 on Thursday. Can the client accept a 21:30 start or should we keep 21:00 and wait on site?',need:1,r:[
+      {w:'am',at:'Mon 14 · 16:20',x:'Client is fine with 21:30, but keep the 5:00 finish. Updating the times.'}],done:1},
+    {id:3,w:'am',at:'Today · 09:30',x:'Client is asking if we can add 1 more Custom Builder for the bump in (4 total). Do we have capacity on Thursday night?',need:1,r:[],done:0},
+    {id:4,w:'bt2',at:'Today · 09:48',x:'Gate code and security contact added to Links & files for the crew.',need:0,r:[]}];
+  let M;try{M=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!Array.isArray(M))M=SEED;
+  let F='all',AS='am',openR=null;
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+  const e=x=>HQ.fill(String(x)).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const side=w=>w==='am'?'am':'bt';
+  const ini=w=>HQ.fill(WHO[w][0]).split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const now=()=>'Today · '+new Date().toTimeString().slice(0,5);
+  const toast=t=>{const x=document.createElement('div');x.className='toast';x.textContent=t;document.body.appendChild(x);setTimeout(()=>x.remove(),1800)};
+  const head=(w,at)=>`<div class="jt-h"><b>${e(WHO[w][0])}</b><span class="jt-tm ${side(w)}">${WHO[w][2]}</span><span class="faint">${e(at)}</span>`;
+  function msg(m){const st=m.need?`<span class="jt-st ${m.done?'done':'open'}">${m.done?'✓ Answered':'Waiting for '+(side(m.w)==='am'?'Booking Team':'Account Manager')}</span>`:'';
+    return `<div class="jt-m"><span class="jt-av ${side(m.w)}">${ini(m.w)}</span><div>${head(m.w,m.at)}${st}</div><div class="jt-x">${e(m.x)}</div>
+      ${m.r.length?`<div class="jt-r">${m.r.map(r=>`<div class="jt-m"><span class="jt-av ${side(r.w)}">${ini(r.w)}</span><div>${head(r.w,r.at)}</div><div class="jt-x">${e(r.x)}</div></div></div>`).join('')}</div>`:''}
+      ${openR===m.id?`<div class="jt-rb"><textarea id="jtR" placeholder="Reply as ${e(WHO[AS][0])} · ${WHO[AS][1]}…"></textarea><button class="btn primary sm" data-rs="${m.id}">Reply</button><button class="btn ghost sm" data-rc>Cancel</button></div>`
+        :`<div class="jt-acts"><button data-r="${m.id}">↩ Reply</button>${m.need&&!m.done?`<button data-d="${m.id}">✓ Mark answered</button>`:''}</div>`}</div></div>`}
+  function render(){const pass=m=>F==='all'||(F==='open'?m.need&&!m.done:side(m.w)===F);
+    const cnt=f=>M.filter(m=>f==='all'||(f==='open'?m.need&&!m.done:side(m.w)===f)).length;
+    $('jtF').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.f===F);b.innerHTML=b.textContent.replace(/\d+$/,'').trim()+`<em>${cnt(b.dataset.f)}</em>`});
+    const L=M.filter(pass);$('jtL').innerHTML=L.length?L.map(msg).join(''):'<div class="jt-empty">No messages here.</div>';
+    const open=cnt('open'),n=M.reduce((t,m)=>t+1+m.r.length,0);$('jtN').textContent=n+' messages'+(open?' · '+open+' waiting for a reply':'');
+    const ta=$('jtR');if(ta)ta.focus()}
+  $('jtAs').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;AS=b.dataset.as;$('jtAs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    $('jtT').placeholder=AS==='am'?'Write a message for the job… e.g. client asked for 1 more Custom Builder on Thursday':'Write a message for the job… e.g. only 2 of 3 confirmed so far, still asking';render()};
+  $('jtF').onclick=ev=>{const b=ev.target.closest('button');if(b){F=b.dataset.f;render()}};
+  const send=()=>{const x=$('jtT').value.trim();if(!x)return;M.push({id:Date.now(),w:AS,at:now(),x,need:$('jtNeed').checked?1:0,r:[],done:0});$('jtT').value='';save();F='all';render();toast('Message posted to the job')};
+  $('jtSend').onclick=send;$('jtT').onkeydown=ev=>{if(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey))send()};
+  $('jtL').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.r){openR=+b.dataset.r;render();return}
+    if(b.hasAttribute('data-rc')){openR=null;render();return}
+    if(b.dataset.d){const m=M.find(y=>y.id===+b.dataset.d);m.done=1;save();render();return}
+    if(b.dataset.rs){const m=M.find(y=>y.id===+b.dataset.rs),x=$('jtR').value.trim();if(!x)return;m.r.push({w:AS,at:now(),x});if(m.need&&side(AS)!==side(m.w))m.done=1;openR=null;save();render();toast('Reply posted')}};
+  $('jtL').addEventListener('keydown',ev=>{if(ev.target.id==='jtR'&&ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey))ev.target.nextElementSibling.click()});
+  render()})();
 /* links & files added to this job (from the request, the Board attachments, or here) */
 (function(){const JF=[
   {k:'file',name:'Stand plans – rev C.pdf',size:'2.4 MB',by:'{{staff_ella_first}}',at:'Mon 11:05',src:'with the request'},
