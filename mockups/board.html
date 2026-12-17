@@ -377,7 +377,7 @@ function openTask(id){CURT=id;const t=T.find(x=>x.id===id),P=plan(t),me=HQ.fill(
    </div>
    <div class="sec-t" style="margin-top:22px">Description</div>
    <div class="desc">
-     <p><b>NEW JOB – ${HQ.fill(t.client).toUpperCase()} ${t.state}</b></p>
+     <p><b>${t.fl.upd?'UPDATE':'NEW JOB'} – ${HQ.fill(t.client).toUpperCase()} ${t.state}</b></p>${t.fl.upd?`<p><span class="lbl">What changed:</span> <b style="color:#6d28d9">${esc(HQ.fill(t.fl.upd))}</b></p>`:''}
      <p><span class="lbl">Job name / event / reference:</span> ${esc(HQ.fill(t.job))}</p>
      <p><span class="lbl">Venue:</span> ${esc(t.venue)}</p>
      <p><span class="lbl">Address:</span> ${esc(P.addr)}</p>
