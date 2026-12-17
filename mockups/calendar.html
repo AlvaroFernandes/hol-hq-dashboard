@@ -60,6 +60,9 @@ main.page{max-width:none}
 .week .tk .tx{-webkit-line-clamp:4}
 .tk.NSW{background:#e7eefc;color:#1d3f9e} .tk.VIC{background:#fdf0db;color:#8a4b06} .tk.QLD{background:#e4f5ea;color:#13652f} .tk.WA{background:#f0e9fd;color:#5b2bb5}
 .tk.upd{box-shadow:inset 3px 0 0 #e0533d}
+.tk.tbc{background:#fffaf5 !important;color:#9a3412 !important;border:1.5px dashed #f5a35c} .tk.tbc .tg2.tb{background:#f97316;color:#fff}
+.tbc-l{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)} .tbc-l i{width:14px;height:10px;border-radius:3px;border:1.5px dashed #f5a35c;background:#fffaf5;display:block}
+.tbcb{background:#fff1e0;color:#9a3412;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
 .tk .tg2{flex:none;font-size:9px;font-weight:800;border-radius:4px;padding:0 4px;background:rgba(255,255,255,.7);margin-top:1px}
 .more{font-size:11.5px;font-weight:650;color:var(--ink-2);cursor:pointer;padding:2px 6px;border-radius:6px;align-self:flex-start}
 .more:hover{background:var(--line-2)}
@@ -99,9 +102,10 @@ body.dr-open .scrim{opacity:1;pointer-events:auto} body.dr-open .drawer{transfor
     <div class="fg"><span class="lab">State</span><div class="chips" id="fSt"></div></div>
     <div class="fg"><span class="lab">Type</span><div class="seg2" id="fTy"></div></div>
     <label class="sw"><input type="checkbox" id="fDone" checked><i></i>Show completed</label>
+    <label class="sw"><input type="checkbox" id="fTbc"><i></i><span id="fTbcL">Only to be confirmed</span></label>
     <button class="clr" id="fClr" hidden>✕ Clear</button>
     <span class="sp"></span>
-    <span class="upd-l"><i></i>Has an update</span>
+    <span class="tbc-l"><i></i>To be confirmed</span><span class="upd-l"><i></i>Has an update</span>
   </div>
   <div class="hcal" id="cal"></div>
 </main>
@@ -127,24 +131,24 @@ const T=[];let n=24700;
 for(let day=new Date(2026,10,23);day<=new Date(2027,0,17);day.setDate(day.getDate()+1)){const d=iso(day),w=day.getDay();
   const k=w===0?1+Math.floor(rnd()*2):w===6?2+Math.floor(rnd()*3):3+Math.floor(rnd()*4);
   for(let i=0;i<k;i++){const c=CL[Math.floor(rnd()*CL.length)],r=ROLES[Math.floor(rnd()*ROLES.length)],t=['05:30','06:00','06:45','07:00','07:30','08:00','09:00','15:00','18:00','21:00'][Math.floor(rnd()*10)],io=rnd()<.7?'IN':'OUT';
-    T.push({id:n,hon:'HON-'+(n++),d,t,st:c[1],cl:c[0],site:c[2],ty:/Westfield|Joondalup|Sunbury|Warehouse|Botany|Martin Place/.test(c[2])?'Shopfitting':'Expo',io,crew:r[1]+'x '+r[0],am:AMS[Math.floor(rnd()*3)],done:d<todayS,upd:d>=todayS&&rnd()<.12})}}
+    T.push({id:n,hon:'HON-'+(n++),d,t,st:c[1],cl:c[0],site:c[2],ty:/Westfield|Joondalup|Sunbury|Warehouse|Botany|Martin Place/.test(c[2])?'Shopfitting':'Expo',io,crew:r[1]+'x '+r[0],am:AMS[Math.floor(rnd()*3)],done:d<todayS,upd:d>=todayS&&rnd()<.12,tbc:d>=todayS&&rnd()<.1})}}
 T.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));
 const name=x=>`${x.t} – ${HQ.fill(x.cl).toUpperCase()} ${x.st} – ${x.site} – ${x.io} – ${x.crew}`;
 
 const STC={NSW:'#6d8fe0',VIC:'#e3a33c',QLD:'#4caf6e',WA:'#9b7ce6'};
-const F={st:HQST.get(),ty:'',v:'month',d:todayS,q:'',done:true,open:{}};
-function match(x){return HQST.ok(F.st,x.st)&&(!F.ty||x.ty===F.ty)&&(F.done||!x.done)&&(!F.q||name(x).toLowerCase().includes(F.q)||x.hon.toLowerCase().includes(F.q))}
+const F={st:HQST.get(),ty:'',v:'month',d:todayS,q:'',done:true,tbc:false,open:{}};
+function match(x){return (!F.tbc||x.tbc)&&HQST.ok(F.st,x.st)&&(!F.ty||x.ty===F.ty)&&(F.done||!x.done)&&(!F.q||name(x).toLowerCase().includes(F.q)||x.hon.toLowerCase().includes(F.q))}
 function days(){const a=dt(F.d);let s,e;
   if(F.v==='month'){s=new Date(a.getFullYear(),a.getMonth(),1);e=new Date(a.getFullYear(),a.getMonth()+1,0)}else{s=new Date(a);e=new Date(a)}
   s.setDate(s.getDate()-((s.getDay()+6)%7));e.setDate(e.getDate()+(6-(e.getDay()+6)%7));const L=[];for(const x=new Date(s);x<=e;x.setDate(x.getDate()+1))L.push(iso(x));return L}
-function chip(x){return `<div class="tk ${x.st} ${x.done?'done':''} ${x.upd?'upd':''}" data-id="${x.id}" title="${esc(name(x))}"><span class="ck" data-ck="${x.id}"></span><span class="tx">${esc(name(x))}</span>${x.upd?'<span class="tg2">UPD</span>':''}</div>`}
+function chip(x){return `<div class="tk ${x.st} ${x.done?'done':''} ${x.upd?'upd':''} ${x.tbc?'tbc':''}" data-id="${x.id}" title="${x.tbc?'TO BE CONFIRMED · ':''}${esc(name(x))}"><span class="ck" data-ck="${x.id}"></span><span class="tx">${esc(name(x))}</span>${x.tbc?'<span class="tg2 tb">TBC</span>':''}${x.upd?'<span class="tg2">UPD</span>':''}</div>`}
 function render(){const L=days(),a=dt(F.d),mo=a.getMonth();
   $('tLab').textContent=F.v==='month'?a.toLocaleDateString('en-AU',{month:'long',year:'numeric'}):(()=>{const s=dt(L[0]),e=dt(L[6]);return s.getDate()+' – '+e.getDate()+' '+e.toLocaleDateString('en-AU',{month:'short',year:'numeric'})})();
   $('fView').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===F.v));
   const inView=T.filter(x=>x.d>=L[0]&&x.d<=L[L.length-1]&&(F.done||!x.done));
   $('fSt').innerHTML=['','NSW','VIC','QLD','Other'].map(s=>{const k=inView.filter(x=>(!s||HQST.is(s,x.st))&&(!F.ty||x.ty===F.ty)).length;const on=s?F.st.includes(s):!F.st.length;return `<button data-s="${s}" class="${on?'on':''}" ${k||!s||on?'':'disabled'} title="${s?'Click to add or remove '+s+' (you can pick more than one)':'All states'}">${s?`<i style="background:${STC[s]}"></i>`:''}${s||'All'}<em>${k}</em></button>`}).join('');
   $('fTy').innerHTML=['','Expo','Shopfitting'].map(t=>`<button data-ty="${t}" class="${F.ty===t?'on':''}">${t||'All types'}<em>${inView.filter(x=>(!t||x.ty===t)&&HQST.ok(F.st,x.st)).length}</em></button>`).join('');
-  $('fDone').checked=F.done;$('fClr').hidden=!(F.st.length||F.ty||F.q||!F.done);
+  $('fDone').checked=F.done;$('fTbc').checked=F.tbc;$('fTbcL').textContent='Only to be confirmed ('+inView.filter(x=>x.tbc).length+')';$('fClr').hidden=!(F.st.length||F.ty||F.q||!F.done||F.tbc);
   { const shown=inView.filter(match).length;$('cnt').textContent=`${shown} task${shown===1?'':'s'}${F.st.length||F.ty||F.q?' match':''}`; }
   const max=F.v==='month'?4:99;
   $('cal').className='hcal '+(F.v==='week'?'week':'');
@@ -153,11 +157,11 @@ function render(){const L=days(),a=dt(F.d),mo=a.getMonth();
       ${(open?ts:ts.slice(0,max)).map(chip).join('')}${!open?`<span class="more" data-more="${d}">+${ts.length-max} more</span>`:''}</div>`}).join('')}</div>`}
 function openTask(id){const x=T.find(t=>t.id===id);
   $('drH').innerHTML=`<button class="btn sm" data-ck="${x.id}">${x.done?'✓ Completed':'○ Mark complete'}</button><a class="btn sm" href="job.html?hon=${x.hon}">Job page ↗</a><button class="x" id="drX">✕</button>`;
-  $('drB').innerHTML=`<h3>${esc(name(x))}</h3>
+  $('drB').innerHTML=`${x.tbc?'<div class="tbcb">⚑ <b>To be confirmed</b> · new booking, waiting on the client to confirm. Don\'t book the crew yet.</div>':''}<h3>${esc(name(x))}</h3>
     <div class="fl"><span class="k">Assignee</span><span>${x.am}</span>
       <span class="k">Due date</span><span style="color:${x.done?'var(--ink-2)':x.d<=todayS?'var(--red)':'var(--green)'}">${dt(x.d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})} · ${x.t}</span>
       <span class="k">Projects</span><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pj"><i class="tk ${x.st}" style="padding:0"></i>${x.st} – ${x.ty} Requests</span><span class="pj"><i style="background:#8b93a3"></i>Hands On Labour – JOBS · ${x.hon}</span></span>
-      <span class="k">Tags</span><span>${x.ty} · ${x.io==='IN'?'Bump in':'Bump out'}${x.upd?' · <b style="color:var(--red)">Update</b>':''}</span></div>
+      <span class="k">Tags</span><span>${x.tbc?'<b style="color:#c2410c">To be confirmed</b> · ':''}${x.ty} · ${x.io==='IN'?'Bump in':'Bump out'}${x.upd?' · <b style="color:var(--red)">Update</b>':''}</span></div>
     <div class="desc">CLIENT: ${esc(HQ.fill(x.cl))}
 SITE: ${esc(x.site)}
 ${x.io==='IN'?'BUMP IN':'BUMP OUT'}: ${dt(x.d).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'})} · ${x.t}
@@ -173,7 +177,8 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-ck]');if(c
 const move=k=>{const a=dt(F.d);if(F.v==='month'){a.setDate(1);a.setMonth(a.getMonth()+k)}else a.setDate(a.getDate()+7*k);F.d=iso(a);F.open={};render()};
 $('tPrev').onclick=()=>move(-1);$('tNext').onclick=()=>move(1);$('tToday').onclick=()=>{F.d=todayS;render()};
 $('fDone').onchange=e=>{F.done=e.target.checked;render()};
-$('fClr').onclick=()=>{F.st=HQST.toggle('');F.ty='';F.q='';F.done=true;$('q').value='';render()};
+$('fTbc').onchange=e=>{F.tbc=e.target.checked;render()};
+$('fClr').onclick=()=>{F.st=HQST.toggle('');F.ty='';F.q='';F.done=true;F.tbc=false;$('q').value='';render()};
 $('q').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
 $('scrim').onclick=closeDr;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDr()});
 render();
