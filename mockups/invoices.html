@@ -23,12 +23,14 @@
     <span class="lab">Pay</span><div class="seg2" id="fPay"></div>
     <span class="sep"></span>
     <span class="lab">Company</span><div class="seg2" id="fCo"></div>
+    <span class="sep"></span>
+    <span class="lab">Xero</span><div class="seg2" id="fXe"></div>
   </div></div>
 
   <div class="card rs">
     <div class="card-h"><h2 id="ivT"></h2><span class="right" style="display:flex;gap:6px"><button class="btn sm dark" id="ivX" disabled>⬆ Export to Xero</button><button class="btn sm" id="ivMin">▸ Minimise all</button><button class="btn sm" id="ivAll">▾ Open all</button></span></div>
     <table>
-      <thead><tr><th style="width:22px"></th><th style="width:26px"><input type="checkbox" id="ivAllCk" title="Select all"></th><th>Client</th><th>Company</th><th>Pay</th><th class="r">Invoices</th><th class="r">ex GST</th><th class="r">GST</th><th class="r">Total</th><th>Status</th></tr></thead>
+      <thead><tr><th style="width:22px"></th><th style="width:26px"><input type="checkbox" id="ivAllCk" title="Select all"></th><th>Client</th><th>Company</th><th>Pay</th><th class="r">Invoices</th><th class="r">ex GST</th><th class="r">GST</th><th class="r">Total</th><th>Status</th><th>Xero</th></tr></thead>
       <tbody id="ivB"></tbody>
     </table>
   </div>
@@ -102,18 +104,21 @@
       if(c[2]==='Quote')lines.length=0;
       const ex=c[2]==='Quote'?[4800,7250,3900][k%3]:lines.reduce((t,l)=>t+l.h*l.r,0)+(k===0?120:0);
       return{job:JOBS[(ci+k)%JOBS.length],no:'INV-0'+(7040+ci*3+k),ex,lines,park:k===0&&c[2]!=='Quote',st:(ci+k)%3===0?'Approved':'Draft',po:(ci===2||ci===5)&&k===0?0:1,sent:false}})}});
+  INV[3].xd='15 Dec, 4:10 pm';INV[6].xd='15 Dec, 4:10 pm';
   const m2=v=>'$'+v.toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2});
-  let fPay='All',fCo='All',open=-1,all=false;const SEL=new Set();
+  let fPay='All',fCo='All',fXe='All',open=-1,all=false;const SEL=new Set();
   const CO={All:'All',hol:'Hands On',hoi:'HO Installations'};
   function seg(id,opts,cur,cnt){$(id).innerHTML=opts.map(o=>`<button data-v="${o}" class="${o===cur?'on':''}">${CO[o]||o}<em>${cnt(o)}</em></button>`).join('')}
-  function rInv(){const vis=INV.map((x,i)=>[x,i]).filter(([x])=>(fPay==='All'||x.pay===fPay)&&(fCo==='All'||x.co===fCo));
-    seg('fPay',['All','Hourly','Quote'],fPay,o=>INV.filter(x=>(o==='All'||x.pay===o)&&(fCo==='All'||x.co===fCo)).length);
-    seg('fCo',['All','hol','hoi'],fCo,o=>INV.filter(x=>(o==='All'||x.co===o)&&(fPay==='All'||x.pay===fPay)).length);
+  const okP=(x,v=fPay)=>v==='All'||x.pay===v,okC=(x,v=fCo)=>v==='All'||x.co===v,okX=(x,v=fXe)=>v==='All'||(v==='Sent')===!!x.xd,okA=x=>okP(x)&&okC(x)&&okX(x);
+  function rInv(){const vis=INV.map((x,i)=>[x,i]).filter(([x])=>okA(x));
+    seg('fPay',['All','Hourly','Quote'],fPay,o=>INV.filter(x=>okP(x,o)&&okC(x)&&okX(x)).length);
+    seg('fCo',['All','hol','hoi'],fCo,o=>INV.filter(x=>okC(x,o)&&okP(x)&&okX(x)).length);
+    seg('fXe',['All','Sent','Not sent'],fXe,o=>INV.filter(x=>okX(x,o)&&okP(x)&&okC(x)).length);
     const ni=vis.reduce((t,[x])=>t+x.inv.length,0),tex=vis.reduce((t,[x])=>t+x.inv.reduce((a,v)=>a+v.ex,0),0);
     $('ivT').innerHTML=`🧾 Invoices by client <span class="faint" style="font-weight:500;font-size:13px">· ${vis.length} client${vis.length===1?'':'s'} · ${ni} invoice${ni===1?'':'s'} · ${m2(tex)} ex GST · ${m2(tex*1.1)} incl</span>`;
     $('ivB').innerHTML=vis.map(([x,i])=>{const ex=x.inv.reduce((a,v)=>a+v.ex,0),ap=x.inv.filter(v=>v.st==='Approved').length,np=x.inv.filter(v=>!v.po).length,o=all||open===i;
-      const row=`<tr class="jr ${o?'open':''} ${SEL.has(i)?'sel':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><input type="checkbox" class="ck" data-c="${i}" ${SEL.has(i)?'checked':''}></td><td><b>${x.c}</b>${x.xd?' <span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ in Xero</span>':''}</td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${m2(ex)}</td><td class="r faint">${m2(ex*.1)}</td><td class="r"><b>${m2(ex*1.1)}</b></td><td>${ap===x.inv.length?'<span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ all approved</span>':`<span class="faint">${ap} / ${x.inv.length} approved</span>`}${np?' <span class="cot" style="background:#fbe9e7;color:#c0392b">⚠ no PO</span>':''}</td></tr>`;
-      return row+(o?`<tr class="acc"><td colspan="10">${x.inv.map((v,k)=>acc(x,i,v,k)).join('')}</td></tr>`:'')}).join('')||'<tr><td colspan="10" class="faint" style="padding:16px">No clients for this filter.</td></tr>';
+      const row=`<tr class="jr ${o?'open':''} ${SEL.has(i)?'sel':''}" data-i="${i}"><td><span class="chev">▶</span></td><td><input type="checkbox" class="ck" data-c="${i}" ${SEL.has(i)?'checked':''}></td><td><b>${x.c}</b></td><td><span class="cot ${x.co}">${CO[x.co]}</span></td><td><span class="pyt">${x.pay==='Quote'?'📝 Quote':'🕘 Hourly'}</span></td><td class="r">${x.inv.length}</td><td class="r">${m2(ex)}</td><td class="r faint">${m2(ex*.1)}</td><td class="r"><b>${m2(ex*1.1)}</b></td><td>${ap===x.inv.length?'<span class="cot" style="background:#e8f4ec;color:#2f7a4f">✓ all approved</span>':`<span class="faint">${ap} / ${x.inv.length} approved</span>`}${np?' <span class="cot" style="background:#fbe9e7;color:#c0392b">⚠ no PO</span>':''}</td><td>${x.xd?`<span class="cot" style="background:#e8f4ec;color:#2f7a4f" title="Sent ${x.xd}">✓ Sent</span>`:'<span class="cot" style="background:#eef0f5;color:var(--ink-3)">Not sent</span>'}</td></tr>`;
+      return row+(o?`<tr class="acc"><td colspan="11">${x.inv.map((v,k)=>acc(x,i,v,k)).join('')}</td></tr>`:'')}).join('')||'<tr><td colspan="11" class="faint" style="padding:16px">No clients for this filter.</td></tr>';
     const selV=vis.filter(([x,i])=>SEL.has(i)),n=selV.reduce((t,[x])=>t+x.inv.length,0);$('ivX').disabled=!selV.length;$('ivX').textContent=selV.length?`⬆ Export ${n} invoice${n===1?'':'s'} to Xero (${selV.length} client${selV.length===1?'':'s'})`:'⬆ Export to Xero';
     $('ivAllCk').checked=vis.length>0&&vis.every(([x,i])=>SEL.has(i));$('ivAllCk').indeterminate=!$('ivAllCk').checked&&selV.length>0}
   function acc(x,i,v,k){let body='';
@@ -132,10 +137,11 @@
     const ck=e.target.closest('.ck');if(ck){ck.checked?SEL.add(+ck.dataset.c):SEL.delete(+ck.dataset.c);rInv();return}
     if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
   $('fPay').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fPay=b.dataset.v;rInv()}});
+  $('fXe').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fXe=b.dataset.v;rInv()}});
   $('fCo').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fCo=b.dataset.v;rInv()}});
-  $('ivAllCk').onchange=e=>{INV.forEach((x,i)=>{if((fPay==='All'||x.pay===fPay)&&(fCo==='All'||x.co===fCo))e.target.checked?SEL.add(i):SEL.delete(i)});rInv()};
-  $('ivX').onclick=()=>{const ids=[...SEL].filter(i=>{const x=INV[i];return(fPay==='All'||x.pay===fPay)&&(fCo==='All'||x.co===fCo)});if(!ids.length)return;
-    const n=ids.reduce((t,i)=>t+INV[i].inv.length,0);ids.forEach(i=>{INV[i].xd=1;SEL.delete(i)});rInv();tst(`⬆ ${n} invoice${n===1?'':'s'} exported to Xero (mockup)`)};
+  $('ivAllCk').onchange=e=>{INV.forEach((x,i)=>{if(okA(x))e.target.checked?SEL.add(i):SEL.delete(i)});rInv()};
+  $('ivX').onclick=()=>{const ids=[...SEL].filter(i=>okA(INV[i]));if(!ids.length)return;
+    const n=ids.reduce((t,i)=>t+INV[i].inv.length,0);ids.forEach(i=>{INV[i].xd='17 Dec, now';SEL.delete(i)});rInv();tst(`⬆ ${n} invoice${n===1?'':'s'} exported to Xero (mockup)`)};
   $('ivMin').onclick=()=>{all=false;open=-1;rInv()};$('ivAll').onclick=()=>{all=true;rInv()};
 
   /* project report modal */
