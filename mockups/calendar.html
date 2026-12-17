@@ -232,10 +232,8 @@ function openTask(id){const x=T.find(t=>t.id===id),P=info(x),pj=PROJ[x.st]||PROJ
      <span>Due date</span><div><span class="due ${x.done?'ok':late?'late':''}"><i>📅</i>${DMs(x.d)} · ${x.t}</span> <span class="faint" style="font-size:12px">· ${relD(x.d)}</span></div>
      <span>Priority</span><div>${P.prio?`<span class="pr ${P.prio}">${P.prio}</span>`:'<span class="faint">—</span>'}</div>
      <span>Tags</span><div class="tags-box">${x.tbc?'<span class="ttag tbc">to confirm</span>':''}<span class="ttag">${role.toLowerCase()}</span><span class="ttag">${x.ty.toLowerCase()}</span><span class="ttag">${x.io==='IN'?'bump in':'bump out'}</span>${P.tags.map(g=>`<span class="ttag miss">no ${g}</span>`).join('')}</div>
+     <span>Job number</span><div><b>${x.hon}</b></div>
    </div>
-   <div class="sec-t" style="margin-top:22px">Projects · 2</div>
-   <div class="proj"><div class="proj-r"><i style="background:${pj[1]}"></i><b>${pj[0]}</b><span class="sec">${x.ty} requests</span><span class="r">Job Number · <b style="color:var(--ink)">${x.hon}</b></span></div>
-     <div class="proj-r"><i style="background:#99f0d6"></i><b>Hands On Labour – JOBS</b><span class="sec">${x.done?'Booked':'To book'}</span></div></div>
    <div class="sec-t" style="margin-top:22px">Description</div>
    <div class="desc">
      <p><b>${x.upd?'UPDATE':'NEW JOB'} – ${esc(HQ.fill(x.cl)).toUpperCase()} ${x.st}</b></p>
