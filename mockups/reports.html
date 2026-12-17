@@ -44,7 +44,7 @@
 .rpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
 .rpbar input{border:1px solid var(--line);background:#f3f4f8;border-radius:7px;padding:6px 9px;font:inherit;font-size:13px;color:var(--ink);margin-left:6px;width:150px}
 #rpPdf{background:linear-gradient(#e9a93a,#d8902a);border-color:#c98420;color:#fff;font-weight:700}
-.rpscroll{padding:18px}
+.rpscroll{padding:18px} .rpin{padding:14px 16px;background:#f3f4f8} .rs .rp-t th{background:#1f2f5c;color:#fff;font-size:11px;letter-spacing:.04em;padding:9px 7px;border-bottom:0} .rs .rp-t td{padding:8px 7px;border-bottom:1px solid #e6e9f0;vertical-align:top} .rs .rp-t tr.dy td{background:#eef1f8;border-top:1.5px solid #1f2f5c} .rs .rp-t tr.pk td{border-top:1.5px solid #1f2f5c;border-bottom:1.5px solid #1f2f5c} .rpin .rpdoc{box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .rpdoc{background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:28px 30px;color:#1f2a44;font-size:12.5px}
 .rp-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #e9a93a;padding-bottom:16px}
 .rp-logo{font-size:34px;font-weight:800;letter-spacing:.04em;color:#1f2f5c;border-top:5px solid #e9a93a;border-bottom:5px solid #e9a93a;padding:2px 0;line-height:1.15}
@@ -128,17 +128,14 @@
     const can=vis.filter(([x])=>toSend(x));$('ivAllCk').checked=can.length>0&&can.every(([x,i])=>SEL.has(i));$('ivAllCk').indeterminate=!$('ivAllCk').checked&&selV.length>0}
   function acc(x,i,v,k){let body='';
     if(v.rs==='nn')body=`<div style="padding:12px 16px;font-size:13px">📝 Quoted job — charged at the quoted price, so <b>no project report is needed</b>.</div>`;
-    else{let cur='';const rows=[];
-      if(v.park)rows.push(`<tr><td>${v.lines[0].d}</td><td>${v.lines[0].dn}</td><td></td><td>${Math.min(4,v.lines.length)} ×</td><td class="faint">Parking allowance</td><td class="r">—</td></tr>`);
-      v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows.push(`<tr class="day"><td colspan="6">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h</td></tr>`)}
-        rows.push(`<tr><td>${l.d}</td><td>${l.dn}</td><td>${l.n}</td><td>${l.pos}</td><td>${l.t}${l.tr?'<span class="tg">+1h travel</span>':''}${l.chk?'<span class="tg ok">✓ Daily check</span>':''}</td><td class="r"><b>${l.h.toFixed(2)}</b></td></tr>`)});
-      body=`<table class="lt"><thead><tr><th>Date</th><th>Day</th><th>Name</th><th>Position</th><th>Time (actual)</th><th class="r">Hours</th></tr></thead><tbody>${rows.join('')}</tbody></table>`}
+    else{
+      body=`<div class="rpin"><div class="rpdoc">${repHTML(x,v)}</div></div>`}
     const tag=v.rs==='sent'?`<span class="st ok">✓ Sent · ${v.sentAt}</span>`:v.rs==='not'?'<span class="st" style="background:#fdf0dc;color:#a16c1d">✉ Not sent</span>':'<span class="st">— Not needed · quoted job</span>';
     const hrs=v.lines.reduce((t,l)=>t+l.h,0),ppl=new Set(v.lines.map(l=>l.n)).size;
     return `<div class="ja"><div class="ja-h">📄 <b>${x.c} – ${v.job}</b><span class="no">${v.no}</span>${v.rs==='nn'?'':`<span class="tot faint" style="font-weight:600">${ppl} people · ${hrs.toFixed(2)}h</span>`}</div>
-      <div class="ja-t">${tag}<span style="flex:1"></span>${v.rs==='nn'?'':`<button class="mb" data-a="rp" data-i="${i}" data-k="${k}">📄 View report</button><button class="mb ${v.rs==='sent'?'':'dark'}" data-a="em" data-i="${i}" data-k="${k}" style="${v.rs==='sent'?'':'background:var(--ink);color:#fff;border-color:var(--ink)'}">${v.rs==='sent'?'↻ Send again':'✉ Send report'}</button>`}</div>${body}</div>`}
+      <div class="ja-t">${tag}<span style="flex:1"></span>${v.rs==='nn'?'':`<button class="mb" data-a="rp" data-i="${i}" data-k="${k}">✎ Edit details</button><button class="mb" data-a="pdf">🖨 Print / Save PDF</button><button class="mb ${v.rs==='sent'?'':'dark'}" data-a="em" data-i="${i}" data-k="${k}" style="${v.rs==='sent'?'':'background:var(--ink);color:#fff;border-color:var(--ink)'}">${v.rs==='sent'?'↻ Send again':'✉ Send report'}</button>`}</div>${body}</div>`}
   const tst=m=>{const t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:80';document.body.appendChild(t);setTimeout(()=>t.remove(),1900)};
-  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='rp'){openRep(+b.dataset.i,+b.dataset.k);return}const x=INV[+b.dataset.i],v=x.inv[+b.dataset.k];
+  $('ivB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(a==='rp'){openRep(+b.dataset.i,+b.dataset.k);return}if(a==='pdf'){tst('🖨 Saving the project report as PDF (mockup)');return}const x=INV[+b.dataset.i],v=x.inv[+b.dataset.k];
       if(a==='em'){const again=v.rs==='sent';v.rs='sent';v.sentAt='Thu 17 Dec';render();tst((again?'↻ Report sent again to ':'✉ Report sent to ')+x.c.replace(/<[^>]*>/g,'')+' · '+v.no+' (mockup)')}rInv();return}
     const ck=e.target.closest('.ck');if(ck){ck.checked?SEL.add(+ck.dataset.c):SEL.delete(+ck.dataset.c);rInv();return}
     if(e.target.closest('.acc'))return;const r=e.target.closest('tr.jr');if(r){const i=+r.dataset.i;if(all){all=false;open=i}else open=open===i?-1:i;rInv()}});
@@ -152,20 +149,21 @@
   /* project report modal */
   let rpCur=null;
   function openRep(i,k){const x=INV[i],v=x.inv[k];rpCur={x,v};
-    $('rpNo').value=v.no;$('rpWk').value=v.wk||({'WE 06/12':'11. 30th November - 06th December','WE 29/11':'10. 23rd - 29th November'}[x.pw]||'12. 07th - 13th December');$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
-  function rpDraw(){const {x,v}=rpCur,esc=t=>t.replace(/</g,'&lt;'),no=esc($('rpNo').value),wk=esc($('rpWk').value);v.wk=$('rpWk').value;v.ref=$('rpRef').value;
-    const cl=x.c,ref=esc(v.ref)||(cl+' – '+v.job),job=v.job;let rows='';
+    $('rpNo').value=v.no2||v.no;$('rpWk').value=v.wk||({'WE 06/12':'11. 30th November - 06th December','WE 29/11':'10. 23rd - 29th November'}[x.pw]||'12. 07th - 13th December');$('rpRef').value=v.ref||'';rpDraw();$('rpM').style.display='flex'}
+  function rpDraw(){const {x,v}=rpCur;v.wk=$('rpWk').value;v.ref=$('rpRef').value;v.no2=$('rpNo').value;$('rpDoc').innerHTML=repHTML(x,v)}
+  function repHTML(x,v){const esc=t=>String(t).replace(/</g,'&lt;'),no=esc(v.no2||v.no),wk=esc(v.wk||'12. 07th - 13th December');
+    const cl=x.c,ref=v.ref?esc(v.ref):(cl+' – '+v.job),job=v.job;let rows='';
     if(x.pay==='Quote')rows=`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Quoted price</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Quote</td><td class="r">${m2(v.q)}</td><td class="r tt">${m2(v.q)}</td></tr>`+v.vars.map(z=>`<tr><td></td><td></td><td>${cl} – ${job}</td><td>Variation${z.d?' – '+z.d.replace(/</g,'&lt;'):''}</td><td></td><td></td><td></td><td></td><td class="r">1.00</td><td>Variation</td><td class="r">${m2(z.a||0)}</td><td class="r tt">${m2(z.a||0)}</td></tr>`).join('');
     else{let cur='';v.lines.forEach(l=>{if(l.d!==cur){cur=l.d;const dl=v.lines.filter(z=>z.d===cur);rows+=`<tr class="dy"><td colspan="12">📅 ${l.dn} ${+l.d.slice(8)} ${l.d.slice(5,7)==='11'?'Nov':'Dec'} · ${dl.length} people · ${dl.reduce((t,z)=>t+z.h,0).toFixed(2)}h · ${m2(dl.reduce((t,z)=>t+z.h*z.r,0))}</td></tr>`}
         const [st,fi]=l.t.split('–'),dd=l.d.split('-');rows+=`<tr><td>${dd[2]}/${dd[1]}/${dd[0]}</td><td>${l.dn}</td><td>${cl} – ${job} - BUMP IN</td><td>${l.n}</td><td>${st}:00</td><td>${fi}:00</td><td>0:30:00</td><td>${l.tr?'1:00:00':'0:00:00'}</td><td class="r">${l.h.toFixed(2)}</td><td>${l.pos==='Project Manager'?l.pos:l.pos.split(' ')[0]}</td><td class="r">${m2(l.r)}</td><td class="r tt">${m2(l.h*l.r)}</td></tr>`});
       if(v.park){const n=Math.min(4,v.lines.length);rows+=`<tr class="pk"><td></td><td></td><td>${cl} – ${job}</td><td>Parking</td><td></td><td></td><td></td><td></td><td class="r">${n.toFixed(2)}</td><td>Parking</td><td class="r">$30.00</td><td class="r tt">${m2(n*30)}</td></tr>`}}
-    $('rpDoc').innerHTML=`<div class="rp-top"><div class="rp-logo">HANDS ON</div><div class="rp-title"><h3>PROJECT REPORT</h3><div><b>${no}</b><span class="d">●</span>${wk}</div></div></div>
+    return `<div class="rp-top"><div class="rp-logo">HANDS ON</div><div class="rp-title"><h3>PROJECT REPORT</h3><div><b>${no}</b><span class="d">●</span>${wk}</div></div></div>
       <div class="rp-meta"><span>Client:</span><div class="cl">${cl}</div><span>Week:</span><div>${wk}</div><span>Reference:</span><div>${ref}</div><span>Invoice number:</span><div>${no}</div></div>
       <table class="rp-t"><thead><tr><th>Date</th><th>Week day</th><th>Job</th><th>Name</th><th>Start time</th><th>Finish time</th><th>Break</th><th>Travel time</th><th class="r">Hours to pay</th><th>Position</th><th class="r">Rate</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="rp-tot"><div><span>Total (excl. GST)</span>${m2(v.ex)}</div><div><span>GST</span>${m2(v.ex*.1)}</div><div class="g"><span>Total (incl. GST)</span>${m2(v.ex*1.1)}</div></div>
       <div class="rp-foot"><b>Hands On</b><span>Project report · ${no} · ${cl}</span></div>`}
   ['rpNo','rpWk','rpRef'].forEach(id=>$(id).addEventListener('input',rpDraw));
-  $('rpX').onclick=()=>$('rpM').style.display='none';$('rpM').addEventListener('click',e=>{if(e.target.id==='rpM')$('rpM').style.display='none'});
+  $('rpX').onclick=()=>{$('rpM').style.display='none';rInv()};$('rpM').addEventListener('click',e=>{if(e.target.id==='rpM')$('rpM').style.display='none'});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rpM').style.display='none'});
   $('rpSend').onclick=()=>{const {x,v}=rpCur;v.rs='sent';v.sentAt='Thu 17 Dec';$('rpM').style.display='none';render();rInv();tst('✉ Report '+v.no+' sent to the client (mockup)')};
   $('rpPdf').onclick=()=>tst('🖨 Saving the project report as PDF (mockup)');
