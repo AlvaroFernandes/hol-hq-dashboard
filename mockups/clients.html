@@ -7,11 +7,11 @@
 <main class="page">
   <div class="page-head">
     <div><h1>Clients &amp; rates</h1><p>Each client's profile, rate card and rules, plus how much work they've given us.</p></div>
-    <div class="actions"><button class="btn">Rate card</button><button class="btn primary">＋ New client</button></div>
+    <div class="actions"><button class="btn primary">＋ New client</button></div>
   </div>
   <div class="grid" style="grid-template-columns:320px minmax(0,1fr)">
     <div class="card">
-      <div class="card-b" style="padding-bottom:8px"><input class="input" id="clQ" placeholder="Search clients…"></div>
+      <div class="card-b" style="padding-bottom:8px"><input class="input" id="clQ" placeholder="Search clients…"><div class="clf" id="clF"></div></div>
       <div class="list" id="clL">
         <a><div class="grow"><div class="title">{{client_brightside}}</div><div class="sub">22 jobs · NSW</div></div><span class="faint num">31%</span></a>
         <a><div class="grow"><div class="title">{{client_expolink}}</div><div class="sub">11 jobs · VIC</div></div><span class="faint num">27%</span></a>
@@ -39,28 +39,33 @@
     </div>
   </div>
 </main>
-<style>#clL a{cursor:pointer} #clL a.on{background:var(--brand-2)}</style>
+<style>#clL a{cursor:pointer} .clf{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap} .clf button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer} .clf button span{color:var(--ink-3);font-weight:500} .clf button.on{background:var(--ink);color:#fff;border-color:var(--ink)} .clf button.on span{color:#cfd3dc} #clL a.on{background:var(--brand-2)}</style>
 <script type="text/hq">
 (function(){const $=id=>document.getElementById(id);
   const P=[
-    {d:'Retail displays & exhibitions · Sydney · client since 2021',c:[['Net 30',''],['PO required',''],['Good payer','green']],b:'Ops coordinator · bookings inbox',a:'Accounts payable inbox',r:'Always include a meeting point · Steel caps required on all sites · Night shifts need a PM',m:1},
-    {d:'Exhibition stands · Melbourne · client since 2019',c:[['Net 14',''],['Good payer','green']],b:'Project lead · events inbox',a:'Finance inbox',r:'Bump-in crews arrive 15 min early · Hi-vis on the show floor',m:1.05},
-    {d:'Retail stores · Melbourne & Brisbane · client since 2023',c:[['Net 30',''],['PO required',''],['Pays late','amber']],b:'Store operations · store manager on the day',a:'Accounts payable inbox',r:'Work after store close only · Sign in at the service desk',m:.95},
-    {d:'Event production · Sydney · client since 2022',c:[['Net 30',''],['Good payer','green']],b:'Production manager · bookings inbox',a:'Accounts inbox',r:'Black clothing for show calls · No phones on stage',m:1.02},
-    {d:'Builders & fit-outs · Melbourne · client since 2020',c:[['Net 45',''],['PO required',''],['Pays late','amber']],b:'Site supervisor · site phone',a:'Contracts admin inbox',r:'White card required · Steel caps & long sleeves on site',m:.92},
-    {d:'Conference & event agency · Sydney · client since 2024',c:[['Net 30',''],['Good payer','green']],b:'Event coordinator · events inbox',a:'Finance inbox',r:'Smart casual at the venue · Use the loading dock entrance',m:1.08},
-    {d:'Expo stands · Sydney · client since 2018',c:[['Net 14',''],['Good payer','green']],b:'Operations manager · ops inbox',a:'Accounts inbox',r:'Bring own tools · Forklift licence needed for some shifts',m:1.04}];
+    {rc:'Shopfitting',d:'Retail displays & exhibitions · Sydney · client since 2021',c:[['Net 30',''],['PO required',''],['Good payer','green']],b:'Ops coordinator · bookings inbox',a:'Accounts payable inbox',r:'Always include a meeting point · Steel caps required on all sites · Night shifts need a PM',m:1},
+    {rc:'Expo',d:'Exhibition stands · Melbourne · client since 2019',c:[['Net 14',''],['Good payer','green']],b:'Project lead · events inbox',a:'Finance inbox',r:'Bump-in crews arrive 15 min early · Hi-vis on the show floor',m:1.05},
+    {rc:'Shopfitting',d:'Retail stores · Melbourne & Brisbane · client since 2023',c:[['Net 30',''],['PO required',''],['Pays late','amber']],b:'Store operations · store manager on the day',a:'Accounts payable inbox',r:'Work after store close only · Sign in at the service desk',m:.95},
+    {rc:'Special',d:'Event production · Sydney · client since 2022',c:[['Net 30',''],['Good payer','green']],b:'Production manager · bookings inbox',a:'Accounts inbox',r:'Black clothing for show calls · No phones on stage',m:1.02},
+    {rc:'Shopfitting',d:'Builders & fit-outs · Melbourne · client since 2020',c:[['Net 45',''],['PO required',''],['Pays late','amber']],b:'Site supervisor · site phone',a:'Contracts admin inbox',r:'White card required · Steel caps & long sleeves on site',m:.92},
+    {rc:'Expo',d:'Conference & event agency · Sydney · client since 2024',c:[['Net 30',''],['Good payer','green']],b:'Event coordinator · events inbox',a:'Finance inbox',r:'Smart casual at the venue · Use the loading dock entrance',m:1.08},
+    {rc:'Expo',d:'Expo stands · Sydney · client since 2018',c:[['Net 14',''],['Good payer','green']],b:'Operations manager · ops inbox',a:'Accounts inbox',r:'Bring own tools · Forklift licence needed for some shifts',m:1.04}];
   const R=[['Labour',58,72,92,68,4],['Custom Builder',69,86,110,80,4],['Project Manager',84,105,134,96,5]];
   const A=[...$('clL').querySelectorAll('a')];A.forEach((a,i)=>a.dataset.i=i);
   const ini=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   function show(i){const a=A[i],p=P[i%P.length],n=a.querySelector('.title').textContent.trim();A.forEach(x=>x.classList.toggle('on',x===a));
     $('clAv').textContent=ini(n);$('clN').textContent=n;$('clD').textContent=p.d;
-    $('clC').innerHTML=p.c.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join('');
+    $('clC').innerHTML=`<span class="chip brand">Rate card · ${p.rc}</span>`+p.c.map(([t,c])=>`<span class="chip ${c}">${t}</span>`).join('');
     $('clCR').innerHTML=`<div><span class="label">Bookings contact</span>${p.b}</div><div><span class="label">Accounts contact</span>${p.a}</div><div style="grid-column:1/-1"><span class="label">Rules</span>${p.r}</div>`;
     $('clR').innerHTML=R.map(r=>`<tr><td>${r[0]}</td>${r.slice(1,5).map(v=>`<td class="r">$${Math.round(v*p.m)}</td>`).join('')}<td class="r">${r[5]}</td></tr>`).join('')}
   $('clL').addEventListener('click',e=>{const a=e.target.closest('a');if(a)show(+a.dataset.i)});
-  $('clQ').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();A.forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'':'none')});
-  show(0)})();
+  let q='',ft='All';const RC=['All','Expo','Shopfitting','Special'];
+  function filt(){A.forEach((a,i)=>a.style.display=(a.textContent.toLowerCase().includes(q)&&(ft==='All'||P[i%P.length].rc===ft))?'':'none');
+    $('clF').innerHTML=RC.map(t=>`<button data-t="${t}" class="${t===ft?'on':''}">${t} <span>${t==='All'?A.length:A.filter((a,i)=>P[i%P.length].rc===t).length}</span></button>`).join('');
+    const vis=A.filter(a=>a.style.display!=='none');if(vis.length&&!vis.some(a=>a.classList.contains('on')))show(+vis[0].dataset.i)}
+  $('clQ').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();filt()});
+  $('clF').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ft=b.dataset.t;filt()}});
+  show(0);filt()})();
 </script>
 <script src="assets/shell.js?v=43"></script>
 </body></html>
