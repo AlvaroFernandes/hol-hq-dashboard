@@ -112,6 +112,7 @@ textarea.input{resize:vertical;line-height:1.45}
 .vmh{display:flex;align-items:flex-start;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)} .vmh small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#a16c1d} .vmh b{font-size:15px}
 .vmh .x{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;flex:none}
 .vmb{padding:16px 20px} .vmb textarea{width:100%;resize:vertical} .vmv{position:relative;width:200px} .vmv span{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3)} .vmv input{padding-left:22px;text-align:right;width:100%}
+.vmr{display:flex;gap:14px;align-items:flex-end} .vmr>div{flex:1} .vmr .vmv{width:100%} #vmDt{width:100%}
 .vme{color:var(--red);font-size:12.5px;margin-top:8px;min-height:16px}
 .vmf{display:flex;gap:8px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:#fafbfc}
 .vbox{border:1px solid #f0dcb4;border-radius:10px;overflow:hidden;margin-bottom:18px;background:#fffaf1}
@@ -151,8 +152,10 @@ textarea.input{resize:vertical;line-height:1.45}
   <div class="vmb">
     <label class="label req">Description of the variation</label>
     <textarea class="input" id="vmD" rows="4" placeholder="What changed and why — e.g. extra day because the delivery arrived late"></textarea>
-    <label class="label req" style="margin-top:12px">Value (ex GST)</label>
-    <div class="vmv"><span>$</span><input class="input" id="vmA" type="number" step="0.01" min="0" placeholder="0.00"></div>
+    <div class="vmr">
+      <div><label class="label req" style="margin-top:12px">Date of the variation</label><input class="input" id="vmDt" type="date"></div>
+      <div><label class="label req" style="margin-top:12px">Value (ex GST)</label><div class="vmv"><span>$</span><input class="input" id="vmA" type="number" step="0.01" min="0" placeholder="0.00"></div></div>
+    </div>
     <div class="vme" id="vmE"></div>
   </div>
   <div class="vmf"><button class="btn ghost" onclick="closeVar()">Cancel</button><button class="btn primary" id="vmS" onclick="saveVar()">＋ Add variation</button></div>
@@ -243,13 +246,13 @@ const VKEY='hq-quote-vars';
 (()=>{let st={};try{st=JSON.parse(localStorage.getItem(VKEY)||'{}')}catch(e){}Q.forEach(q=>{q.vars=st[q.no]?st[q.no]:(q.vars||[]);if(st[q.no])q.vchg=1})})();
 function saveVars(){const st={};Q.forEach(q=>{if(q.vchg)st[q.no]=q.vars});localStorage.setItem(VKEY,JSON.stringify(st))}
 const vsum=q=>q.vars.reduce((t,v)=>t+(+v.a||0),0);
-function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>Added ${fmtD(v.date)}${v.edited?' · edited '+fmtD(v.edited):''}</small></span><b>${money(+v.a)}</b><span class="vac"><button onclick="openVar(Q.find(x=>x.no==='${q.no}'),${n})" title="Edit variation">✎ Edit</button><button class="del" onclick="delVar('${q.no}',${n})" title="Remove variation">✕</button></span></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
+function varsBox(q){if(!q.vars.length)return '';return `<div class="sec-t">Variations</div><div class="vbox">${q.vars.map((v,n)=>`<div class="vl"><span class="vn">${n+1}</span><span class="vd">${esc(v.d)}<small>📅 ${fmtD(v.date)}${v.edited?' · edited '+fmtD(v.edited):''}</small></span><b>${money(+v.a)}</b><span class="vac"><button onclick="openVar(Q.find(x=>x.no==='${q.no}'),${n})" title="Edit variation">✎ Edit</button><button class="del" onclick="delVar('${q.no}',${n})" title="Remove variation">✕</button></span></div>`).join('')}<div class="vl vt"><span></span><span class="vd">Quote ${money(totals(q).sub)} + variations</span><b>${money(totals(q).sub+vsum(q))}</b></div></div>`}
 let vQ=null,vN=-1;
-function openVar(q,n=-1){vQ=q;vN=n;const v=n>=0?q.vars[n]:null;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value=v?v.d:'';$('vmA').value=v?v.a:'';$('vmE').textContent='';$('vmN').textContent=v?'Edit variation '+(n+1):'Variation '+(q.vars.length+1);$('vmS').textContent=v?'✓ Save changes':'＋ Add variation';$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
+function openVar(q,n=-1){vQ=q;vN=n;const v=n>=0?q.vars[n]:null;$('vmT').textContent=q.no+' · '+HQ.fill(q.job);$('vmD').value=v?v.d:'';$('vmA').value=v?v.a:'';$('vmDt').value=v?v.date:todayS;$('vmE').textContent='';$('vmN').textContent=v?'Edit variation '+(n+1):'Variation '+(q.vars.length+1);$('vmS').textContent=v?'✓ Save changes':'＋ Add variation';$('vM').hidden=false;setTimeout(()=>$('vmD').focus(),30)}
 function closeVar(){$('vM').hidden=true}
-function saveVar(){const d=$('vmD').value.trim(),a=Math.round((parseFloat($('vmA').value)||0)*100)/100;
-  if(!d||!a){$('vmE').textContent='Add a description and a value.';return}
-  const ed=vN>=0;if(ed)Object.assign(vQ.vars[vN],{d,a,edited:todayS});else vQ.vars.push({d,a,date:todayS});vQ.vchg=1;saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast(ed?'✓ Variation '+(vN+1)+' on '+vQ.no+' updated · '+money(a)+' ex GST':'＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
+function saveVar(){const d=$('vmD').value.trim(),a=Math.round((parseFloat($('vmA').value)||0)*100)/100,dt0=$('vmDt').value;
+  if(!d||!a||!dt0){$('vmE').textContent='Add a description, a date and a value.';return}
+  const ed=vN>=0;if(ed)Object.assign(vQ.vars[vN],{d,a,date:dt0,edited:todayS});else vQ.vars.push({d,a,date:dt0});vQ.vchg=1;saveVars();closeVar();render();if(document.body.classList.contains('dr-open')&&cur&&cur.no===vQ.no)view(vQ);toast(ed?'✓ Variation '+(vN+1)+' on '+vQ.no+' updated · '+money(a)+' ex GST':'＋ Variation added to '+vQ.no+' · '+money(a)+' ex GST')}
 function delVar(no,n){const q=Q.find(x=>x.no===no),v=q.vars[n];q.vars.splice(n,1);q.vchg=1;saveVars();render();view(q);toast('✕ Variation removed from '+no+' · '+money(+v.a))}
 const nItems=q=>{const n=q.items.filter(x=>x[0]||x[1]).length;return n+' item'+(n===1?'':'s')};
 function dateRange(q){return fmtD(q.d1)}
