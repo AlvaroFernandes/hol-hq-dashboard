@@ -90,7 +90,7 @@ tr.skip td{opacity:.55}
 .tst{width:100%;border-collapse:collapse;font-size:12.5px}
 .tst th{text-align:left;font-size:10.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;background:#f7f8fa;border-bottom:1px solid var(--line);white-space:nowrap}
 .tst td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle} .tst td small{display:block;font-size:11px;color:var(--ink-3)}
-.tst tr.dn td{background:#f3faf5}
+.tst tr.tdone td{background:#f3faf5}
 .tst tr.nw td{background:#f7f7f8;color:var(--ink-3)} .tst tr.nw td:nth-child(2) b{text-decoration:line-through} .nwb{color:#b91c1c!important}
 .tst tr.xtra td{background:#fdf1f1} .tst tr.xtra small{color:#b91c1c;font-weight:600}
 .cks{display:flex;gap:4px} .ck{font-size:11px;font-weight:700;border-radius:99px;padding:2px 7px;background:#f1f3f7;color:var(--ink-3);white-space:nowrap} .ck.ok{background:#e8f6ee;color:#15803d} .ck.no{background:#fdecec;color:#b91c1c}
@@ -342,7 +342,7 @@ function accTS(j){const C=j.crew.filter(c=>c[2]==='c'),back=!!j.tsBack;
       <div style="overflow:auto"><table class="tst"><thead><tr><th style="width:34px"></th><th>Person</th><th>Position</th><th>📅 Scheduled</th><th>⏱ Time clock</th><th>📝 Timesheet</th><th>Travel / Allowances</th><th>Hours</th><th>Checks</th><th style="text-align:center">Actions</th><th>Done</th></tr></thead><tbody>
       ${C.map((c,i)=>{const f=fm(c,i),k=j.crew.indexOf(c),ci=c[9]?c[9][0]:back?addMin(j.t,i%2?12:-5):'',co=c[9]?c[9][1]:back?j.e:'',clk=!!ci,okc=clk&&(!!c[9]||mins(ci)<=mins(f.s)+5),tr=(c[11]||[]).length?c[11].map(x=>XK[x.k][0]+' '+XK[x.k][1]+(x.s&&x.e?' · '+hrs(x.s,x.e):'')+(x.a?' · $'+(+x.a).toFixed(2):'')).join('<br>')+'<small style="color:#15803d">✓ sent to CT</small>':(()=>{const d=jdOf(c),L=[d.trav?'🚗 '+hrs('00:00',addMin('00:00',d.trav))+' travel':'',d.meal?'🍽 '+hrs('00:00',addMin('00:00',JDMEAL))+' meal':''].filter(Boolean);return L.length?L.join('<br>')+'<small>from the Job Detail</small>':'—'})();
         const pill=(on,ic,t)=>`<span class="ck ${on===null?'':on?'ok':'no'}" title="${t}">${ic}${on===null?'—':on?'✓':'✗'}</span>`;
-        return `<tr class="${c[8]?'dn':''} ${c[13]?'nw':''}"><td><button class="ph" data-msg="${j.id}|${k}" title="Message ${esc(c[0])} on Connecteam">✉️</button></td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${j.t}–${j.e}</td>
+        return `<tr class="${c[8]?'tdone':''} ${c[13]?'nw':''}"><td><button class="ph" data-msg="${j.id}|${k}" title="Message ${esc(c[0])} on Connecteam">✉️</button></td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${j.t}–${j.e}</td>
           <td>${clk?`<span style="white-space:nowrap">${ci}–${co}</span> <span title="${c[10]===false?'Unlocked':'Locked'} on Connecteam" style="font-size:11px">${c[10]===false?'🔓':'🔒'}</span>`:'<span class="faint">no clock</span>'}${c[9]?`<small style="color:#15803d">${c[9][2]?c[9][2]+' min break':'no break'} · ✓ fixed on CT</small>`:''}</td>
           <td>${j.tsRead?`📄 HOL timesheet<small>${f.s}–${f.e} · ${f.b?f.b+' min':'No break'}</small>`:back?'<span class="faint">📄 in the Drive · not read</span>':'<span class="faint">—</span>'}</td>
           <td>${tr}</td><td>${c[13]?'<b style="color:#b91c1c">0h</b><small>didn’t work</small>':j.tsRead?`<b>${f.h}h</b>`:'<span class="faint">—</span>'}</td>
