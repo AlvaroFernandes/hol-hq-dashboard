@@ -230,7 +230,7 @@ function openUD(id){const u=U.find(x=>String(x.id)===String(id));if(!u)return;
   <table class="diff"><tr><th style="width:26px"></th><th>Field</th><th>Now</th><th>Requested</th></tr>
     ${u.rows.map(r=>`<tr><td><input type="checkbox" checked ${u.done?'disabled':''}></td><td>${r[0]}</td><td class="old">${r[1]}</td><td class="new ${r[3]}">${r[2]}</td></tr>`).join('')}</table>
   <div class="impact ${u.impact[0]}">${u.impact.slice(1).map(x=>'<div>⚑ '+x+'</div>').join('')}</div>
-  ${u.done?`<div class="applied">${u.kind==='bt'?'✓ Seen by the Account Manager.':'✓ Applied to '+u.hon+'. Asana updated and the Booking Team was alerted.'}</div>`:
+  ${u.done?`<div class="applied">${u.kind==='bt'?'✓ Seen by the Account Manager.':'✓ Applied to '+u.hon+'. HO Calendar updated and the Booking Team was alerted.'}</div>`:
   `<div class="uacts"><button class="btn primary" data-apply="${u.id}">${u.kind==='bt'?'✓ Seen · I’ll tell the client':'✓ '+(u.kind==='cancel'?'Cancel the job':'Apply to job')+' → tell Booking Team'}</button><button class="btn">↩ Reply to client</button><button class="btn ghost">Not an update: it’s a new request</button></div>`}`;
   document.body.classList.add('ud-open')}
 function closeUD(){document.body.classList.remove('ud-open')}
@@ -262,7 +262,7 @@ window.addEventListener('message',e=>{const m=e.data||{};
   const sd=m.diffs.find(x=>x[0]==='Start');if(sd)m.s=sd[2];
   const u={id:Math.max(...U.map(x=>x.id))+1,at:'2026-12-15T09:45',d1:m.d,s1:m.s||'TBC',done:true,client:m.client,state:m.state,job:m.ref,hon:m.hon,kind:'hand',kl:'By hand',
     ask:m.diffs.slice(0,2).map(x=>x[0]+' → '+x[2]).join(' · ')+(m.diffs.length>2?' +'+(m.diffs.length-2):''),rcv:'Today · just now',why:'',
-    from:'{{me_first}} (logged by hand)',subj:'Update logged by hand',body:'Logged by hand in the booking form.',rows:m.diffs.map(x=>[x[0],x[1],x[2],'add']),impact:['warn','Saved to Asana and the Booking Team was told.']};
+    from:'{{me_first}} (logged by hand)',subj:'Update logged by hand',body:'Logged by hand in the booking form.',rows:m.diffs.map(x=>[x[0],x[1],x[2],'add']),impact:['warn','Saved to the HO Calendar and the Booking Team was told.']};
   U.push(u);RB.w='2026-12-09';calendar();toast('✓ Update saved to '+m.hon+' · Booking Team told')});
 /* answers from the Booking Team on new bookings (sent from the BT board) */
 function loadBT(){try{JSON.parse(localStorage.getItem('hq-am-updates')||'[]').forEach(u=>{if(!U.some(x=>x.id===u.id))U.push(u)})}catch(e){}}

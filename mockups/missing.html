@@ -178,7 +178,7 @@ function inputFor(k,j){
   return `<div class="fld"><label>${K[k][0]}</label><input class="input" data-k="${k}" placeholder="${ph}"></div>`}
 function openAdd(j){
   document.getElementById('drH').innerHTML=`<div style="flex:1;min-width:0"><div class="muted" style="font-size:12px;margin-bottom:4px">Add missing info · ${j.hon}</div><h2>${j.job}</h2><div class="muted" style="font-size:12.5px;margin-top:3px">${j.client} · ${when(j.d)} ${j.d} Dec · starts ${j.t}</div></div><button class="x" onclick="closeDr()">✕</button>`;
-  document.getElementById('drB').innerHTML=j.miss.map(k=>inputFor(k,j)).join('')+`<div class="hint faint" style="font-size:12px">Fill what you have: anything left empty stays on the list. Saving updates the job in Asana and tells the Booking Team.</div>`;
+  document.getElementById('drB').innerHTML=j.miss.map(k=>inputFor(k,j)).join('')+`<div class="hint faint" style="font-size:12px">Fill what you have: anything left empty stays on the list. Saving updates the job on the HO Calendar and tells the Booking Team.</div>`;
   document.getElementById('drF').innerHTML=`<button class="btn primary" data-save="${j.id}">✓ Save to job</button><button class="btn ghost" onclick="closeDr()">Cancel</button>`;
   document.body.classList.add('dr-open');document.querySelector('#drB input')?.focus()}
 function closeDr(){document.body.classList.remove('dr-open')}

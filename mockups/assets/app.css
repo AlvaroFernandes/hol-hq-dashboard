@@ -327,7 +327,7 @@ td.r,th.r{text-align:right}
 .rq{border:1px solid var(--line);border-left:3px solid var(--ink-3);border-radius:9px;padding:8px 9px;background:#fff;font-size:12px}
 .rq.urgent{border-left-color:var(--red)} .rq.high{border-left-color:var(--orange)} .rq.normal{border-left-color:#a9bdf0}
 .rq.done{opacity:.6}
-/* not sent to the Booking Team yet (no Asana task) → dashed outline */
+/* not sent to the Booking Team yet (not on the HO Calendar yet) → dashed outline */
 .rq.unsent{border-style:dashed;border-width:1.5px 1.5px 1.5px 3px;border-color:#9aa3b2;background:#fcfcfd}
 .rq.unsent.urgent{border-left-color:var(--red)} .rq.unsent.high{border-left-color:var(--orange)} .rq.unsent.normal{border-left-color:#a9bdf0}
 .legend .dash{display:inline-block;width:16px;height:11px;border:1.5px dashed #9aa3b2;border-radius:3px;margin-right:5px;vertical-align:-1px}

@@ -88,7 +88,7 @@
 <script type="text/hq">
 // Today is Tue 15 Dec 2026. d = ckday of December.
 // ct: in Connecteam? asked / booked / conf = crew asked by the client, booked, confirmed
-// call = early call in minutes before start; cts = Connecteam start if it differs from Asana
+// call = early call in minutes before start; cts = Connecteam start if it differs from the HO Calendar
 const JOBS=[
  {d:14,st:'NSW',client:'{{client_inkwell}}',t:'07:00',io:'OUT',job:'PJ – {{site_grandstore}} Runway Room',ev:'{{site_grandstore}} Runway',crew:'1x Project 1x Labour',am:'{{staff_ella}}',hon:'HON-24741',ct:1,asked:2,booked:2,conf:2,call:15,miss:[],addr:1,notes:1,geo:1,back:[2,2]},
  {d:14,st:'NSW',client:'{{client_brightside}}',t:'07:00',io:'',job:'{{site_bathline}}',ev:'',crew:'2x Custom',am:'{{staff_ella}}',hon:'HON-24744',ct:1,asked:2,booked:2,conf:2,call:15,miss:['plans','induction'],addr:1,notes:1,geo:1},
@@ -117,14 +117,14 @@ const hm=m=>String(Math.floor(((m%1440)+1440)%1440/60)).padStart(2,'0')+':'+Stri
 
 // checks per job → chips and an overall level
 function checks(j){const C=[];let lvl=0;const add=(cls,txt)=>{C.push([cls,txt]);if(cls==='r')lvl=2;else if(cls==='a'&&lvl<1)lvl=1};
-  add('g','✔ done in Asana');
+  add('g','✔ complete on the HO Calendar');
   if(!j.ct)add('r','✕ not in Connecteam');
   else if(j.booked<j.asked)add('a','○ needs crew');
   else if(j.conf<j.booked)add('a','⏳ '+j.conf+'/'+j.booked+' confirmed');
   else add('g','✓ Ready');
   if(j.miss.length)add('a','⚠ '+j.miss.slice(0,3).join(', ')+(j.miss.length>3?' +'+(j.miss.length-3):''));
   else add('g','✓ client info complete');
-  if(j.t){if(j.cts){const diff=mins(j.cts)-mins(j.t);add('r','🕒 Asana '+j.t+' · Connecteam '+j.cts+' — '+Math.abs(diff)+'m '+(diff>0?'late':'early'))}
+  if(j.t){if(j.cts){const diff=mins(j.cts)-mins(j.t);add('r','🕒 Calendar '+j.t+' · Connecteam '+j.cts+' — '+Math.abs(diff)+'m '+(diff>0?'late':'early'))}
     else if(j.call)add('g','🕒 starts '+hm(mins(j.t)-j.call)+' · '+j.call+'m early call ✓')}
   if(j.asked){const x=j.booked-j.asked;add(x===0?'g':'r','asked '+j.asked+' · booked '+j.booked+(x===0?' ✓':x>0?' — '+x+' more than asked':' — '+(-x)+' short'))}
   add(j.addr?'g':'r',(j.addr?'✓':'✕')+' address');

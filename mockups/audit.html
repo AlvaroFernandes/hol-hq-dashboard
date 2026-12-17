@@ -130,34 +130,34 @@
 
 <script src="assets/shell.js?v=49"></script>
 <script type="text/hq">
-const STEPS_JOBS=['Read 14 NSW jobs for 21–27 Dec from Asana','Compared their shifts in Connecteam','Checked the client emails since Mon 14','Checked each client’s rate card and rules'];
+const STEPS_JOBS=['Read 14 NSW jobs for 21–27 Dec from the HO Calendar','Compared their shifts in Connecteam','Checked the client emails since Mon 14','Checked each client’s rate card and rules'];
 const A={
  week:{steps:STEPS_JOBS,secs:38,html:`<p>I checked the 14 NSW jobs for next week. Most are fine, but <b>4 need a look</b> before Friday:</p>
   <div class="find"><table><tr><th>Job</th><th>What I found</th><th>Why it matters</th></tr>
    <tr><td><a href="job.html">HON-24813</a><br>{{client_brightside}} Warehouse</td><td>No PO and no finish time</td><td>Client rule: PO required to invoice</td></tr>
-   <tr><td><a href="job.html">HON-24790</a><br>J31185 {{brand_aurora}}</td><td>Asana says 21:00, Connecteam shifts start 20:30</td><td>Crew may arrive 30 min early, unpaid</td></tr>
+   <tr><td><a href="job.html">HON-24790</a><br>J31185 {{brand_aurora}}</td><td>HO Calendar says 21:00, Connecteam shifts start 20:30</td><td>Crew may arrive 30 min early, unpaid</td></tr>
    <tr><td><a href="job.html">HON-24838</a><br>{{client_eyecatch}} Martin Place</td><td>Client asked for 3 crew by email, job has 2</td><td>Email Mon 14, 16:02 not applied</td></tr>
    <tr><td><a href="job.html">HON-24842</a><br>{{client_summit}} ICC OUT</td><td>Weekend rate not set on the job</td><td>Invoice would use weekday rate</td></tr></table></div>
   <p>The other 10 jobs have everything they need.</p>`,acts:['✉ Draft emails to clients','⚑ Add to Missing info','⤓ Export']},
- po:{steps:['Read 23 jobs finishing this week from Asana','Checked which clients require a PO','Matched POs from emails and attachments'],secs:21,html:`<p><b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay:</p>
+ po:{steps:['Read 23 jobs finishing this week from the HO Calendar','Checked which clients require a PO','Matched POs from emails and attachments'],secs:21,html:`<p><b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay:</p>
   <ul><li><a href="job.html">HON-24806</a> {{client_ridgeway}} · PO required · asked Mon 14, no reply</li><li><a href="job.html">HON-24813</a> {{client_brightside}} · PO required · not asked</li><li><a href="job.html">HON-24830</a> {{client_valuemart}} · PO required · not asked</li><li><a href="job.html">HON-24842</a> {{client_summit}} · PO optional</li><li><a href="job.html">HON-24767</a> {{client_expoworks}} · PO optional</li></ul>
   <p>I also found a PO in an email from {{client_expolink}} (PO-77120) that isn’t on <a href="job.html">HON-24780</a> yet.</p>`,acts:['✉ Ask the 3 clients','✎ Add PO-77120 to HON-24780']},
- times:{steps:['Read today’s and tomorrow’s jobs from Asana','Read the matching shifts in Connecteam','Compared start times, finish times and crew numbers'],secs:17,html:`<p>I compared 9 jobs. <b>2 don’t match</b>:</p>
-  <ul><li><a href="job.html">Pimpama · Bin Removal</a>: Asana 08:00, Connecteam 08:30 (the email says 08:30).</li><li><a href="job.html">{{site_pharmacy}}</a>: an update moved the start to 07:00, but the 2 Connecteam shifts still say 06:15.</li></ul><p>Everything else matches.</p>`,acts:['⟳ Fix in Connecteam (needs approval)']},
- other:{steps:['Read the jobs, shifts and emails that match your question','Checked them against the client rules'],secs:12,html:`<p>This is a sample answer: once the cloud agent is connected it will read Asana, Connecteam, the inbox and the rate cards to answer this, and link every job it mentions.</p>`,acts:[]}
+ times:{steps:['Read today’s and tomorrow’s jobs from the HO Calendar','Read the matching shifts in Connecteam','Compared start times, finish times and crew numbers'],secs:17,html:`<p>I compared 9 jobs. <b>2 don’t match</b>:</p>
+  <ul><li><a href="job.html">Pimpama · Bin Removal</a>: HO Calendar 08:00, Connecteam 08:30 (the email says 08:30).</li><li><a href="job.html">{{site_pharmacy}}</a>: an update moved the start to 07:00, but the 2 Connecteam shifts still say 06:15.</li></ul><p>Everything else matches.</p>`,acts:['⟳ Fix in Connecteam (needs approval)']},
+ other:{steps:['Read the jobs, shifts and emails that match your question','Checked them against the client rules'],secs:12,html:`<p>This is a sample answer: once the cloud agent is connected it will read the HO Calendar, Connecteam, the inbox and the rate cards to answer this, and link every job it mentions.</p>`,acts:[]}
 };
-A.am={steps:['Read 31 jobs for today → next Sunday from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since yesterday 12:00','Checked Missing info and the client rate cards'],secs:64,html:`<p><b>Morning audit · Tue 15 Dec.</b> I checked 31 jobs from today to Sunday. <b>4 need a look</b>, 1 today:</p>
+A.am={steps:['Read 31 jobs for today → next Sunday from the HO Calendar','Compared them with the shifts in Connecteam','Read the AM inbox since yesterday 12:00','Checked Missing info and the client rate cards'],secs:64,html:`<p><b>Morning audit · Tue 15 Dec.</b> I checked 31 jobs from today to Sunday. <b>4 need a look</b>, 1 today:</p>
   <div class="find"><table><tr><th>Job</th><th>What I found</th><th>Why it matters</th></tr>
    <tr><td><a href="job.html">Pimpama · Bin Removal</a><br><span class="faint">today 08:30</span></td><td>Client cancelled at 07:48, not applied yet</td><td>Crew could still go · <a href="updates.html">in Updates</a></td></tr>
    <tr><td><a href="job.html">HON-24806</a><br>{{site_pharmacy}}</td><td>Start moved to 07:00, Connecteam still 06:15</td><td>2 crew would arrive 45 min early</td></tr>
    <tr><td><a href="job.html">HON-24813</a><br>{{client_brightside_short}} Warehouse</td><td>No PO and no finish time</td><td>Client rule: PO required to invoice · <a href="missing.html">Missing info</a></td></tr>
    <tr><td><a href="job.html">HON-24790</a><br>J31185 {{brand_aurora}}</td><td>Still 2 crew short for Thursday night</td><td>Booking Team asked for options at 07:30</td></tr></table></div>
   <p>5 new requests are waiting on <a href="jobs.html">Requests</a>, the oldest since Mon 14 16:10. The other 27 jobs look fine.</p>`,acts:['⚑ Add to Missing info','✉ Draft emails to clients','⤓ Export']};
-A.noon14={steps:['Read 28 jobs for Mon 14 → Sun 20 from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since 07:00'],secs:41,html:`<p><b>Midday audit · Mon 14 Dec.</b> Since the morning, <b>3 things changed</b>:</p>
+A.noon14={steps:['Read 28 jobs for Mon 14 → Sun 20 from the HO Calendar','Compared them with the shifts in Connecteam','Read the AM inbox since 07:00'],secs:41,html:`<p><b>Midday audit · Mon 14 Dec.</b> Since the morning, <b>3 things changed</b>:</p>
   <ul><li>{{client_ridgeway}} asked to start {{site_pharmacy}} at 07:00 instead of 06:15 (<a href="updates.html">in Updates</a>).</li><li>{{client_expoworks}} moved the Pokémon bump out to Mon 21 (<a href="updates.html">in Updates</a>).</li><li>{{client_crowdline}} sent a new request for Sat 19, not sent to the Booking Team yet (<a href="jobs.html">in Requests</a>).</li></ul>
   <p>No other problems found.</p>`,acts:['⤓ Export']};
-A.am14={steps:['Read 29 jobs for Mon 14 → Sun 20 from Asana','Compared them with the shifts in Connecteam','Read the AM inbox since Fri 12:00','Checked Missing info and the client rate cards'],secs:58,html:`<p><b>Morning audit · Mon 14 Dec.</b> <b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay. I also found a PO in an email from {{client_expolink}} (PO-77120) that isn’t on <a href="job.html">HON-24780</a> yet.</p><p>Shifts and times all match.</p>`,acts:['✉ Ask the 3 clients','✎ Add PO-77120 to HON-24780']};
-A.fri={steps:['Read the week’s jobs from Asana','Compared them with the shifts in Connecteam'],secs:33,html:`<p>Everything matched. No problems found ✓</p>`,acts:[]};
+A.am14={steps:['Read 29 jobs for Mon 14 → Sun 20 from the HO Calendar','Compared them with the shifts in Connecteam','Read the AM inbox since Fri 12:00','Checked Missing info and the client rate cards'],secs:58,html:`<p><b>Morning audit · Mon 14 Dec.</b> <b>5 jobs</b> finishing this week have no PO, and 3 of those clients require one to pay. I also found a PO in an email from {{client_expolink}} (PO-77120) that isn’t on <a href="job.html">HON-24780</a> yet.</p><p>Shifts and times all match.</p>`,acts:['✉ Ask the 3 clients','✎ Add PO-77120 to HON-24780']};
+A.fri={steps:['Read the week’s jobs from the HO Calendar','Compared them with the shifts in Connecteam'],secs:33,html:`<p>Everything matched. No problems found ✓</p>`,acts:[]};
 const pickAns=q=>/\bpo\b|invoice|purchase/i.test(q)?'po':/time|connecteam|shift|match/i.test(q)?'times':/week|nsw|wrong|check/i.test(q)?'week':'other';
 const CV=[
  {id:1,day:'Today',time:'12:00',next:true,msgs:[]},
@@ -173,7 +173,7 @@ const CV=[
 ];
 const title=c=>(c.time==='07:00'?'Morning audit':'Midday audit')+' · '+c.time+' · '+(c.day==='Today'?'today':c.day);
 let cur=2;
-const SUGG=['Which jobs have no PO?','Do Asana and Connecteam times match for tomorrow?','What could go wrong next week in NSW?','Which client emails haven’t been answered?'];
+const SUGG=['Which jobs have no PO?','Do the HO Calendar and Connecteam times match for tomorrow?','What could go wrong next week in NSW?','Which client emails haven’t been answered?'];
 const msgs=document.getElementById('msgs'),q=document.getElementById('q'),send=document.getElementById('send');
 function aiHTML(k,live){const a=A[k];
   return `<div class="m ai"><div class="av">✳</div><div class="bub"><div class="who">Audit agent</div>

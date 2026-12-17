@@ -290,7 +290,7 @@ body.embed .drawer{transform:none !important;width:100%;box-shadow:none}
 body.embed .dr-h .x{display:none}
 /* edit mode shows only what can change on a created job: date, start/finish, crew, location, PM */
 body.edit-mode .paste-acts .try-prog,body.edit-mode .prog,body.edit-mode #reqAlert,
-body.edit-mode .s-mand,body.edit-mode .s-asana,body.edit-mode .trio,body.edit-mode .dr-f .btn.ghost,body.edit-mode .dr-f .btn:not(.primary),
+body.edit-mode .s-mand,body.edit-mode .s-cal,body.edit-mode .trio,body.edit-mode .dr-f .btn.ghost,body.edit-mode .dr-f .btn:not(.primary),
 body.edit-mode .s-job .f2 > .fld:not(.ek),body.edit-mode .sec-t .n{display:none !important}
 body.edit-mode .dr-b{display:flex;flex-direction:column}
 body.edit-mode .dr-b > .from-req{order:0}
@@ -422,9 +422,9 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
       <div class="hint" style="margin-top:6px">You can still create the job with ✗ items and chase them up after. They'll show in <a class="link" href="missing.html">Missing info</a> until they arrive.</div>
     </div>
 
-    <!-- 4 Asana -->
-    <div class="sec s-asana" style="margin-bottom:0">
-      <div class="sec-t"><span class="n">4</span>What goes to Asana</div>
+    <!-- 4 HO Calendar -->
+    <div class="sec s-cal" style="margin-bottom:0">
+      <div class="sec-t"><span class="n">4</span>What goes on the HO Calendar</div>
       <details class="adv" open>
         <summary>Tags <span class="faint">· set automatically from the form</span> <span id="tagSum" class="faint"></span></summary>
         <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px"><span id="autoTags" style="display:contents"></span><span id="userTags" style="display:contents"></span><button type="button" class="tag-opt" id="tagConfirm">+ to confirm</button><select class="mini" id="addTag"><option value="">+ add tag…</option><option>confirmed</option><option>urgent</option><option>night shift</option><option>weekend</option><option>induction needed</option></select></div>
@@ -437,7 +437,7 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
       <details class="adv">
         <summary>Booking message <span class="faint">· what the Booking Team get</span></summary>
         <textarea class="msg" id="msg"></textarea>
-        <div class="hint">Updates as you fill the form. If you edit it here, your words go to Asana.</div>
+        <div class="hint">Updates as you fill the form. If you edit it here, your words go on the HO Calendar.</div>
       </details>
     </div>
   </div>
@@ -447,7 +447,7 @@ body.edit-mode .s-job{order:3;margin-bottom:0}
     <span class="faint" id="nbFoot" style="font-size:11.5px;margin-right:auto">HON number is created on Create</span>
     <button class="btn ghost" type="button" onclick="clearNB()">↺ Clear</button>
     <button class="btn" type="button" id="nbDraft" onclick="saveDraft()">Save draft</button>
-    <button class="btn primary" type="button" id="nbSend" onclick="sendBooking()">✓ Create Asana → Booking Team</button>
+    <button class="btn primary" type="button" id="nbSend" onclick="sendBooking()">✓ Create on HO Calendar → Booking Team</button>
   </div>
 </aside>
 <script type="text/hq">
@@ -529,7 +529,7 @@ function recognise(){
 }
 D.addEventListener('input',e=>{if(e.target.classList)e.target.classList.remove('auto-filled');update()});
 
-/* checklist + Asana preview */
+/* checklist + HO Calendar preview */
 const CLIENTS=new Set([...document.querySelectorAll('#clientList option')].map(o=>o.value.toLowerCase()));
 function update(){
 
@@ -815,7 +815,7 @@ D.addEventListener('mousedown',e=>{const tm=e.target.closest&&e.target.closest('
 D.addEventListener('input',e=>{if(e.target.classList.contains('tm-crew'))recompute(e.target.closest('.dline'))});
 D.addEventListener('change',e=>{if(e.target.classList.contains('tm-start')||e.target.classList.contains('tm-finish'))recompute(e.target.closest('.dline'))});
 
-/* all bump days + teams, for the Asana message */
+/* all bump days + teams, for the booking message */
 function crewLines(){const out=[];[['bin','IN'],['bout','OUT']].forEach(([id,tag])=>document.querySelectorAll('#'+id+' .dline').forEach((l,i)=>{
   const d=l.querySelector('input[type=date]').value,t=l.querySelectorAll(':scope > input[type=time]');
   out.push(tag+' Day '+(i+1)+' · '+(d?new Date(d).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):'date TBC')+' · '+(t[0].value||'?')+'–'+(t[1].value||'?')+' · '+(l.querySelector('.crew').value||'crew TBC'));
@@ -1030,7 +1030,7 @@ if(EMBED)document.body.classList.add('embed');
 const curVal=k=>k==='state'?getState():k==='type'||k==='pay'?(D.querySelector('[data-f="'+k+'"] button.on')?.textContent||''):k==='plans'?(F('plans').value.split(' ')[0]||''):(F(k)?.value||'');
 function markChanges(){if(!editJob)return;
   for(const k in ORIG){const ch=curVal(k)!==ORIG[k];const el=k==='state'||k==='type'||k==='pay'?D.querySelector('[data-f="'+k+'"]'):k==='plans'?document.getElementById('plansR'):F(k);if(el)el.classList.toggle('chg',ch)}
-  const n=Object.keys(ORIG).filter(k=>curVal(k)!==ORIG[k]).length;document.getElementById('nbFoot').textContent=n?n+' change'+(n>1?'s':'')+' · saved to Asana and sent to the Booking Team':'No changes yet: edit what the client asked for';}
+  const n=Object.keys(ORIG).filter(k=>curVal(k)!==ORIG[k]).length;document.getElementById('nbFoot').textContent=n?n+' change'+(n>1?'s':'')+' · saved to the HO Calendar and sent to the Booking Team':'No changes yet: edit what the client asked for';}
 function openEdit(hon){const J=(window.CREATED_JOBS||[]).find(j=>j.hon===hon);if(!J)return;const j={};for(const k in J)j[k]=window.HQ?HQ.fill(J[k]):J[k];
   curReq='';clearNB();editJob=j;
   const v={client:j.client,ref:j.ref,d1:j.d,s1:j.s,e1:j.e,crew1:j.crew,po:j.po,meet:j.meet};
@@ -1053,7 +1053,7 @@ function openEdit(hon){const J=(window.CREATED_JOBS||[]).find(j=>j.hon===hon);if
   update();markChanges();openNB();D.querySelector('.dr-b').scrollTop=0}
 function exitEdit(){if(!editJob)return;document.getElementById('editFound')?.remove();editJob=null;ORIG={};document.body.classList.remove('edit-mode');document.querySelectorAll('.dr-b .sec-t[data-t]').forEach(s=>s.lastChild.textContent=s.dataset.t);document.querySelectorAll('.dr-b .chg,.chg').forEach(x=>x.classList.remove('chg'));
   document.getElementById('nbTitle').textContent='New booking';document.getElementById('nbSub').textContent='Paste the client\u2019s email or a screenshot to fill the form, or type it in by hand.';
-  document.getElementById('nbSend').textContent='✓ Create Asana → Booking Team';document.getElementById('nbFoot').textContent='HON number is created on Create'}
+  document.getElementById('nbSend').textContent='✓ Create on HO Calendar → Booking Team';document.getElementById('nbFoot').textContent='HON number is created on Create'}
 D.addEventListener('input',markChanges);D.addEventListener('change',markChanges);D.addEventListener('click',()=>setTimeout(markChanges,0));
 function sendBooking(){
   if(editJob){const diffs=Object.keys(ORIG).filter(k=>curVal(k)!==ORIG[k]).map(k=>[EDIT_LABEL[k],ORIG[k]||'—',curVal(k)||'—']);
